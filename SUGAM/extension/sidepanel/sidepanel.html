@@ -14,7 +14,6 @@
     </div>
     <div class="sp-tabs" role="tablist" aria-label="Reading modes" data-i18n-aria-label="spTabsLabel">
       <button role="tab" aria-selected="true" class="sp-tab-btn active" id="tab-btn-summary">🖼️ <span data-i18n="spTabCards">Easy cards</span></button>
-      <button role="tab" aria-selected="false" class="sp-tab-btn" id="tab-btn-translate">🌐 <span data-i18n="tileTranslate">Translate</span></button>
       <button role="tab" aria-selected="false" class="sp-tab-btn" id="tab-btn-memory">🧠 <span data-i18n="tileWhereWasI">Where was I?</span></button>
     </div>
   </header>
@@ -48,27 +47,6 @@
       <!-- Cards Container -->
       <div id="summary-cards-container" class="cards-list" role="list">
         <!-- Rendered by JS -->
-      </div>
-    </section>
-
-    <!-- View 2: In-place Translation -->
-    <section class="sp-view" id="view-translate" role="tabpanel" aria-labelledby="tab-btn-translate" hidden>
-      <div class="translate-controls">
-        <label for="select-trans-lang" class="form-label" data-i18n="spTranslateInto">Translate page into:</label>
-        <select id="select-trans-lang" class="form-select">
-          <option value="hi">हिन्दी (Hindi)</option>
-          <option value="or">ଓଡ଼ିଆ (Odia)</option>
-          <option value="en">English</option>
-        </select>
-        <button class="sp-primary-btn" id="btn-run-translate" data-i18n="spTranslateButton">Translate page</button>
-      </div>
-
-      <div class="sp-disclaimer" style="margin-top: 14px;">
-        <span data-i18n="disclaimerTranslation">Computer translation. Check amounts and dates in the original.</span>
-      </div>
-
-      <div id="translate-result" class="translated-box" style="margin-top: 16px;">
-        <p class="placeholder-text" data-i18n="spTranslatePlaceholder">Choose a language and tap Translate page to read comfortably.</p>
       </div>
     </section>
 

@@ -37,7 +37,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     formWizard: 'formWizard',
     translate: 'translate',
     moneyPractice: 'moneyPractice',
-    scamGuard: 'scamGuard',
     explainWord: 'explainWord',
     numbersHelper: 'numbersHelper'
   };
@@ -58,6 +57,58 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // The user opened SUGAM on this page: start it here so their helpers apply.
   if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
+
+  // Closes SUGAM's side panel. Newer Chrome can close it directly; older Chrome can only hide it by
+  // switching it off for a moment, so that is done then it is switched back on for next time.
+  async function closeSidePanel() {
+    if (!chrome.sidePanel) return;
+    try {
+      if (typeof chrome.sidePanel.close === 'function') {
+        await chrome.sidePanel.close({ windowId: currentTab?.windowId });
+      } else {
+        await chrome.sidePanel.setOptions({ enabled: false });
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await chrome.sidePanel.setOptions({ enabled: true });
+      }
+    } catch {
+      // Already closed.
+    }
+  }
+
+  // Chrome only fetches the one-time language pack right after a click, so it is fetched here,
+  // when the person turns Translate on or picks a language. Returns true when translation can work.
+  const translateStatus = document.getElementById('translate-status');
+  function showTranslateStatus(message) {
+    if (!translateStatus) return;
+    translateStatus.textContent = message || '';
+    translateStatus.hidden = !message;
+    if (message) announce(message);
+  }
+  async function prepareTranslation(target) {
+    const source = target === 'hi' ? 'en' : 'hi';
+    const state = await SugamLocalTranslate.availability(source, target);
+    if (!SugamLocalTranslate.isUsable(state)) {
+      showTranslateStatus(SugamI18n.get('translateUnavailable'));
+      return false;
+    }
+    if (state === 'available') {
+      showTranslateStatus('');
+      return true;
+    }
+    try {
+      const translator = await SugamLocalTranslate.open({
+        source,
+        target,
+        onProgress: (percent) => showTranslateStatus(SugamI18n.get('translateDownloading', { percent }))
+      });
+      translator.destroy();
+      showTranslateStatus('');
+      return true;
+    } catch (error) {
+      showTranslateStatus(error.message);
+      return false;
+    }
+  }
 
   // UI Update Functions
   function updateMasterSwitchUI() {
@@ -132,7 +183,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['txt-tile-formwizard', 'tileFormWizard'],
       ['txt-tile-translate', 'tileTranslate'],
       ['txt-tile-moneypractice', 'tileMoneyPractice'],
-      ['txt-tile-scamguard', 'tileScamGuard'],
       ['txt-tile-explainword', 'tileExplainWord'],
       ['txt-tile-numbers', 'tileNumbersHelper']
     ];
@@ -165,6 +215,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       SugamI18n.setLanguage(lang);
       await SugamStorage.saveSettings(settings);
       applyTranslations();
+      notifyContentScript('SETTINGS_UPDATED', { settings });
       announce(`Language set to ${lang.toUpperCase()}`);
     });
   });
@@ -207,7 +258,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         settings[feature] = { enabled: false };
       }
 
-      const nextVal = !settings[feature].enabled;
+      let nextVal = !settings[feature].enabled;
+      if (feature === 'translate' && nextVal) {
+        nextVal = await prepareTranslation(settings.translate?.targetLanguage || 'hi');
+      }
       settings[feature].enabled = nextVal;
 
       // Special action triggers
@@ -217,11 +271,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         notifyContentScript('TRIGGER_FORM_WIZARD');
         setTimeout(() => window.close(), 150);
       } else if (feature === 'summariser') {
-        settings.summariser.enabled = true;
-        if (chrome.sidePanel?.open && currentTab?.id) {
-          chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
+        if (nextVal) {
+          // Opening the panel must happen straight after the click, before anything slow.
+          if (chrome.sidePanel?.open && currentTab?.id) {
+            chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
+          }
+          setTimeout(() => window.close(), 150);
+        } else {
+          closeSidePanel(); // turning it off must really close the panel
         }
-        setTimeout(() => window.close(), 150);
       }
 
       await SugamStorage.saveSettings(settings);
@@ -557,15 +615,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       translate: {
         title: '🌐 Translate',
-        work: 'Translates complex English web pages into plain, easy-to-understand Hindi or Odia (or English if browsing regional pages), replacing dense legalese with simple everyday words.'
+        work: 'Turns the English words on the page into Hindi, right where they are (or Hindi into English). It works on your device, so nothing is sent anywhere, and turning it off brings the original words back.'
       },
       moneyPractice: {
         title: '💳 Money Practice (UPI Sandbox)',
         work: 'A completely safe, risk-free training simulator with play money. Practice scanning QR codes, entering demo PINs, paying simulated bills, and learning how to spot real-world payment scams before touching real banking apps.'
-      },
-      scamGuard: {
-        title: '🛡️ Scam Safety Guard',
-        work: 'Watches for deceptive fraud tactics, fake banking websites, aggressive pressure countdowns ("Account will be blocked in 24 hours!"), and sneaky requests for your secret PIN or OTP.'
       },
       explainWord: {
         title: '💡 Explain This Word',
@@ -663,7 +717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </label>
         </div>
         <div class="info-callout">
-          🇮🇳 <b>Regional Support:</b> Hindi and Odia text automatically use Noto Sans Devanagari and Noto Sans Odia.
+          🇮🇳 <b>Regional Support:</b> Hindi text automatically uses Noto Sans Devanagari.
         </div>
       `;
       const sel = body.querySelector('#sel-font-family');
@@ -771,10 +825,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
       const btnSidepanel = body.querySelector('#btn-open-sidepanel');
       if (btnSidepanel) {
-        btnSidepanel.addEventListener('click', () => {
+        btnSidepanel.addEventListener('click', async () => {
           if (chrome.sidePanel?.open && currentTab?.id) {
             chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
           }
+          // The panel is open, so Summarise shows as on (and its tile can turn it off).
+          settings.summariser.enabled = true;
+          await SugamStorage.saveSettings(settings);
           window.close();
         });
       }
@@ -902,35 +959,23 @@ document.addEventListener('DOMContentLoaded', async () => {
           <label for="sel-target-lang" class="group-label">Preferred Translation Language</label>
           <select id="sel-target-lang" class="form-control-select">
             <option value="hi">हिन्दी (Hindi)</option>
-            <option value="or">ଓଡ଼ିଆ (Odia)</option>
             <option value="en">English</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-translate-gemini">
-            <span>Use Gemini AI for smoother regional translation (requires Gemini API key)</span>
-          </label>
         </div>
         <div class="info-callout warning">
           ⚠️ <b>Important Check:</b> Computer translations may make mistakes with technical terms. Always check original numbers and dates.
         </div>
       `;
       const selTarget = body.querySelector('#sel-target-lang');
-      const chkGemini = body.querySelector('#chk-translate-gemini');
 
       if (selTarget) {
         selTarget.value = settings.translate?.targetLanguage || 'hi';
         selTarget.addEventListener('change', async (e) => {
           settings.translate.targetLanguage = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkGemini) {
-        chkGemini.checked = Boolean(settings.translate?.useGemini);
-        chkGemini.addEventListener('change', async (e) => {
-          settings.translate.useGemini = e.target.checked;
+          if (settings.translate.enabled && !(await prepareTranslation(e.target.value))) {
+            settings.translate.enabled = false;
+            updateTilesUI();
+          }
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });
@@ -977,54 +1022,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           window.close();
         });
       }
-    } else if (feature === 'scamGuard') {
-      const savedPhone = settings.trustedPerson?.phone || '';
-      body.innerHTML = `
-        ${workHeaderHtml}
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-scam-urgent">
-            <span>Alert me on urgent or threatening language (e.g. "blocked in 24 hours")</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-scam-lookalikes">
-            <span>Alert me on fake bank lookalike web addresses</span>
-          </label>
-        </div>
-        <div class="help-action-card highlight-safety" style="margin-top:6px;">
-          <div class="hac-title">🛡️ National Cyber Crime Helpline: 1930</div>
-          <p style="font-size:12.5px;">Toll-free in India. Call immediately if anyone threatens you for PIN, OTP, or money.</p>
-        </div>
-        <div class="info-callout">
-          👨‍👩‍👧 <b>Trusted Helper:</b> ${savedPhone ? `Phone: ${SugamDom.escapeHtml(savedPhone)}` : 'No phone saved yet. You can add one in the Help dialog.'}
-        </div>
-      `;
-      const chkUrgent = body.querySelector('#chk-scam-urgent');
-      const chkLookalikes = body.querySelector('#chk-scam-lookalikes');
-
-      if (chkUrgent) {
-        chkUrgent.checked = settings.scamGuard?.warnOnUrgentWords !== false;
-        chkUrgent.addEventListener('change', async (e) => {
-          settings.scamGuard.warnOnUrgentWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkLookalikes) {
-        chkLookalikes.checked = settings.scamGuard?.warnOnLookalikes !== false;
-        chkLookalikes.addEventListener('change', async (e) => {
-          settings.scamGuard.warnOnLookalikes = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
     } else if (feature === 'explainWord') {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
           <label for="sel-explain-lang" class="group-label">Explanation Language</label>
           <select id="sel-explain-lang" class="form-control-select">
-            <option value="match">Match extension language (English / Hindi / Odia)</option>
+            <option value="match">Match extension language (English / Hindi)</option>
             <option value="simple-en">Always Simple English</option>
           </select>
         </div>
@@ -1036,6 +1040,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (selExplainLang) {
         selExplainLang.value = settings.explainWord?.lang || 'match';
         selExplainLang.addEventListener('change', async (e) => {
+          if (!settings.explainWord) settings.explainWord = { enabled: false };
           settings.explainWord.lang = e.target.value;
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });

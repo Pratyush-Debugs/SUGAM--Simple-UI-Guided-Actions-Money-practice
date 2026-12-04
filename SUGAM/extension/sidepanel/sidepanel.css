@@ -209,6 +209,11 @@ body {
   color: #ffffff;
 }
 
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
 .sp-loading {
   text-align: center;
   padding: 30px 10px;
@@ -228,12 +233,6 @@ body {
   to {
     transform: rotate(360deg);
   }
-}
-
-.translate-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .form-select {

@@ -68,10 +68,11 @@
           e.preventDefault();
           this.triggerCalmMoment();
         }
-        // Esc: Close reading ruler or calm screen
+        // Esc: Close reading ruler, calm screen, or explain-word card
         if (e.key === 'Escape') {
           if (this.calmOverlayElem) this.dismissCalmMoment();
           if (this.readingRulerElem) this.teardownRuler();
+          if (this.explainCardElem) this.dismissWordExplanation();
         }
       });
 
@@ -112,7 +113,10 @@
           this.settings = msg.settings;
           SugamI18n.setLanguage(this.settings.language || 'en');
           if (this.isMasterOn) {
-            this.teardownAllHelpers();
+            // A settings update must not cut off a reading that has just started
+            // (the Read Aloud tile sends "start" and then "settings updated").
+            const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
+            this.teardownAllHelpers({ keepSpeech });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -333,11 +337,6 @@
         this.setupTimerDetection(this.settings.timerFreeze);
       }
 
-      // 5.3 Scam Safety Guard
-      if (this.settings.scamGuard?.enabled) {
-        this.runScamGuard();
-      }
-
       // 5.5 Explain this word (selection listener)
       if (this.settings.explainWord?.enabled) {
         this.setupWordExplanation();
@@ -353,6 +352,11 @@
         this.setupNumbersHelper(this.settings.numbersHelper);
       }
 
+      // 4.10 Translate the page in place (Hindi or English)
+      if (this.settings.translate?.enabled) {
+        this.setupTranslatePage(this.settings.translate);
+      }
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -360,7 +364,7 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers() {
+    teardownAllHelpers({ keepSpeech = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
@@ -395,8 +399,8 @@
       // Teardown Bionic reading (restore original DOM text)
       this.teardownBionicRead();
 
-      // Teardown Speech synthesis
-      this.teardownReadAloud();
+      // Teardown Speech synthesis (unless the reading is still wanted)
+      if (!keepSpeech) this.teardownReadAloud();
 
       // Teardown Timer detection & unpause main world
       this.teardownTimerDetection();
@@ -409,6 +413,12 @@
 
       // Teardown Numbers Helper (restore original DOM text)
       this.teardownNumbersHelper();
+
+      // Teardown Translate (puts the original words back)
+      this.teardownTranslatePage();
+
+      // Teardown Explain This Word
+      this.teardownWordExplanation();
 
       // Remove Calm overlay if open
       this.dismissCalmMoment();
@@ -450,10 +460,9 @@
       });
     },
 
+    // The text a person came to read: no site title, menus, toolbars, side boxes or footers.
     extractMainContent() {
-      const article = document.querySelector('article, main, .post-content, #content');
-      const container = article || document.body;
-      return container.innerText.slice(0, 10000);
+      return SugamMainContent.extract(document, { maxChars: 10000 });
     },
 
     announceToScreenReader(message) {

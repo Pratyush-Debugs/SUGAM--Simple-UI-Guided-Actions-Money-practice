@@ -1,6 +1,6 @@
 /**
  * SUGAM - Side Panel Controller
- * Easy-Read Cards with Pictograms, Audio Playback, Translation, and Memory.
+ * Easy-Read Cards with Pictograms, Audio Playback, and Memory.
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -11,6 +11,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cardsContainer = document.getElementById('summary-cards-container');
   const loadingIndicator = document.getElementById('summary-loading');
   let currentCards = [];
+  // Which tab the cards on screen are for, and which tabs have started loading a new page since.
+  // (Only the tab's id and loading state are used: the panel is not allowed to read every tab's address.)
+  let shownTabId = null;
+  const navigating = new Set();
+  // Every load gets a number; only the newest one may touch the screen, so an older, slower one can
+  // never leave a spinner next to finished cards or draw over newer cards.
+  let loadRun = 0;
+
+  // A panel that is open means Summarise is on, however it was opened (popup, shortcut, menu).
+  if (settings.summariser && !settings.summariser.enabled) {
+    settings.summariser.enabled = true;
+    SugamStorage.saveSettings(settings).catch(() => {});
+  }
+  // Turning Summarise off anywhere (the popup tile) closes the panel.
+  chrome.storage?.onChanged?.addListener((changes, area) => {
+    if (area === 'sync' && changes.sugamSettings?.newValue?.summariser?.enabled === false) window.close();
+  });
 
   // Messages and results are shown with textContent so nothing from a web page or cloud AI is parsed as HTML.
   function showMessage(container, text, className, color) {
@@ -25,7 +42,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Tab switching
   const tabs = {
     'tab-btn-summary': 'view-summary',
-    'tab-btn-translate': 'view-translate',
     'tab-btn-memory': 'view-memory'
   };
 
@@ -90,6 +106,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Load and generate cards
   async function loadEasyCards() {
+    const run = ++loadRun;
+    const stale = () => run !== loadRun;
     loadingIndicator.classList.remove('hidden');
     cardsContainer.replaceChildren();
 
@@ -98,9 +116,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!tab || !tab.id) {
         throw new Error(t('spNoPage'));
       }
+      if (stale()) return;
+      shownTabId = tab.id;
+      if (tab.status === 'loading') navigating.add(tab.id);
+      else navigating.delete(tab.id);
 
       // Ask content script for page text & sensitivity check
       const response = await SugamInjector.send(tab.id, { action: 'EXTRACT_PAGE_CONTENT' });
+      if (stale()) return;
       if (!response) {
         const tabUrl = tab.url || '';
         if (tabUrl.startsWith('chrome://') || tabUrl.startsWith('edge://') || tabUrl.startsWith('about:')) {
@@ -157,6 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (apiKey && !isSensitive && rawText.trim().length >= 50) {
         loadingIndicator.classList.add('hidden');
         cloudAllowed = await ensureCloudConsent(cardsContainer);
+        if (stale()) return;
         loadingIndicator.classList.remove('hidden');
       }
 
@@ -166,6 +190,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         isSensitive: false,
         cloudAllowed
       });
+      if (stale()) return;
 
       currentCards = summaryResult.sentences;
       renderCards(currentCards);
@@ -178,6 +203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Record Where Was I breadcrumb
       recordWhereWasI(tab.title || 'Page', tab.url);
     } catch (err) {
+      if (stale()) return;
       cardsContainer.replaceChildren();
       const errorBox = document.createElement('div');
       errorBox.className = 'sp-disclaimer';
@@ -186,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       errorBox.textContent = err.message || t('spCouldNotSummarise');
       cardsContainer.appendChild(errorBox);
     } finally {
-      loadingIndicator.classList.add('hidden');
+      if (!stale()) loadingIndicator.classList.add('hidden');
     }
   }
 
@@ -272,50 +298,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     speakSentence(fullText);
   });
 
-  // Translation handler
-  document.getElementById('btn-run-translate')?.addEventListener('click', async () => {
-    const targetLang = document.getElementById('select-trans-lang').value;
-    const resultBox = document.getElementById('translate-result');
-    resultBox.replaceChildren();
-    const spinner = document.createElement('div');
-    spinner.className = 'spinner';
-    const progress = document.createElement('p');
-    progress.textContent = t('spTranslating');
-    resultBox.append(spinner, progress);
-
-    try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      const response = await SugamInjector.send(tab.id, { action: 'EXTRACT_PAGE_CONTENT' });
-
-      const apiKey = settings.summariser?.geminiApiKey || '';
-      if (!apiKey) {
-        showMessage(resultBox, t('spTranslateNeedsKey'));
-        return;
-      }
-      if (!response?.isSensitive && !(await ensureCloudConsent(resultBox))) {
-        showMessage(resultBox, t('spTranslateNeedsCloud'));
-        return;
-      }
-      resultBox.replaceChildren(spinner, progress);
-
-      const translated = await SugamAI.translate(
-        response?.content?.slice(0, 1500) || '',
-        targetLang,
-        apiKey,
-        response?.isSensitive,
-        true
-      );
-
-      resultBox.replaceChildren();
-      const translatedBox = document.createElement('div');
-      translatedBox.style.cssText = 'font-size: 16px; line-height: 1.6; color: #29252D;';
-      translatedBox.textContent = translated;
-      resultBox.appendChild(translatedBox);
-    } catch (e) {
-      showMessage(resultBox, t('spTranslateFailed', { error: e.message }), '', '#D32F2F');
-    }
-  });
-
   // Where was I tracker
   async function recordWhereWasI(title, url) {
     // Only plain web pages are remembered, and without ?query or #fragment (which can carry tokens).
@@ -377,13 +359,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadEasyCards();
   renderWhereWasI();
 
-  // Auto-refresh summary when switching tabs or navigating
-  chrome.tabs?.onActivated?.addListener(() => {
-    loadEasyCards();
+  // Follow the person to another tab, or to a new page in this tab, but never redo the cards for a
+  // page that is already shown (coming back to the tab, or a site finishing a second load). That redo
+  // looked like a reload.
+  chrome.tabs?.onActivated?.addListener(({ tabId }) => {
+    if (tabId !== shownTabId) loadEasyCards();
   });
   chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
-    if (tab?.active && changeInfo.status === 'complete') {
-      loadEasyCards();
-    }
+    if (changeInfo.status === 'loading') navigating.add(tabId);
+    else if (changeInfo.status === 'complete' && tab?.active && navigating.delete(tabId)) loadEasyCards();
   });
 });

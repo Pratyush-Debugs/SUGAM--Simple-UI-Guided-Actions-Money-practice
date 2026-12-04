@@ -3,7 +3,20 @@
  * Handles installation, commands, context menus, and sidePanel routing.
  */
 
-importScripts('../shared/storage.js', '../shared/injector.js');
+importScripts('../shared/storage.js', '../shared/injector.js', '../shared/gemini.js', '../shared/offline-dict.js');
+
+const sugamDictCache = new Map();
+
+async function loadSugamDictBucket(bucket) {
+  if (sugamDictCache.has(bucket)) {
+    return sugamDictCache.get(bucket);
+  }
+  const promise = fetch(chrome.runtime.getURL(`shared/dict/${bucket}.json`))
+    .then((res) => (res.ok ? res.json() : {}))
+    .catch(() => ({}));
+  sugamDictCache.set(bucket, promise);
+  return promise;
+}
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
@@ -100,6 +113,47 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'OPEN_UPI_PRACTICE') {
     chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
     sendResponse({ success: true });
+    return false;
+  }
+
+  if (request.action === 'LOOKUP_OFFLINE_WORD') {
+    SugamOfflineDict.lookup(request.word, loadSugamDictBucket)
+      .then((result) => sendResponse({ result }))
+      .catch(() => sendResponse({ result: null }));
+    return true;
+  }
+
+  if (request.action === 'EXPLAIN_WORD') {
+    (async () => {
+      try {
+        if (request.isSensitive) {
+          sendResponse({ result: null });
+          return;
+        }
+        const settings = await SugamStorage.getSettings();
+        const apiKey = settings.summariser?.geminiApiKey || '';
+        const cloudAllowed = settings.summariser?.cloudConsent === 'yes';
+        if (!cloudAllowed || !apiKey) {
+          sendResponse({ result: null });
+          return;
+        }
+        const targetLang =
+          request.language === 'hi' || request.language === 'or' || request.language === 'en'
+            ? request.language
+            : settings.language || 'en';
+        const result = await SugamAI.explainWord(request.word, {
+          apiKey,
+          language: targetLang,
+          isSensitive: false,
+          cloudAllowed: true,
+          context: request.context || ''
+        });
+        sendResponse({ result });
+      } catch {
+        sendResponse({ result: null });
+      }
+    })();
+    return true;
   }
   return false;
 });

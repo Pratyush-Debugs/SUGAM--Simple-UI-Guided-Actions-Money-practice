@@ -12,7 +12,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   // Master switch: if false, NO changes are applied to pages
   masterSwitch: true,
 
-  // UI Language: 'en' (English), 'hi' (Hindi), 'or' (Odia)
+  // UI Language: 'en' (English) or 'hi' (Hindi)
   language: 'en',
 
   // Current active preset: 'calm', 'dyslexia', 'easyread', 'memory', or 'custom'
@@ -66,7 +66,7 @@ const SUGAM_DEFAULT_SETTINGS = {
     enabled: false,
     height: 70, // pixels
     tintColor: 'rgba(231, 221, 240, 0.45)', // Pale lilac tint
-    dimmingStrength: 0.45 // 0.1 to 0.8
+    dimmingStrength: 0.3 // 0.1 to 0.8
   },
 
   // 4.6 Bionic reading
@@ -104,7 +104,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   // 4.10 Translate
   translate: {
     enabled: false,
-    targetLanguage: 'hi', // 'hi', 'or', 'en'
+    targetLanguage: 'hi', // 'hi' or 'en'
     useGemini: false
   },
 
@@ -112,13 +112,6 @@ const SUGAM_DEFAULT_SETTINGS = {
   moneyPractice: {
     demoBalance: 2500,
     completedScenarios: []
-  },
-
-  // 5.3 Scam safety guard
-  scamGuard: {
-    enabled: true,
-    warnOnUrgentWords: true,
-    warnOnLookalikes: true
   },
 
   // 5.4 Help and trusted person
@@ -130,7 +123,8 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // 5.5 Explain this word & plain rewrite
   explainWord: {
-    enabled: false
+    enabled: false,
+    lang: 'match' // 'match' (extension language) or 'simple-en'
   },
 
   // 5.6 Numbers helper
@@ -166,8 +160,7 @@ const SUGAM_PRESETS = {
       stopAnimations: true,
       hidePopups: true
     },
-    timerFreeze: { enabled: true, level: 1 },
-    scamGuard: { enabled: true }
+    timerFreeze: { enabled: true, level: 1 }
   },
   dyslexia: {
     name: 'Dyslexia Support',
@@ -364,6 +357,10 @@ const SugamStorage = {
       if (/^\d{4}$/.test(String(legacyPin))) await this._storeCaregiverPin(merged, String(legacyPin));
       await this._persist(merged, secrets);
     }
+
+    // Languages that are no longer offered (for example one saved by an older version) fall back.
+    if (!['en', 'hi'].includes(merged.language)) merged.language = 'en';
+    if (!['en', 'hi'].includes(merged.translate?.targetLanguage)) merged.translate.targetLanguage = 'hi';
 
     merged.summariser.geminiApiKey = secrets.geminiApiKey || '';
     return merged;

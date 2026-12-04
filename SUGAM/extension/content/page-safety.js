@@ -17,7 +17,7 @@ function isFieldSensitive(input) {
   return SensitiveDetector.isSensitiveField(input);
 }
 
-/** Text in the user's chosen language (English, Hindi or Odia). */
+/** Text in the user's chosen language (English or Hindi). */
 function t(key, values) {
   return SugamI18n.get(key, values);
 }

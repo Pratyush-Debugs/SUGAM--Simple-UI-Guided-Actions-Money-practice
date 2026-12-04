@@ -1,6 +1,6 @@
 /**
  * SUGAM - Internationalization (i18n) Module
- * Plain 5th-grade language translations for English, Hindi, and Odia.
+ * Plain 5th-grade language translations for English and Hindi.
  */
 
 const SUGAM_TRANSLATIONS = {
@@ -44,11 +44,9 @@ const SUGAM_TRANSLATIONS = {
     tileFormWizard: 'Form wizard',
     tileFormWizardDesc: 'Fill forms one easy question at a time.',
     tileTranslate: 'Translate',
-    tileTranslateDesc: 'Read in Hindi, Odia, or English.',
+    tileTranslateDesc: 'Read in Hindi or English.',
     tileMoneyPractice: 'Money practice',
     tileMoneyPracticeDesc: 'Safe UPI practice and scam spotter training.',
-    tileScamGuard: 'Scam safety guard',
-    tileScamGuardDesc: 'Warns about fake links, threats, and PIN traps.',
     tileExplainWord: 'Explain this word',
     tileExplainWordDesc: 'Tap any word to see what it means.',
     tileNumbersHelper: 'Numbers helper',
@@ -110,12 +108,6 @@ const SUGAM_TRANSLATIONS = {
 
     spLoading: 'Creating easy-read cards...',
 
-    spTranslateInto: 'Translate page into:',
-
-    spTranslateButton: 'Translate page',
-
-    spTranslatePlaceholder: 'Choose a language and tap Translate page to read comfortably.',
-
     spMemoryTitle: 'Where you were',
 
     spMemoryIntro: 'SUGAM remembers your pages so you never feel lost when taking a break.',
@@ -129,10 +121,6 @@ const SUGAM_TRANSLATIONS = {
     spListen: 'Listen',
 
     spListenCard: 'Listen to card {n}',
-
-    spTranslating: 'Translating...',
-
-    spTranslateFailed: 'Translation failed: {error}',
 
     spNoMemory: 'No recent pages recorded yet.',
 
@@ -352,15 +340,6 @@ const SUGAM_TRANSLATIONS = {
     upiShopCheck:
       'Check the shop name: <strong>Kirana Grocery Store</strong> and amount <strong>₹80</strong>. Tap Enter Practice PIN.',
 
-    scamTitle: 'Stop. Check. Ask.',
-
-    scamBody:
-      'This page has urgent threats or unverified domain details. Banks never threaten immediate suspension or ask for your PIN.',
-
-    scamHelpline: 'Not sure? Call 1930 (Cyber Helpline).',
-
-    scamDismiss: 'I understand, stay alert',
-
     calmLabel: 'Calm moment: You are safe',
 
     calmBreathe: 'Breathe',
@@ -372,6 +351,10 @@ const SUGAM_TRANSLATIONS = {
     calmCallName: 'Call {name} ({phone})',
 
     timerMinutesLeft: 'You have about <b>{minutes} minutes</b> left on this page. Take your time.',
+    timerOneMinuteLeft: 'You have about <b>1 minute</b> left on this page. Take your time.',
+    timerLessThanMinute: 'Less than a minute is left on this page. Take your time.',
+    timerEnded: 'The timer on this page has reached zero. Take a breath. You can ask for help if you need it.',
+    timerHoursLeft: 'You have about <b>{hours} h {minutes} min</b> left on this page. Take your time.',
 
     wzName: 'Form Wizard',
 
@@ -441,6 +424,22 @@ const SUGAM_TRANSLATIONS = {
     wzPincode: '⚠️ Pincode needs 6 digits. You typed {typed}. Add {more} more.',
 
     wzQuestion: 'Question',
+    wzIntroOne:
+      'This webpage has <b>1 question</b>. We will show it in large, friendly text so you can complete it comfortably.',
+    wzChooseOne: 'Choose one answer',
+    wzChooseAny: 'Choose all that apply',
+    wzChooseRequired: '⚠️ Please choose an answer to continue.',
+    wzYes: 'Yes',
+    wzNo: 'No',
+    wzFileTitle: 'Choose a file on the website',
+    wzFileBody:
+      "A web page cannot pick a file for you, and SUGAM never reads your files. Please continue through the wizard. When finished, use the website's own Choose file button.",
+    wzFileEnter: '📎 (File - choose on website)',
+    wzCustomTitle: 'Choose this on the website',
+    wzCustomBody:
+      "This is the website's own dropdown list, so SUGAM cannot choose for you. Please continue through the wizard. When finished, pick the option yourself on the website.",
+    wzCustomEnter: '👆 (Choose on website)',
+    wzInvalidValue: '⚠️ This does not look right: {why}',
 
     cloudConsentTitle: 'Use Google Gemini for better results?',
 
@@ -455,10 +454,21 @@ const SUGAM_TRANSLATIONS = {
 
     spMadeByCloud: 'Made by Google Gemini (cloud). The page text was sent to Google.',
 
-    spTranslateNeedsCloud:
-      'Translation needs Google Gemini. You chose to keep everything on this device. You can change this in SUGAM options.',
+    translateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
 
-    spTranslateNeedsKey: 'Translation needs a Google Gemini key. Add one in SUGAM options.'
+    translateUnavailable: 'Chrome cannot translate on this device. Please update Chrome to version 138 or newer.',
+
+    ewTitle: 'Meaning',
+    ewExample: 'Example:',
+    ewListen: 'Listen',
+    ewListenAria: 'Listen to the meaning of {word}',
+    ewCloseAria: 'Close word meaning',
+    ewLoading: 'Finding a simple meaning...',
+    ewSourceLocal: 'On-device plain guide',
+    ewSourceCloud: 'Explained by Google Gemini (cloud)',
+    ewNotFound: '"{word}" was not found in the offline dictionary. Tap Listen below to hear how it sounds.',
+    ewNotFoundPrivate: '"{word}" is not in the offline word list. Cloud lookup stays off on private pages.',
+    ewNumberExplanation: 'In Indian words, this amount is {words}.'
   },
 
   hi: {
@@ -502,11 +512,9 @@ const SUGAM_TRANSLATIONS = {
     tileFormWizard: 'फॉर्म सहायक',
     tileFormWizardDesc: 'एक बार में केवल एक आसान सवाल का जवाब दें।',
     tileTranslate: 'अनुवाद',
-    tileTranslateDesc: 'हिंदी, उड़िया या अंग्रेजी में पढ़ें।',
+    tileTranslateDesc: 'हिंदी या अंग्रेजी में पढ़ें।',
     tileMoneyPractice: 'मनी अभ्यास',
     tileMoneyPracticeDesc: 'सुरक्षित यूपीआई अभ्यास और धोखाधड़ी (स्कैम) पहचानना सीखें।',
-    tileScamGuard: 'सुरक्षा गार्ड',
-    tileScamGuardDesc: 'फर्जी लिंक, धमकी भरे संदेश और पिन चोरी से सावधान करें।',
     tileExplainWord: 'इस शब्द का अर्थ',
     tileExplainWordDesc: 'किसी भी शब्द को दबाकर उसका सरल अर्थ देखें।',
     tileNumbersHelper: 'संख्या सहायक',
@@ -568,12 +576,6 @@ const SUGAM_TRANSLATIONS = {
 
     spLoading: 'आसान कार्ड बन रहे हैं...',
 
-    spTranslateInto: 'पेज को इस भाषा में बदलें:',
-
-    spTranslateButton: 'पेज का अनुवाद करें',
-
-    spTranslatePlaceholder: 'भाषा चुनें और "पेज का अनुवाद करें" दबाएं।',
-
     spMemoryTitle: 'आप कहाँ थे',
 
     spMemoryIntro: 'सुगम आपके पेज याद रखता है, ताकि आराम के बाद आप भटकें नहीं।',
@@ -587,10 +589,6 @@ const SUGAM_TRANSLATIONS = {
     spListen: 'सुनें',
 
     spListenCard: 'कार्ड {n} सुनें',
-
-    spTranslating: 'अनुवाद हो रहा है...',
-
-    spTranslateFailed: 'अनुवाद नहीं हो सका: {error}',
 
     spNoMemory: 'अभी कोई पेज याद नहीं रखा गया है।',
 
@@ -811,15 +809,6 @@ const SUGAM_TRANSLATIONS = {
     upiShopCheck:
       'दुकान का नाम <strong>Kirana Grocery Store</strong> और रकम <strong>₹80</strong> जाँचें। फिर "अभ्यास PIN डालें" दबाएं।',
 
-    scamTitle: 'रुकें। जाँचें। पूछें।',
-
-    scamBody:
-      'इस पेज पर डराने वाली बातें हैं या वेबसाइट का पता संदिग्ध है। बैंक कभी तुरंत खाता बंद करने की धमकी नहीं देते और न ही आपका PIN माँगते हैं।',
-
-    scamHelpline: 'पक्का नहीं पता? 1930 (साइबर हेल्पलाइन) पर कॉल करें।',
-
-    scamDismiss: 'ठीक है, सावधान रहें',
-
     calmLabel: 'शांत पल: आप सुरक्षित हैं',
 
     calmBreathe: 'साँस लें',
@@ -831,6 +820,10 @@ const SUGAM_TRANSLATIONS = {
     calmCallName: '{name} को कॉल करें ({phone})',
 
     timerMinutesLeft: 'इस पेज पर आपके पास लगभग <b>{minutes} मिनट</b> बचे हैं। आराम से करें।',
+    timerOneMinuteLeft: 'इस पेज पर आपके पास लगभग <b>1 मिनट</b> बचा है। आराम से करें।',
+    timerLessThanMinute: 'इस पेज पर एक मिनट से कम समय बचा है। आराम से करें।',
+    timerEnded: 'इस पेज का टाइमर शून्य पर पहुँच गया है। गहरी साँस लें। ज़रूरत हो तो मदद माँगें।',
+    timerHoursLeft: 'इस पेज पर आपके पास लगभग <b>{hours} घंटे {minutes} मिनट</b> बचे हैं। आराम से करें।',
 
     wzName: 'फ़ॉर्म विज़ार्ड',
 
@@ -899,6 +892,21 @@ const SUGAM_TRANSLATIONS = {
     wzPincode: '⚠️ पिनकोड में 6 अंक चाहिए। आपने {typed} लिखे। {more} और जोड़ें।',
 
     wzQuestion: 'सवाल',
+    wzIntroOne: 'इस पेज पर <b>1 सवाल</b> है। हम इसे बड़े और साफ़ अक्षरों में दिखाएंगे, ताकि आप आराम से भर सकें।',
+    wzChooseOne: 'एक उत्तर चुनें',
+    wzChooseAny: 'जो लागू हों वे सब चुनें',
+    wzChooseRequired: '⚠️ आगे बढ़ने के लिए कृपया एक उत्तर चुनें।',
+    wzYes: 'हाँ',
+    wzNo: 'नहीं',
+    wzFileTitle: 'वेबसाइट पर फ़ाइल चुनें',
+    wzFileBody:
+      'कोई वेब पेज आपके लिए फ़ाइल नहीं चुन सकता, और SUGAM आपकी फ़ाइलें कभी नहीं पढ़ता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट के अपने फ़ाइल चुनें बटन का उपयोग करें।',
+    wzFileEnter: '📎 (फ़ाइल - वेबसाइट पर चुनें)',
+    wzCustomTitle: 'इसे वेबसाइट पर चुनें',
+    wzCustomBody:
+      'यह वेबसाइट की अपनी ड्रॉपडाउन सूची है, इसलिए SUGAM आपके लिए नहीं चुन सकता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट पर खुद विकल्प चुनें।',
+    wzCustomEnter: '👆 (वेबसाइट पर चुनें)',
+    wzInvalidValue: '⚠️ यह सही नहीं लग रहा: {why}',
 
     cloudConsentTitle: 'बेहतर नतीजों के लिए Google Gemini इस्तेमाल करें?',
 
@@ -913,467 +921,21 @@ const SUGAM_TRANSLATIONS = {
 
     spMadeByCloud: 'Google Gemini (क्लाउड) ने बनाया। पेज का लेख Google को भेजा गया।',
 
-    spTranslateNeedsCloud:
-      'अनुवाद के लिए Google Gemini चाहिए। आपने सब कुछ इसी डिवाइस पर रखना चुना है। आप इसे सुगम के विकल्पों में बदल सकते हैं।',
-
-    spTranslateNeedsKey: 'अनुवाद के लिए Google Gemini key चाहिए। इसे सुगम के विकल्पों में जोड़ें।'
-  },
-
-  or: {
-    appName: 'ସୁଗମ',
-    appSubtitle: 'ସରଳ UI, ନିର୍ଦ୍ଦେଶିତ କାର୍ଯ୍ୟ ଏବଂ ଟଙ୍କା ଅଭ୍ୟାସ',
-    comfortSettings: 'ସୁବିଧା ସେଟିଙ୍ଗ୍ସ',
-    turnOffAll: 'ସବୁ ସହାୟକ ବନ୍ଦ କରନ୍ତୁ',
-    turnOnAll: 'ସବୁ ସହାୟକ ଚାଲୁ କରନ୍ତୁ',
-    statusOn: 'ଚାଲୁ',
-    statusOff: 'ବନ୍ଦ',
-    help: 'ସାହାଯ୍ୟ',
-    options: 'ବିକଳ୍ପ',
-    close: 'ବନ୍ଦ କରନ୍ତୁ',
-    back: 'ପଛକୁ',
-    next: 'ଆଗକୁ',
-    save: 'ସାଇତନ୍ତୁ',
-    reset: 'ରିସେଟ୍',
-    disclaimerComputer:
-      'ଏହି ସାରାଂଶ କମ୍ପ୍ୟୁଟର ଦ୍ୱାରା ପ୍ରସ୍ତୁତ ଏବଂ ଏଥିରେ ଭୁଲ ଥାଇପାରେ। ଟଙ୍କା, ସ୍ୱାସ୍ଥ୍ୟ ଏବଂ ଆଇନ ସମ୍ବନ୍ଧୀୟ ତଥ୍ୟ ପାଇଁ ମୂଳ ପୃଷ୍ଠା ଦେଖନ୍ତୁ।',
-    disclaimerTranslation: 'କମ୍ପ୍ୟୁଟର ଅନୁବାଦ। ମୂଳ ପୃଷ୍ଠାରେ ଟଙ୍କା ଏବଂ ତାରିଖ ଯାଞ୍ଚ କରନ୍ତୁ।',
-    disclaimerTimer: 'ସୁଗମ ସ୍କ୍ରିନର ଘଣ୍ଟାକୁ ଅଟକାଇଛି। ୱେବସାଇଟର ନିଜସ୍ୱ ଘଣ୍ଟା ଚାଲିପାରେ।',
-    disclaimerBionic: 'କିଛି ଲୋକଙ୍କୁ ଏହା ସହଜ ଲାଗେ। ଅଧ୍ୟୟନରୁ ଏହା ସମସ୍ତଙ୍କ ପାଇଁ ପଢ଼ିବା ଦ୍ରୁତ କରେ ବୋଲି ପ୍ରମାଣିତ ହୋଇନାହିଁ।',
-    floatingTurnOff: 'ସୁଗମ ଚାଲୁ ଅଛି: ବନ୍ଦ କରନ୍ତୁ',
-    neverOnThisSite: 'ଏହି ୱେବସାଇଟରେ କେବେ ଚଳାନ୍ତୁ ନାହିଁ',
-    siteDisabled: 'ଏହି ୱେବସାଇଟ୍ ପାଇଁ ସୁଗମ ବନ୍ଦ ଅଛି।',
-
-    // Tiles
-    tileTimer: 'ଆରାମରେ ସମୟ ନିଅନ୍ତୁ',
-    tileTimerDesc: 'କାଉଣ୍ଟଡାଉନ ଟେନସନ ରୋକନ୍ତୁ ଏବଂ ସହଜ ଭାଷାରେ ସମୟ ବୁଝନ୍ତୁ।',
-    tileFont: 'ଡିସଲେକ୍ସିଆ ଉପଯୋଗୀ ଫଣ୍ଟ',
-    tileFontDesc: 'ସ୍ପଷ୍ଟ ଅକ୍ଷର ଏବଂ ଉପଯୁକ୍ତ ବ୍ୟବଧାନ।',
-    tileRuler: 'ରିଡିଂ ରୁଲର',
-    tileRulerDesc: 'ପଢ଼ିବା ସମୟରେ ଆଖିକୁ ରାସ୍ତା ଦେଖାଇବା ପାଇଁ ଏକ ସରଳ ପଟି।',
-    tileBionic: 'ବାୟୋନିକ୍ ପଠନ',
-    tileBionicDesc: 'ଶବ୍ଦର ପ୍ରଥମ ଅକ୍ଷରଗୁଡ଼ିକୁ ମୋଟା କରନ୍ତୁ।',
-    tileSummarise: 'ସାରାଂଶ',
-    tileSummariseDesc: 'ସହଜ ଚିତ୍ର ଥିବା ଛୋଟ ଏବଂ ସରଳ କାର୍ଡ।',
-    tileReadAloud: 'ପଢ଼ି ଶୁଣାନ୍ତୁ',
-    tileReadAloudDesc: 'ଶବ୍ଦ ହାଇଲାଇଟ୍ ସହିତ ସ୍ୱରରେ ଶୁଣନ୍ତୁ।',
-    tileFormWizard: 'ଫର୍ମ ସହାୟକ',
-    tileFormWizardDesc: 'ଥରକରେ ଗୋଟିଏ ସହଜ ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଅନ୍ତୁ।',
-    tileTranslate: 'ଅନୁବାଦ',
-    tileTranslateDesc: 'ଓଡ଼ିଆ, ହିନ୍ଦୀ ବା ଇଂରାଜୀରେ ପଢ଼ନ୍ତୁ।',
-    tileMoneyPractice: 'ଟଙ୍କା ଅଭ୍ୟାସ',
-    tileMoneyPracticeDesc: 'ନିରାପଦ UPI ଅଭ୍ୟାସ ଏବଂ ଠକାମି ଚିହ୍ନିବା ଶିଖନ୍ତୁ।',
-    tileScamGuard: 'ନିରାପତ୍ତା ଗାର୍ଡ',
-    tileScamGuardDesc: 'ନକଲି ଲିଙ୍କ୍, ଧମକ ଏବଂ PIN ଫାନ୍ଦ ବିରୁଦ୍ଧରେ ସତର୍କ କରାଏ।',
-    tileExplainWord: 'ଏହି ଶବ୍ଦର ଅର୍ଥ',
-    tileExplainWordDesc: 'ଯେକୌଣସି ଶବ୍ଦକୁ ଛୁଇଁ ତାର ସରଳ ଅର୍ଥ ଦେଖନ୍ତୁ।',
-    tileNumbersHelper: 'ସଂଖ୍ୟା ସହାୟକ',
-    tileNumbersHelperDesc: 'ଟଙ୍କାକୁ ଅକ୍ଷରରେ ଦେଖନ୍ତୁ ଏବଂ ଅଙ୍କଗୁଡ଼ିକୁ ଧୀରେ ଶୁଣନ୍ତୁ।',
-    tileWhereWasI: 'ମୁଁ କେଉଁଠି ଥିଲି?',
-    tileWhereWasIDesc: 'ବିରତି ନେଲେ ଆପଣ କେଉଁଠି ଥିଲେ ତାହା ମନେ ରଖେ।',
-
-    // Calm Moment
-    iNeedAMoment: 'ମତେ ଟିକେ ସମୟ ଦରକାର',
-    calmTitle: 'ଆପଣ ସୁରକ୍ଷିତ ଅଛନ୍ତି।',
-    calmSubtitle: 'କିଛି ବି ପଠାଯାଇ ନାହିଁ। ଆପଣଙ୍କୁ ଯେତେ ସମୟ ଦରକାର ନିଅନ୍ତୁ।',
-    breatheIn: 'ଧୀରେ ଧୀରେ ନିଶ୍ୱାସ ନିଅନ୍ତୁ...',
-    breatheHold: 'ଟିକେ ଅଟକାନ୍ତୁ...',
-    breatheOut: 'ଧୀରେ ଧୀରେ ନିଶ୍ୱାସ ଛାଡ଼ନ୍ତୁ...',
-    callHelper: 'ସହାୟକଙ୍କୁ ଫୋନ କରନ୍ତୁ',
-    messageHelper: 'ସହାୟକଙ୍କୁ ବାର୍ତ୍ତା ପଠାନ୍ତୁ',
-    cyberHelpline: '1930 ସାଇବର ହେଲ୍ପଲାଇନକୁ କଲ କରନ୍ତୁ',
-    returnToPage: 'ମୁଁ ପୁଣି ପଢ଼ିବାକୁ ପ୍ରସ୍ତୁତ',
-
-    // UPI Practice
-    upiTitle: 'ନିରାପଦ UPI ଏବଂ ଟଙ୍କା ଅଭ୍ୟାସ',
-    upiBalanceLabel: 'ଅଭ୍ୟାସ ଟଙ୍କା:',
-    upiPracticePinHint: 'ଆପଣଙ୍କ ଅଭ୍ୟାସ PIN: 1234',
-    upiSendMoney: 'ଟଙ୍କା ପଠାଇବା ଅଭ୍ୟାସ କରନ୍ତୁ',
-    upiScanQr: 'QR ସ୍କାନ ଅଭ୍ୟାସ କରନ୍ତୁ',
-    upiPayBill: 'ବିଲ୍ ପୈଠ ଅଭ୍ୟାସ କରନ୍ତୁ',
-    upiScamSpotter: 'ଠକାମି ଧରନ୍ତୁ ଖେଳ',
-    upiRuleNeverPinToReceive: 'ଜରୁରୀ ନିୟମ: ଟଙ୍କା ପାଇବା ପାଇଁ କେବେ ବି PIN ଦିଆଯାଏ ନାହିଁ!',
-    upiRuleCheckNameAmount: 'ଜରୁରୀ ନିୟମ: ଟଙ୍କା ଦେବା ପୂର୍ବରୁ ସବୁବେଳେ ନାମ ଏବଂ ରାଶି ଯାଞ୍ଚ କରନ୍ତୁ।',
-    upiWrongPin: 'ଏହି PIN 1234 ନୁହେଁ। ଚିନ୍ତା କରନ୍ତୁ ନାହିଁ! ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ: 1 2 3 4.',
-
-    // Form Wizard
-    wizardStartTitle: "ଆପଣଙ୍କୁ କ'ଣ ଦରକାର ହେବ",
-    wizardStepOf: 'ପାଦ {current} / {total}',
-    wizardCheckAnswers: 'ଆପଣଙ୍କ ଉତ୍ତର ଯାଞ୍ଚ କରନ୍ତୁ',
-    wizardChange: 'ବଦଳାନ୍ତୁ',
-    wizardSensitiveNotice:
-      'ଏହା ଏକ ବ୍ୟକ୍ତିଗତ ପାସୱାର୍ଡ ବା PIN। ସୁଗମ ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ କଦାପି ଛୁଏଁ ନାହିଁ। ଦୟାକରି ୱେବସାଇଟର ନିଜସ୍ୱ ସୁରକ୍ଷିତ ବାକ୍ସରେ ଲେଖନ୍ତୁ।',
-    wizardDoneHandoff:
-      'ଆପଣଙ୍କ ଉତ୍ତର ଭରି ଦିଆଗଲା। ଏବେ ୱେବସାଇଟର ସବମିଟ୍ ବଟନ ନିଜେ ଦବାନ୍ତୁ। ସୁଗମ ନିଜେ କେବେ ଫର୍ମ ଦାଖଲ କରେ ନାହିଁ।',
-
-    // Help Dialog
-    helpTitle: 'ସାହାଯ୍ୟ ଦରକାର କି?',
-    helpCaregiverContact: 'ଆପଣଙ୍କ ବିଶ୍ୱସ୍ତ ସହାୟକ:',
-    helpNotSet: 'କୌଣସି ନମ୍ବର ସାଇତା ହୋଇନାହିଁ।',
-    helpCopySummary: 'ପୃଷ୍ଠାର ସରଳ ସାରାଂଶ କପି କରନ୍ତୁ',
-    helpSummaryCopied: 'ସାରାଂଶ କପି ହୋଇଗଲା!',
-    helpNationalHelpline: 'ଜାତୀୟ ସାଇବର ଅପରାଧ ହେଲ୍ପଲାଇନ୍: 1930 (ଟୋଲ୍ ଫ୍ରି)',
-
-    spTitle: 'ସୁଗମ ରିଡର',
-
-    spTabsLabel: 'ପଢ଼ିବା ପ୍ରକାର',
-
-    spTabCards: 'ସହଜ କାର୍ଡ',
-
-    spRefreshCards: 'କାର୍ଡ ପୁଣି ତିଆରି କରନ୍ତୁ',
-
-    spReadAll: 'ସବୁ କାର୍ଡ ଶୁଣନ୍ତୁ',
-
-    spLoading: 'ସହଜ କାର୍ଡ ତିଆରି ହେଉଛି...',
-
-    spTranslateInto: 'ପୃଷ୍ଠାକୁ ଏହି ଭାଷାରେ ବଦଳାନ୍ତୁ:',
-
-    spTranslateButton: 'ପୃଷ୍ଠା ଅନୁବାଦ କରନ୍ତୁ',
-
-    spTranslatePlaceholder: 'ଭାଷା ବାଛନ୍ତୁ ଏବଂ "ପୃଷ୍ଠା ଅନୁବାଦ କରନ୍ତୁ" ଦବାନ୍ତୁ।',
-
-    spMemoryTitle: 'ଆପଣ କେଉଁଠି ଥିଲେ',
-
-    spMemoryIntro: 'ସୁଗମ ଆପଣଙ୍କ ପୃଷ୍ଠା ମନେ ରଖେ, ଯାହାଫଳରେ ବିରତି ପରେ ଆପଣ ହଜିଯିବେ ନାହିଁ।',
-
-    spNoCards: 'ଏବେ କୌଣସି ସାରାଂଶ କାର୍ଡ ନାହିଁ।',
-
-    spNoPage: 'କୌଣସି ଖୋଲା ୱେବ୍ ପୃଷ୍ଠା ମିଳିଲା ନାହିଁ।',
-
-    spCouldNotSummarise: 'ଏହି ପୃଷ୍ଠାର ସାରାଂଶ ତିଆରି ହୋଇପାରିଲା ନାହିଁ।',
-
-    spListen: 'ଶୁଣନ୍ତୁ',
-
-    spListenCard: 'କାର୍ଡ {n} ଶୁଣନ୍ତୁ',
-
-    spTranslating: 'ଅନୁବାଦ ହେଉଛି...',
-
-    spTranslateFailed: 'ଅନୁବାଦ ହୋଇପାରିଲା ନାହିଁ: {error}',
-
-    spNoMemory: 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପୃଷ୍ଠା ମନେ ରଖାଯାଇନାହିଁ।',
-
-    spSavedAt: '{time} ରେ ସାଇତା ହେଲା',
-
-    spResume: 'ପୁଣି ପଢ଼ନ୍ତୁ',
-
-    upiSubtitle: 'ଖେଳ ଟଙ୍କାରେ ଅଭ୍ୟାସ କରନ୍ତୁ। ପ୍ରକୃତ ଠକେଇ ଚିହ୍ନିବା ଶିଖନ୍ତୁ।',
-
-    upiResetMoney: 'ଅଭ୍ୟାସ ଟଙ୍କା ପୁଣି ₹2,500 କରନ୍ତୁ',
-
-    upiBackToBrowsing: 'ବ୍ରାଉଜିଂକୁ ଫେରନ୍ତୁ',
-
-    upiGoldenRules: '3ଟି ସୁନେଲି ନିୟମ',
-
-    upiRule1:
-      '<strong>1. ଟଙ୍କା ପାଇବା ପାଇଁ କେବେ ବି PIN ଦିଅନ୍ତୁ ନାହିଁ:</strong> UPI PIN <em>କେବଳ</em> ଆପଣଙ୍କ ବ୍ୟାଙ୍କରୁ ଟଙ୍କା ପଠାଇବା ପାଇଁ।',
-
-    upiRule2: '<strong>2. ସବୁବେଳେ ନାମ ଓ ରାଶି ଯାଞ୍ଚ କରନ୍ତୁ:</strong> PIN ଦେବା ପୂର୍ବରୁ ସ୍କ୍ରିନ୍ ଦେଖନ୍ତୁ।',
-
-    upiRule3:
-      '<strong>3. ରୁହନ୍ତୁ। ଯାଞ୍ଚ କରନ୍ତୁ। ପଚାରନ୍ତୁ:</strong> କେହି ତରବର କରାଇଲେ ବା ଡରାଇଲେ, ଫୋନ୍ କାଟି <strong>1930</strong>କୁ କଲ୍ କରନ୍ତୁ।',
-
-    upiCoachName: 'କୋଚ୍ ସୁଗମ',
-
-    upiCoachStatus: 'ସୁରକ୍ଷିତ ଅଭ୍ୟାସରେ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିବାକୁ',
-
-    upiCoachWelcome:
-      'ସ୍ୱାଗତ! ଏହି ଫୋନ୍ <strong>ଖେଳ ଟଙ୍କା</strong> ବ୍ୟବହାର କରେ। ଆପଣଙ୍କ ଅଭ୍ୟାସ PIN <strong>1 2 3 4</strong>। ଆରମ୍ଭ କରିବାକୁ ତଳେ ଗୋଟିଏ କାମ ବାଛନ୍ତୁ।',
-
-    upiListenCoach: 'କୋଚ୍‌ଙ୍କୁ ଶୁଣନ୍ତୁ',
-
-    upiChooseMode: 'ଅଭ୍ୟାସ ପ୍ରକାର ବାଛନ୍ତୁ:',
-
-    upiModeSend: 'ଟଙ୍କା ପଠାନ୍ତୁ (ସାଧାରଣ ଉପାୟ)',
-
-    upiModeScam1: 'ଠକେଇ 1: "ଫେରସ୍ତ ଟଙ୍କା ପାଇବାକୁ PIN ଦିଅନ୍ତୁ"',
-
-    upiModeScam2: 'ଠକେଇ 2: "ଲଟେରୀ ପାଇବାକୁ QR ସ୍କାନ୍ କରନ୍ତୁ"',
-
-    upiModeScam3: 'ଠକେଇ 3: "ବ୍ୟାଙ୍କ KYC ଧମକ"',
-
-    upiModeShop: 'ପ୍ରକୃତ କିରାଣା ଦୋକାନରେ ପେମେଣ୍ଟ',
-
-    upiPhoneLabel: 'ଅଭ୍ୟାସ UPI ଫୋନ୍ ସ୍କ୍ରିନ୍',
-
-    upiDemoTag: 'ଅଭ୍ୟାସ UPI ଆପ୍',
-
-    upiHello: 'ନମସ୍କାର, ରାହୁଲ!',
-
-    upiPlayBalance: 'ଖେଳ ଟଙ୍କା: ₹{amount}',
-
-    upiWhoToPay: 'ଆପଣ କାହାକୁ ଟଙ୍କା ଦେବାକୁ ଚାହାଁନ୍ତି?',
-
-    upiVerifiedShop: 'ଯାଞ୍ଚ ହୋଇଥିବା ଦୋକାନ',
-
-    upiPayingSomeone: 'କାହାକୁ ପେମେଣ୍ଟ',
-
-    upiPaying: '{name}ଙ୍କୁ ପେମେଣ୍ଟ',
-
-    upiEnterAmount: 'ଟଙ୍କା ରାଶି ଲେଖନ୍ତୁ:',
-
-    upiZeroRupees: 'ଶୂନ ଟଙ୍କା',
-
-    upiRupees: '{amount} ଟଙ୍କା',
-
-    upiReviewPayment: 'ପେମେଣ୍ଟ ଯାଞ୍ଚ କରନ୍ତୁ',
-
-    upiCheckCarefully: 'ଦୟାକରି ଧ୍ୟାନରେ ଯାଞ୍ଚ କରନ୍ତୁ',
-
-    upiPayingTo: 'କାହାକୁ ପେମେଣ୍ଟ:',
-
-    upiUpiId: 'UPI ID:',
-
-    upiAmount: 'ରାଶି:',
-
-    upiSendingAlert: 'ℹ️ ଆପଣ ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ଖାତାରୁ ଟଙ୍କା <strong>ପଠାଉଛନ୍ତି</strong>।',
-
-    upiChangeAmount: 'ରାଶି ବଦଳାନ୍ତୁ',
-
-    upiEnterPracticePin: 'ଅଭ୍ୟାସ PIN ଦିଅନ୍ତୁ',
-
-    upiEnterUpiPin: 'UPI PIN ଦିଅନ୍ତୁ',
-
-    upiTypePracticePin: 'ଅଭ୍ୟାସ PIN ଲେଖନ୍ତୁ: <strong>1 2 3 4</strong>',
-
-    upiPinDotsLabel: 'ଦିଆଯାଇଥିବା PIN ଅଙ୍କ',
-
-    upiPinError: '❌ ଏହା 1234 ନୁହେଁ। ଚିନ୍ତା ନାହିଁ! 1 2 3 4 ଲେଖି ଦେଖନ୍ତୁ।',
-
-    upiKeypadLabel: 'PIN କିପ୍ୟାଡ୍',
-
-    upiClearKey: 'ଲିଭାନ୍ତୁ',
-
-    upiConfirmKey: 'PIN ନିଶ୍ଚିତ କରନ୍ତୁ',
-
-    upiPaymentSuccessful: 'ପେମେଣ୍ଟ ସଫଳ ହେଲା!',
-
-    upiPaidTo: 'ପେମେଣ୍ଟ କରାଗଲା:',
-
-    upiSafetyRecap: '👍 ଆପଣ ନାମ ଦେଖିଲେ, ରାଶି ଯାଞ୍ଚ କଲେ, ଏବଂ ସୁରକ୍ଷିତ ଭାବେ ଟଙ୍କା ପଠାଇଲେ। ବହୁତ ଭଲ!',
-
-    upiStartNew: 'ନୂଆ ଅଭ୍ୟାସ ଆରମ୍ଭ କରନ୍ତୁ',
-
-    upiToday: 'ଆଜି, {time}',
-
-    upiCoachReset: 'ଖେଳ ଟଙ୍କା ପୁଣି <strong>₹2,500</strong> ହେଲା। ଆପଣ ଅଭ୍ୟାସ ପାଇଁ ପ୍ରସ୍ତୁତ!',
-
-    upiCoachStep1:
-      '<strong>ପ୍ରଥମ ପାଦ:</strong> ଯାହାକୁ ଖେଳ ଟଙ୍କା ପଠାଇବେ, ସେହି ବ୍ୟକ୍ତିଙ୍କୁ ଦବାନ୍ତୁ। ତାଙ୍କ ନାମ ଓ UPI ID ଦେଖନ୍ତୁ।',
-
-    upiCoachStep2:
-      '<strong>ଦ୍ୱିତୀୟ ପାଦ:</strong> <strong>{name}</strong>ଙ୍କୁ କେତେ ଟଙ୍କା ପଠାଇବେ ଲେଖନ୍ତୁ। ରାଶି ତଳେ ଲେଖାଥିବା ଶବ୍ଦ ସବୁବେଳେ ଯାଞ୍ଚ କରନ୍ତୁ।',
-
-    upiCoachStep3:
-      '<strong>ତୃତୀୟ ପାଦ: ଧ୍ୟାନରେ ଯାଞ୍ଚ କରନ୍ତୁ!</strong> ନାମ (<strong>{name}</strong>) ଓ ରାଶି (<strong>₹{amount}</strong>) ଦେଖନ୍ତୁ। ଆପଣ ଆପଣଙ୍କ ବ୍ୟାଙ୍କରୁ ଟଙ୍କା ପଠାଉଛନ୍ତି।',
-
-    upiCoachStep4:
-      '<strong>ଚତୁର୍ଥ ପାଦ: ଅଭ୍ୟାସ PIN ଦିଅନ୍ତୁ।</strong> ପ୍ରକୃତ ଫୋନରେ ଆପଣଙ୍କ PIN କେବେ କାହାକୁ କୁହନ୍ତୁ ନାହିଁ। ଏଠାରେ <strong>1 2 3 4</strong> ଲେଖନ୍ତୁ।',
-
-    upiCoachSuccess:
-      '🎉 <strong>ପେମେଣ୍ଟ ସଫଳ ହେଲା!</strong> ଆପଣ କାହାକୁ ଦେଉଛନ୍ତି ଦେଖିଲେ, ରାଶି ଯାଞ୍ଚ କଲେ, ଏବଂ ଅଭ୍ୟାସ PIN ଦେଲେ। ବହୁତ ବଢ଼ିଆ!',
-
-    upiCoachWrongPin:
-      '⚠️ ଏହା 1234 ନୁହେଁ। ଚିନ୍ତା ନାହିଁ! ଲିଭାଇବାକୁ <strong>C</strong> ଦବାନ୍ତୁ, ତାପରେ <strong>1 2 3 4</strong> ଲେଖନ୍ତୁ।',
-
-    upiAlertMinAmount: 'ଦୟାକରି ଅତି କମରେ ₹1 ରାଶି ଲେଖନ୍ତୁ।',
-
-    upiAlertTooMuch: 'ଆପଣଙ୍କ ପାଖରେ କେବଳ ₹{balance} ଖେଳ ଟଙ୍କା ଅଛି। କମ୍ ରାଶି ଲେଖନ୍ତୁ।',
-
-    upiAlertPinDigits: 'ଦୟାକରି ଅଭ୍ୟାସ PIN ର ଚାରିଟି ଅଙ୍କ ଦିଅନ୍ତୁ।',
-
-    upiScam1Title: 'ଠକେଇ 1: ନକଲି ଫେରସ୍ତ ଅନୁରୋଧ',
-
-    upiScam1Coach:
-      "⚠️ <strong>ଠକେଇ ଚିହ୍ନନ୍ତୁ:</strong> ଜଣେ ଅଚିହ୍ନା ଲୋକ କୁହେ ସେ ଭୁଲରେ ଅଧିକ ଟଙ୍କା ପଠାଇଛି, ଏବଂ ଫେରସ୍ତ ପାଇଁ ଆପଣଙ୍କୁ PIN ଦେବାକୁ କୁହେ। ଆପଣ କ'ଣ କରିବେ?",
-
-    upiScam1Badge: 'ଆସିଥିବା ପେମେଣ୍ଟ ଅନୁରୋଧ',
-
-    upiScam1From: 'ଅଚିହ୍ନା କଲର୍ (ରାଜେଶ କୁମାର):',
-
-    upiScam1Message:
-      '"ସାର୍, ମୁଁ ଭୁଲରେ ଆପଣଙ୍କ Google Payକୁ ₹5,000 ପଠାଇଦେଲି! ମୁଁ ଆପଣଙ୍କୁ ଏକ ଅନୁରୋଧ ପଠାଇଛି। ଟଙ୍କା ଫେରସ୍ତ ପାଇବାକୁ ଏବେ ଆପଣଙ୍କ 4 ଅଙ୍କର UPI PIN ଦିଅନ୍ତୁ।"',
-
-    upiScam1Question: "ଏଠାରେ ସୁନେଲି ନିୟମ କ'ଣ?",
-
-    upiScam1Wrong: '₹5,000 ଫେରସ୍ତ ପାଇବାକୁ PIN ଦେଇଦେବି',
-
-    upiScam1Correct: 'ତୁରନ୍ତ ମନା କରନ୍ତୁ! ଟଙ୍କା ପାଇବା ପାଇଁ କେବେ PIN ଦିଆଯାଏ ନାହିଁ!',
-
-    upiScam1OnCorrect:
-      '🌟 <strong>ସାବାସ୍!</strong> ଆପଣଙ୍କୁ ସୁନେଲି ନିୟମ 1 ମନେ ଅଛି: ଟଙ୍କା ପାଇବା ପାଇଁ UPI PIN <strong>କେବେ ବି</strong> ଦିଆଯାଏ ନାହିଁ। PIN କେବଳ ଆପଣଙ୍କ ଖାତାରୁ ଟଙ୍କା ପଠାଇବା ପାଇଁ!',
-
-    upiScam1OnWrong:
-      '🚨 <strong>ରୁହନ୍ତୁ! ବିପଦ!</strong> ଆପଣ PIN ଦେଲେ, ଆପଣଙ୍କ ବ୍ୟାଙ୍କରୁ ₹5,000 ଚୋରି ହୋଇଯିବ! ମନେ ରଖନ୍ତୁ: ଟଙ୍କା ପାଇବା ପାଇଁ PIN <em>କେବେ ବି</em> ଦିଆଯାଏ ନାହିଁ।',
-
-    upiScam2Title: 'ଠକେଇ 2: ଲଟେରୀ ପାଇବାକୁ QR ସ୍କାନ୍',
-
-    upiScam2Coach:
-      '⚠️ <strong>ଠକେଇ ଚିହ୍ନନ୍ତୁ:</strong> ଆପଣଙ୍କୁ QR କୋଡ୍ ସହ ଏକ ମେସେଜ୍ ଆସେ, ଯେଉଁଥିରେ ₹2,000 ପର୍ବ କ୍ୟାସବ୍ୟାକ୍ ପ୍ରତିଶ୍ରୁତି ଅଛି।',
-
-    upiScam2Badge: 'WhatsApp ଲଟେରୀ ମେସେଜ୍',
-
-    upiScam2From: 'ପର୍ବ ଲଟେରୀ ଅଫର୍:',
-
-    upiScam2Message:
-      '"ଅଭିନନ୍ଦନ! ଆପଣ ₹2,000 ଜିତିଛନ୍ତି। ଆପଣଙ୍କ UPI ଆପ୍ ଖୋଲନ୍ତୁ ଏବଂ ଟଙ୍କା ସିଧା ବ୍ୟାଙ୍କରେ ପାଇବାକୁ ଏହି QR କୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ!"',
-
-    upiScam2Question: "QR କୋଡ୍ ସ୍କାନ୍ କଲେ ପ୍ରକୃତରେ କ'ଣ ହୁଏ?",
-
-    upiScam2Correct: 'QR କୋଡ୍ ସ୍କାନ୍ କଲେ ସବୁବେଳେ ମୋ ଖାତାରୁ ଟଙ୍କା ଯାଏ। ମୁଁ ସ୍କାନ୍ କରିବି ନାହିଁ!',
-
-    upiScam2Wrong: 'QR କୋଡ୍ ସ୍କାନ୍ କଲେ ମୋ ବ୍ୟାଙ୍କକୁ ଟଙ୍କା ଆସେ।',
-
-    upiScam2OnCorrect:
-      '🌟 <strong>ଏକଦମ୍ ଠିକ୍!</strong> QR କୋଡ୍ ସ୍କାନ୍ ଦୋକାନରେ ବା କାହାକୁ ଟଙ୍କା ଦେବା ପାଇଁ। ଏହା ଦ୍ୱାରା ଆପଣଙ୍କ ଖାତାକୁ କେବେ ଟଙ୍କା ଆସେ ନାହିଁ।',
-
-    upiScam2OnWrong:
-      '🚨 <strong>ବିପଦ!</strong> QR କୋଡ୍ ସ୍କାନ୍ କଲେ ସବୁବେଳେ ପେମେଣ୍ଟ ହୁଏ। ଠକମାନେ "ଟଙ୍କା ପାଇବା" ନାମରେ ନକଲି QR କୋଡ୍ ଦେଇ ଆପଣଙ୍କ ଖାତା ଖାଲି କରନ୍ତି!',
-
-    upiScam3Title: 'ଠକେଇ 3: ବ୍ୟାଙ୍କ KYC ଧମକ',
-
-    upiScam3Coach: '⚠️ <strong>ଠକେଇ ଚିହ୍ନନ୍ତୁ:</strong> ଆପଣଙ୍କୁ ଏକ SMS ଆସେ ଯେ ଆଜି ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ଖାତା ବନ୍ଦ ହୋଇଯିବ।',
-
-    upiScam3Badge: 'ଜରୁରୀ SMS',
-
-    upiScam3From: 'SBI-Bank-Notice ରୁ ସତର୍କତା:',
-
-    upiScam3Message:
-      '"ପ୍ରିୟ ଗ୍ରାହକ, KYC ବାକି ଥିବାରୁ ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ଖାତା 2 ଘଣ୍ଟାରେ ବନ୍ଦ ହୋଇଯିବ! ଆପଣଙ୍କ ATM କାର୍ଡ ଓ PIN ତୁରନ୍ତ ଅପଡେଟ୍ କରିବାକୁ http://sbi-kyc-verify-portal.top ରେ କ୍ଲିକ୍ କରନ୍ତୁ।"',
-
-    upiScam3Question: 'ଏହା ନକଲି ଧମକ ବୋଲି କେମିତି ଜାଣିବେ?',
-
-    upiScam3Correct:
-      'ବ୍ୟାଙ୍କ କେବେ ତୁରନ୍ତ ଖାତା ବନ୍ଦ କରିବା ଧମକ ଦିଏ ନାହିଁ, କିମ୍ବା SMS ଲିଙ୍କରେ ATM PIN ବା ପାସୱାର୍ଡ ମାଗେ ନାହିଁ!',
-
-    upiScam3Wrong: 'ଖାତା ବନ୍ଦ ହେବା ଆଗରୁ ଶୀଘ୍ର ଲିଙ୍କରେ କ୍ଲିକ୍ କରିବି!',
-
-    upiScam3OnCorrect:
-      '🌟 <strong>ବହୁତ ବଢ଼ିଆ!</strong> ବ୍ୟାଙ୍କ କେବେ ଡରାଇବା ଲିଙ୍କ ପଠାଇ କାର୍ଡ ବା PIN ତଥ୍ୟ ମାଗେ ନାହିଁ। କେବେ ଡର ଲାଗିଲେ, <strong>1930</strong> (ଜାତୀୟ ସାଇବର ହେଲ୍ପଲାଇନ୍)କୁ କଲ୍ କରନ୍ତୁ।',
-
-    upiScam3OnWrong:
-      '🚨 <strong>ଡରନ୍ତୁ ନାହିଁ!</strong> ଠକମାନେ ମିଛ ତରବର ("2 ଘଣ୍ଟାରେ ବନ୍ଦ") ଦେଖାଇ ଲୋକଙ୍କୁ ନ ଭାବି କାମ କରାନ୍ତି। ପ୍ରକୃତ ବ୍ୟାଙ୍କ ଏପରି କେବେ କରେ ନାହିଁ!',
-
-    upiShopTitle: 'ଅଭ୍ୟାସ: ପ୍ରକୃତ କିରାଣା ଦୋକାନରେ ପେମେଣ୍ଟ',
-
-    upiShopCoach:
-      '🛒 <strong>ଭଲ ଅଭ୍ୟାସ:</strong> ଆପଣ କିରାଣା ଦୋକାନରୁ ₹80ର ଜିନିଷ କିଣୁଛନ୍ତି। ଦୋକାନ ନାମ ଯାଞ୍ଚ କରି ସୁରକ୍ଷିତ ପେମେଣ୍ଟ ପାଇଁ ଦବାନ୍ତୁ।',
-
-    upiShopCounter: 'କିରାଣା ଦୋକାନ କାଉଣ୍ଟରରେ',
-
-    upiShopMerchant: 'ଦୋକାନର QR କୋଡ୍ ଦେଖାଏ: <strong>Kirana Grocery Store (ଯାଞ୍ଚ ହୋଇଥିବା ଦୋକାନ)</strong>',
-
-    upiShopBill: 'ବିଲ୍: ₹80',
-
-    upiShopProceed: '₹80 ସୁରକ୍ଷିତ ଭାବେ ଦିଅନ୍ତୁ',
-
-    upiShopCheck:
-      'ଦୋକାନ ନାମ <strong>Kirana Grocery Store</strong> ଓ ରାଶି <strong>₹80</strong> ଯାଞ୍ଚ କରନ୍ତୁ। ତାପରେ "ଅଭ୍ୟାସ PIN ଦିଅନ୍ତୁ" ଦବାନ୍ତୁ।',
-
-    scamTitle: 'ରୁହନ୍ତୁ। ଯାଞ୍ଚ କରନ୍ତୁ। ପଚାରନ୍ତୁ।',
-
-    scamBody:
-      'ଏହି ପୃଷ୍ଠାରେ ଡରାଇବା କଥା ଅଛି ବା ୱେବସାଇଟ୍ ଠିକଣା ସନ୍ଦେହଜନକ। ବ୍ୟାଙ୍କ କେବେ ତୁରନ୍ତ ଖାତା ବନ୍ଦ କରିବା ଧମକ ଦିଏ ନାହିଁ କିମ୍ବା ଆପଣଙ୍କ PIN ମାଗେ ନାହିଁ।',
-
-    scamHelpline: 'ନିଶ୍ଚିତ ନୁହଁନ୍ତି? 1930 (ସାଇବର ହେଲ୍ପଲାଇନ୍)କୁ କଲ୍ କରନ୍ତୁ।',
-
-    scamDismiss: 'ବୁଝିଲି, ସାବଧାନ ରହିବି',
-
-    calmLabel: 'ଶାନ୍ତ ମୁହୂର୍ତ୍ତ: ଆପଣ ସୁରକ୍ଷିତ',
-
-    calmBreathe: 'ଶ୍ୱାସ ନିଅନ୍ତୁ',
-
-    calmBreatheLabel: 'ଧୀରେ ଶ୍ୱାସ ନିଅନ୍ତୁ',
-
-    calmHelper: 'ସହାୟକ',
-
-    calmCallName: '{name}ଙ୍କୁ କଲ୍ କରନ୍ତୁ ({phone})',
-
-    timerMinutesLeft: 'ଏହି ପୃଷ୍ଠାରେ ଆପଣଙ୍କ ପାଖରେ ପ୍ରାୟ <b>{minutes} ମିନିଟ୍</b> ବାକି ଅଛି। ଧୀରେ ଧୀରେ କରନ୍ତୁ।',
-
-    wzName: 'ଫର୍ମ ୱିଜାର୍ଡ',
-
-    wzLauncher: 'ଫର୍ମ ୱିଜାର୍ଡ ({n}ଟି ପ୍ରଶ୍ନ)',
-
-    wzLauncherLabel: 'ଫର୍ମ ୱିଜାର୍ଡ ଖୋଲନ୍ତୁ: ଥରକେ ଗୋଟିଏ ପ୍ରଶ୍ନ',
-
-    wzNoFields: 'ଏହି ପୃଷ୍ଠାରେ କୌଣସି ଫର୍ମ ମିଳିଲା ନାହିଁ। ୱିଜାର୍ଡ ବ୍ୟବହାର ପାଇଁ ଆବେଦନ ବା ପଞ୍ଜୀକରଣ ପୃଷ୍ଠାକୁ ଯାଆନ୍ତୁ।',
-
-    wzCloseLabel: 'ୱିଜାର୍ଡ ବନ୍ଦ କରନ୍ତୁ',
-
-    wzStartStep: "ଆରମ୍ଭ: ଆପଣଙ୍କୁ କ'ଣ ଦରକାର ହେବ",
-
-    wzItemsNeeded: 'ଏହି ଫର୍ମ ପାଇଁ ଆପଣଙ୍କୁ ଏସବୁ ଦରକାର:',
-
-    wzWelcome: 'ଫର୍ମ ୱିଜାର୍ଡକୁ ସ୍ୱାଗତ',
-
-    wzIntro:
-      'ଏହି ପୃଷ୍ଠାରେ <b>{n}ଟି ପ୍ରଶ୍ନ</b> ଅଛି। ଆମେ ବଡ଼ ଓ ସଫା ଅକ୍ଷରରେ <b>ଥରକେ ଗୋଟିଏ ପ୍ରଶ୍ନ</b> ଦେଖାଇବୁ, ଯାହାଫଳରେ ଆପଣ ଆରାମରେ ପୂରଣ କରିପାରିବେ।',
-
-    wzPromise:
-      '🛡️ <b>ସୁଗମର ପ୍ରତିଶ୍ରୁତି:</b> ସୁଗମ ଉତ୍ତର ଭରିବାରେ ସାହାଯ୍ୟ କରିବ, କିନ୍ତୁ <b>ସୁଗମ କେବେ ଫର୍ମ ଦାଖଲ କରେ ନାହିଁ</b>। ଆପଣ ନିଜେ ଯାଞ୍ଚ କରି ୱେବସାଇଟରେ ସବମିଟ୍ ଦବାଇବେ।',
-
-    wzCancel: 'ବାତିଲ୍ କରନ୍ତୁ',
-
-    wzStartQ1: 'ପ୍ରଥମ ପ୍ରଶ୍ନ ଆରମ୍ଭ କରନ୍ତୁ →',
-
-    wzPrivateEnter: '🔒 (ବ୍ୟକ୍ତିଗତ - ୱେବସାଇଟରେ ନିଜେ ଭରନ୍ତୁ)',
-
-    wzNotAnswered: '(ଉତ୍ତର ଦିଆଯାଇନାହିଁ)',
-
-    wzReviewHint: 'ତଳେ ଆପଣଙ୍କ ତଥ୍ୟ ଦେଖନ୍ତୁ। କିଛି ବଦଳାଇବାକୁ ହେଲେ "ବଦଳାନ୍ତୁ" ଦବାନ୍ତୁ।',
-
-    wzFillNote:
-      'ℹ️ ଆପଣ <b>ଫର୍ମରେ ଭରନ୍ତୁ</b> ଦବାଇଲେ, ସୁଗମ ଆପଣଙ୍କ ଉତ୍ତର ୱେବସାଇଟର ଘରେ ରଖିଦେବ। <b>ସୁଗମ କେବେ ଫର୍ମ ଦାଖଲ କରେ ନାହିଁ</b>। ସବମିଟ୍ ବଟନ ଆପଣ ନିଜେ ଦବାଇବେ।',
-
-    wzFill: 'ଫର୍ମରେ ଭରନ୍ତୁ ✓',
-
-    wzPrivateTitle: 'ବ୍ୟକ୍ତିଗତ ପାସୱାର୍ଡ ବା PIN',
-
-    wzPrivateBody:
-      'ସୁଗମ ବ୍ୟକ୍ତିଗତ ପାସୱାର୍ଡ, PIN ବା OTP କେବେ ସାଇତେ ନାହିଁ, ପଢ଼େ ନାହିଁ କି ଛୁଏଁ ନାହିଁ। ୱିଜାର୍ଡରେ ଆଗକୁ ବଢ଼ନ୍ତୁ। ଶେଷରେ ଆପଣଙ୍କ ପାସୱାର୍ଡ ସିଧା ୱେବସାଇଟର ନିଜସ୍ୱ ସୁରକ୍ଷିତ ଘରେ ଲେଖନ୍ତୁ।',
-
-    wzDictate: 'କହି ଲେଖନ୍ତୁ',
-
-    wzDictateLabel: 'ଉତ୍ତର କହି ଲେଖନ୍ତୁ',
-
-    wzListening: 'ଶୁଣୁଛି...',
-
-    wzNoDictation: 'ଏହି ବ୍ରାଉଜରରେ କହି ଲେଖିବା ସୁବିଧା ନାହିଁ।',
-
-    wzSaveLater: 'ସାଇତି ପରେ ଶେଷ କରନ୍ତୁ',
-
-    wzReviewAnswers: 'ଉତ୍ତର ଯାଞ୍ଚ କରନ୍ତୁ →',
-
-    wzNextQuestion: 'ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ →',
-
-    wzSaved: 'ଆପଣଙ୍କ ଉତ୍ତର ସାଇତା ହେଲା। ଆଗକୁ ଭରିବାକୁ ଯେକୌଣସି ସମୟରେ ଫର୍ମ ୱିଜାର୍ଡ ଖୋଲନ୍ତୁ।',
-
-    wzRequired: '⚠️ ଆଗକୁ ଯିବାକୁ ଦୟାକରି ଏହି ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଅନ୍ତୁ।',
-
-    wzPhoneDigits: '⚠️ ଫୋନ୍ ନମ୍ବରରେ 10ଟି ଅଙ୍କ ଦରକାର। ଆପଣ {typed}ଟି ଲେଖିଛନ୍ତି। ଆଉ {more}ଟି ଯୋଡ଼ନ୍ତୁ।',
-
-    wzEmail: '⚠️ ଦୟାକରି @ ଓ ଡୋମେନ୍ ଥିବା ଇମେଲ୍ ଠିକଣା ଲେଖନ୍ତୁ (ଯେପରି name@example.com)।',
-
-    wzPincode: '⚠️ ପିନକୋଡରେ 6ଟି ଅଙ୍କ ଦରକାର। ଆପଣ {typed}ଟି ଲେଖିଛନ୍ତି। ଆଉ {more}ଟି ଯୋଡ଼ନ୍ତୁ।',
-
-    wzQuestion: 'ପ୍ରଶ୍ନ',
-
-    cloudConsentTitle: 'ଭଲ ଫଳାଫଳ ପାଇଁ Google Gemini ବ୍ୟବହାର କରିବେ?',
-
-    cloudConsentBody:
-      'ସହଜ ସାରାଂଶ ଓ ଅନୁବାଦ ପାଇଁ ସୁଗମ ଏହି ପୃଷ୍ଠାର ଲେଖା Google Gemini (ଇଣ୍ଟରନେଟର ଏକ ସେବା)କୁ ପଠାଇପାରେ। Google ଏହି ଲେଖା ରଖିପାରେ। ପାସୱାର୍ଡ, PIN ବା ବ୍ୟାଙ୍କ ତଥ୍ୟ ଥିବା ପୃଷ୍ଠା ସୁଗମ କେବେ ପଠାଏ ନାହିଁ।',
-
-    cloudConsentYes: 'ହଁ, Google Gemini ବ୍ୟବହାର କରନ୍ତୁ',
-
-    cloudConsentNo: 'ନା, ସବୁକିଛି ଏହି ଡିଭାଇସରେ ରଖନ୍ତୁ',
-
-    spMadeOnDevice: 'ଏହି ଡିଭାଇସରେ ତିଆରି। ଇଣ୍ଟରନେଟକୁ କିଛି ପଠାଯାଇନାହିଁ।',
-
-    spMadeByCloud: 'Google Gemini (କ୍ଲାଉଡ୍) ତିଆରି କଲା। ପୃଷ୍ଠାର ଲେଖା Googleକୁ ପଠାଗଲା।',
-
-    spTranslateNeedsCloud:
-      'ଅନୁବାଦ ପାଇଁ Google Gemini ଦରକାର। ଆପଣ ସବୁକିଛି ଏହି ଡିଭାଇସରେ ରଖିବାକୁ ବାଛିଛନ୍ତି। ଏହା ସୁଗମ ବିକଳ୍ପରେ ବଦଳାଇପାରିବେ।',
-
-    spTranslateNeedsKey: 'ଅନୁବାଦ ପାଇଁ Google Gemini key ଦରକାର। ଏହା ସୁଗମ ବିକଳ୍ପରେ ଯୋଡ଼ନ୍ତୁ।'
+    translateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
+
+    translateUnavailable: 'Chrome इस डिवाइस पर अनुवाद नहीं कर सकता। कृपया Chrome को 138 या नए संस्करण में अपडेट करें।',
+
+    ewTitle: 'सरल अर्थ',
+    ewExample: 'उदाहरण:',
+    ewListen: 'सुनें',
+    ewListenAria: '"{word}" का अर्थ सुनें',
+    ewCloseAria: 'शब्द का अर्थ बंद करें',
+    ewLoading: 'सरल अर्थ खोजा जा रहा है...',
+    ewSourceLocal: 'इसी डिवाइस पर सरल मार्गदर्शिका',
+    ewSourceCloud: 'Google Gemini (क्लाउड) द्वारा समझाया गया',
+    ewNotFound: '"{word}" ऑफ़लाइन शब्दकोश में नहीं मिला। इसे सुनने के लिए नीचे "सुनें" दबाएं।',
+    ewNotFoundPrivate: '"{word}" ऑफ़लाइन शब्द सूची में नहीं है। निजी पेजों पर क्लाउड खोज बंद रहती है।',
+    ewNumberExplanation: 'भारतीय शब्दों में यह राशि {words} है।'
   }
 };
 

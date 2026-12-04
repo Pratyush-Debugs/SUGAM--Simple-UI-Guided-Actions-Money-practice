@@ -5,6 +5,7 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/sandbox", "destination": "/sandbox/upi-practice.html" },
+    { "source": "/showcase", "destination": "/sandbox/showcase/index.html" },
     { "source": "/SUGAM/extension/sandbox/upi-practice.html", "destination": "/sandbox/upi-practice.html" },
     { "source": "/download", "destination": "/sugam-extension.zip" }
   ],
@@ -29,9 +30,7 @@
     },
     {
       "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }
   ]
 }

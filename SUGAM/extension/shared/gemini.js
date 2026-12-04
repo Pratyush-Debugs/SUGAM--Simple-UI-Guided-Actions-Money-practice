@@ -98,7 +98,7 @@ const SugamAI = {
    * Summarises text with Gemini and returns an array of plain sentences
    */
   async _callGeminiSummarise(text, apiKey, language) {
-    const targetLangName = language === 'hi' ? 'Hindi' : language === 'or' ? 'Odia' : 'English';
+    const targetLangName = language === 'hi' ? 'Hindi' : 'English';
 
     const prompt = `You are an accessibility assistant for people with intellectual, autistic, and cognitive disabilities following W3C COGA and Inclusion Europe Easy-to-Read standards.
 Summarise the following text into at most 8 short, plain, friendly sentences in ${targetLangName}.
@@ -172,7 +172,7 @@ ${text.slice(0, 8000)}`;
   },
 
   /**
-   * Translates text into target language (Hindi, Odia, or English)
+   * Translates text into target language (Hindi or English)
    */
   async translate(text, targetLang, apiKey = '', isSensitive = false, cloudAllowed = false) {
     if (isSensitive) {
@@ -181,7 +181,7 @@ ${text.slice(0, 8000)}`;
     if (!text || !text.trim()) return text;
 
     if (cloudAllowed === true && apiKey && apiKey.trim().length > 10) {
-      const targetLangName = targetLang === 'hi' ? 'Hindi' : targetLang === 'or' ? 'Odia' : 'English';
+      const targetLangName = targetLang === 'hi' ? 'Hindi' : 'English';
       const prompt = `Translate the following text into clear, easy-to-read ${targetLangName} at a 5th-grade reading level.
 Keep numbers, currency symbols (₹), names, URLs, and UPI IDs unchanged.
 Return ONLY the translated text without extra explanation.
@@ -199,6 +199,58 @@ ${text}`;
 
     // Local fallback for common phrases if offline
     return text;
+  },
+
+  /**
+   * Explains a single word or short phrase in 5th-grade plain language.
+   * Only sends to Gemini when `cloudAllowed === true`, an API key exists, and `!isSensitive`.
+   */
+  async explainWord(word, options = {}) {
+    const { apiKey = '', language = 'en', isSensitive = false, cloudAllowed = false, context = '' } = options;
+
+    if (isSensitive) {
+      throw new Error('Cloud AI is disabled on sensitive pages to protect your privacy.');
+    }
+
+    const cleanWord = String(word || '').trim();
+    if (!cleanWord) {
+      throw new Error('No word provided.');
+    }
+
+    if (cloudAllowed === true && apiKey && apiKey.trim().length > 10) {
+      const targetLangName = language === 'hi' ? 'Hindi' : language === 'or' ? 'Odia' : 'English';
+      const safeContext = String(context || '')
+        .replace(/[\r\n]+/g, ' ')
+        .trim()
+        .slice(0, 200);
+      const contextLine = safeContext ? `\nContext sentence (for sense only): "${safeContext}"` : '';
+      const prompt = `You are an accessibility assistant following W3C COGA Easy-to-Read standards.
+Explain the meaning of "${cleanWord.slice(0, 80)}" in 1 or 2 very short, plain sentences in ${targetLangName} at a 5th-grade reading level.${contextLine}
+Strict rules:
+1. Use everyday words. No jargon, idioms, or metaphors.
+2. Output ONLY a valid JSON object: {"meaning": "...", "example": "..."} where "example" is one short everyday example sentence (or "" if not needed).`;
+
+      const candidateText = await this._generate(prompt, apiKey, {
+        temperature: 0.2,
+        maxOutputTokens: 250
+      });
+
+      const cleaned = candidateText
+        .replace(/```json/g, '')
+        .replace(/```/g, '')
+        .trim();
+      const parsed = JSON.parse(cleaned);
+      if (parsed && typeof parsed.meaning === 'string' && parsed.meaning.trim()) {
+        return {
+          source: 'gemini',
+          word: cleanWord,
+          meaning: parsed.meaning.trim(),
+          example: typeof parsed.example === 'string' ? parsed.example.trim() : ''
+        };
+      }
+    }
+
+    return null;
   }
 };
 

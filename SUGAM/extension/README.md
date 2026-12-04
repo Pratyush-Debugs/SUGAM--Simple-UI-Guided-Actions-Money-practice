@@ -3,7 +3,7 @@
 **SUGAM** is an accessible Manifest V3 browser extension built for desktop Chrome and Microsoft Edge. It supports people with autism, dyslexia, intellectual disabilities, and cognitive impairments, along with their caregivers and teachers.
 
 Initial market: **India**  
-Supported languages: **English**, **Hindi (हिन्दी)**, and **Odia (ଓଡ଼ିଆ)**.
+Supported languages: **English** and **Hindi (हिन्दी)**.
 
 ---
 
@@ -61,14 +61,14 @@ Supported languages: **English**, **Hindi (हिन्दी)**, and **Odia (�
 
 ### 3. Dyslexia-Friendly Font (`4.4`)
 - Choose between **Lexend**, **Atkinson Hyperlegible**, **OpenDyslexic**, and System Sans-Serif.
-- Unicode-range protection ensures Hindi and Odia text falls back to **Noto Sans Devanagari** and **Noto Sans Odia**.
+- Unicode-range protection ensures Hindi text falls back to **Noto Sans Devanagari**.
 
 ### 4. Reading Ruler (`4.5`)
 - Gentle horizontal reading band that follows mouse or arrow keys.
 - `pointer-events: none` ensures clicks pass through to the page. `Esc` dismisses.
 
 ### 5. Bionic Read (`4.6`)
-- Bolds the first ~40% of words in main content paragraphs. Latin only; leaves Hindi and Odia untouched.
+- Bolds the first ~40% of words in main content paragraphs. Latin only; leaves Hindi and other Indian-script text untouched.
 
 ### 6. Summarise with Pictures (`4.7` & Side Panel)
 - Extracts main content and creates at most 8 short, plain cards.
@@ -96,8 +96,7 @@ Supported languages: **English**, **Hindi (हिन्दी)**, and **Odia (�
   3. Fake KYC SMS link (*"Urgent: Account blocked in 2 hours"* → Teaches: **Banks never threaten via links!**)
   4. Genuine grocery store payment (*Safe verified QR pay*).
 
-### 10. Scam Safety Guard (`5.3`) & Consistent Help (`5.4`)
-- Detects look-alike domains and urgent panic phrases. Shows *"Stop. Check. Ask."*
+### 10. Consistent Help (`5.4`)
 - Persistent Help button opens quick caregiver calling, SMS, and **1930 National Cyber Fraud Helpline**.
 
 ---
@@ -129,7 +128,7 @@ npm run format       # Prettier (use format:check in CI)
 
 Sample test pages for testing extension behavior:
 
-- `tests/sample-article.html`: Article with English, Hindi, and Odia content.
+- `tests/sample-article.html`: Article with English and Hindi content.
 - `tests/form-page.html`: 10-field application form for testing Form Wizard and sensitive field protection.
 - `tests/countdown-page.html`: Page with client-side countdown timer for testing Level 1 & Level 2 timer freeze.
 

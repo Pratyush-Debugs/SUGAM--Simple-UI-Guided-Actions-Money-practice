@@ -104,9 +104,8 @@ SugamFeatures.visualComfort = {
       fontStack = 'Arial, Verdana, sans-serif';
     }
 
-    // Fallback for Devanagari and Odia scripts
-    fontStack +=
-      ', "SUGAM Noto Sans Devanagari", "Noto Sans Devanagari", "SUGAM Noto Sans Odia", "Noto Sans Odia", sans-serif';
+    // Fallback for Devanagari script
+    fontStack += ', "SUGAM Noto Sans Devanagari", "Noto Sans Devanagari", sans-serif';
     document.documentElement.style.setProperty('--sugam-font-family', fontStack);
 
     if (df.applySpacing) {

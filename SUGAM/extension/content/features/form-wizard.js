@@ -17,41 +17,73 @@ SugamFeatures.formWizard = {
    * - Handoff sets native values; SUGAM NEVER submits forms!
    */
   detectFormFields() {
-    const candidates = [];
-    const forms = document.querySelectorAll('form, [role="form"]');
-    if (forms.length > 0) {
-      forms.forEach((f) => {
-        const els = f.querySelectorAll('input, textarea, select');
-        els.forEach((el) => candidates.push(el));
-      });
-    }
-    if (candidates.length === 0) {
-      const standalone = document.querySelectorAll('input, textarea, select');
-      standalone.forEach((el) => candidates.push(el));
-    }
-
-    // Filter out hidden, submit, button, reset, image
-    const valid = candidates.filter((el) => {
-      const tag = (el.tagName || '').toLowerCase();
-      const type = (el.type || 'text').toLowerCase();
-      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') return false;
-      if (type === 'hidden' || type === 'submit' || type === 'button' || type === 'reset' || type === 'image')
-        return false;
-      if (el.disabled || el.readOnly) return false;
-
-      // Skip non-visible elements
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
-      return true;
+    return SugamFormModel.pickMainFields(document, {
+      isSensitive: isFieldSensitive,
+      fallbackLabel: t('wzQuestion')
     });
+  },
 
-    return Array.from(new Set(valid));
+  /** The questions the wizard asks: one per field, except that a group of radios or checkboxes is one question. */
+  detectFormQuestions() {
+    return SugamFormModel.buildQuestions(this.detectFormFields(), {
+      isSensitive: isFieldSensitive,
+      fallbackLabel: t('wzQuestion')
+    });
+  },
+
+  /** What the page currently holds for a question, in the shape the wizard stores answers. */
+  currentAnswer(q) {
+    const el = q.elements[0];
+    if (q.kind === 'choice') {
+      const i = q.elements.findIndex((member) => member.checked);
+      return i >= 0 ? String(i) : undefined;
+    }
+    if (q.kind === 'multi') {
+      const picked = q.elements.map((member, i) => (member.checked ? String(i) : null)).filter((i) => i !== null);
+      return picked.length ? picked : undefined;
+    }
+    if (q.kind === 'check') return el.checked ? 'yes' : undefined;
+    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom') return undefined;
+    return el.value || undefined;
+  },
+
+  /** Puts an answer into the real page. Radios and checkboxes are ticked, their own values are never changed. */
+  applyAnswer(q, answer) {
+    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom' || answer === undefined) return;
+    const tick = (member, wanted) => {
+      if (member.checked !== wanted) member.click(); // a real click runs the site's own handlers
+    };
+    if (q.kind === 'choice') {
+      const chosen = q.elements[Number(answer)];
+      if (chosen) tick(chosen, true);
+    } else if (q.kind === 'multi') {
+      const chosen = new Set((Array.isArray(answer) ? answer : []).map(Number));
+      q.elements.forEach((member, i) => tick(member, chosen.has(i)));
+    } else if (q.kind === 'check') {
+      tick(q.elements[0], answer === 'yes');
+    } else {
+      this.setNativeValue(q.elements[0], answer);
+    }
+  },
+
+  /** An answer as words, for the "Check your answers" screen. */
+  answerText(q, answer) {
+    if (answer === undefined || answer === '' || (Array.isArray(answer) && answer.length === 0)) return '';
+    if (q.kind === 'choice') return q.options[Number(answer)]?.label || '';
+    if (q.kind === 'multi')
+      return answer
+        .map((i) => q.options[Number(i)]?.label)
+        .filter(Boolean)
+        .join(', ');
+    if (q.kind === 'check') return answer === 'yes' ? t('wzYes') : t('wzNo');
+    return String(answer);
   },
 
   setupFormWizardLauncher() {
     this.teardownFormWizardLauncher();
-    const fields = this.detectFormFields();
-    if (fields.length === 0) return;
+    const questions = this.detectFormQuestions();
+    // One lone box is almost always a search box or a cookie choice, not a form worth a wizard.
+    if (questions.length < 2) return;
 
     const shadow = this.ensureShadowHost();
     const launcherPill = document.createElement('div');
@@ -62,7 +94,7 @@ SugamFeatures.formWizard = {
     launcherPill.setAttribute('aria-label', t('wzLauncherLabel'));
     launcherPill.innerHTML = `
       <span style="font-size: 18px;" aria-hidden="true">📝</span>
-      <span>${t('wzLauncher', { n: fields.length })}</span>
+      <span>${t('wzLauncher', { n: questions.length })}</span>
     `;
 
     launcherPill.addEventListener('click', () => {
@@ -96,9 +128,9 @@ SugamFeatures.formWizard = {
   },
 
   openFormWizard() {
-    const elements = this.detectFormFields();
+    const questions = this.detectFormQuestions();
 
-    if (elements.length === 0) {
+    if (questions.length === 0) {
       // Show friendly notification card instead of a harsh alert
       const shadow = this.ensureShadowHost();
       const notice = document.createElement('div');
@@ -139,10 +171,9 @@ SugamFeatures.formWizard = {
     }
 
     // Pre-populate with any current values from the real inputs
-    elements.forEach((el, idx) => {
-      if (!isFieldSensitive(el) && el.value && wizardData[idx] === undefined) {
-        wizardData[idx] = el.value;
-      }
+    questions.forEach((q, idx) => {
+      const current = this.currentAnswer(q);
+      if (current !== undefined && wizardData[idx] === undefined) wizardData[idx] = current;
     });
 
     const container = document.createElement('div');
@@ -306,6 +337,21 @@ SugamFeatures.formWizard = {
           align-items: center;
           gap: 12px;
         }
+        .sugam-wz-choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+        .sugam-wz-choice {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 16px;
+          border: 2px solid #E7DDF0;
+          border-radius: 12px;
+          margin-bottom: 10px;
+          font-size: 18px;
+          cursor: pointer;
+          background: #FFFFFF;
+        }
+        .sugam-wz-choice:focus-within { outline: 3px solid #59366E; outline-offset: 2px; }
+        .sugam-wz-choice input { width: 22px; height: 22px; accent-color: #59366E; flex: none; }
         .sugam-review-item strong { color: #59366E; font-size: 15px; }
         .sugam-review-item span { color: #29252D; font-size: 15px; }
         .sugam-btn-change {
@@ -378,6 +424,10 @@ SugamFeatures.formWizard = {
         }
       }
 
+      // Finally the rules the site itself set (pattern, min, max, step, length).
+      const problem = SugamFormModel.validityProblem(el, value);
+      if (problem) return { ok: false, msg: t('wzInvalidValue', { why: problem }) };
+
       return { ok: true, msg: '' };
     };
 
@@ -390,8 +440,7 @@ SugamFeatures.formWizard = {
       }
       try {
         const recognition = new SpeechRec();
-        recognition.lang =
-          this.settings.language === 'hi' ? 'hi-IN' : this.settings.language === 'or' ? 'or-IN' : 'en-IN';
+        recognition.lang = this.settings.language === 'hi' ? 'hi-IN' : 'en-IN';
         recognition.continuous = false;
         recognition.interimResults = false;
 
@@ -432,14 +481,14 @@ SugamFeatures.formWizard = {
         stepNum.textContent = t('wzStartStep');
         progressFill.style.width = '5%';
 
-        const requiredItems = elements.filter((el) => el.required || isFieldSensitive(el));
+        const requiredItems = questions.filter((q) => q.required || q.kind === 'private');
         let reqListHtml = '';
         if (requiredItems.length > 0) {
           reqListHtml = `
             <div style="background:#E7DDF0; border-radius:12px; padding:16px; margin:16px 0;">
               <strong style="color:#59366E; font-size:16px; display:block; margin-bottom:8px;">${t('wzItemsNeeded')}</strong>
               <ul style="padding-left:20px; line-height:1.6; font-size:15px;">
-                ${requiredItems.map((el) => `<li>${esc(this.getFieldLabel(el))}</li>`).join('')}
+                ${requiredItems.map((q) => `<li>${esc(q.label)}</li>`).join('')}
               </ul>
             </div>
           `;
@@ -448,7 +497,7 @@ SugamFeatures.formWizard = {
         body.innerHTML = `
           <h2 class="sugam-wz-label">${t('wzWelcome')}</h2>
           <p class="sugam-wz-hint">
-            ${t('wzIntro', { n: elements.length })}
+            ${questions.length === 1 ? t('wzIntroOne') : t('wzIntro', { n: questions.length })}
           </p>
           ${reqListHtml}
           <div style="font-size:14px; color:#59366E; margin-top:8px;">
@@ -473,27 +522,31 @@ SugamFeatures.formWizard = {
       }
 
       // SCREEN 3: Review Screen - "Check your answers" (Spec 4.9.6)
-      if (currentStep >= elements.length) {
+      if (currentStep >= questions.length) {
         stepNum.textContent = t('wizardCheckAnswers');
         progressFill.style.width = '100%';
 
         let reviewItemsHtml = '';
-        elements.forEach((el, idx) => {
-          const label = this.getFieldLabel(el);
-          const isSensitive = isFieldSensitive(el);
-          const val = isSensitive
-            ? t('wzPrivateEnter')
-            : wizardData[idx]
-              ? esc(wizardData[idx])
+        questions.forEach((q, idx) => {
+          const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
+          const answered = this.answerText(q, wizardData[idx]);
+          const val = isNotice
+            ? q.kind === 'file'
+              ? t('wzFileEnter')
+              : q.kind === 'custom'
+                ? t('wzCustomEnter')
+                : t('wzPrivateEnter')
+            : answered
+              ? esc(answered)
               : `<em>${t('wzNotAnswered')}</em>`;
 
           reviewItemsHtml += `
             <div class="sugam-review-item">
               <div>
-                <strong>${esc(label)}</strong>
+                <strong>${esc(q.label)}</strong>
                 <div style="margin-top:2px;">${val}</div>
               </div>
-              ${!isSensitive ? `<button class="sugam-btn-change" data-idx="${idx}">${t('wizardChange')}</button>` : ''}
+              ${!isNotice ? `<button class="sugam-btn-change" data-idx="${idx}">${t('wizardChange')}</button>` : ''}
             </div>
           `;
         });
@@ -521,24 +574,21 @@ SugamFeatures.formWizard = {
         });
 
         container.querySelector('#wz-act-back-review').addEventListener('click', () => {
-          currentStep = elements.length - 1;
+          currentStep = questions.length - 1;
           renderCurrentScreen();
         });
 
         container.querySelector('#wz-act-fill').addEventListener('click', () => {
           // Write values to real page inputs using native setters
-          elements.forEach((el, idx) => {
-            if (!isFieldSensitive(el) && wizardData[idx] !== undefined) {
-              this.setNativeValue(el, wizardData[idx]);
-            }
-          });
+          questions.forEach((q, idx) => this.applyAnswer(q, wizardData[idx]));
 
           container.remove();
           this.wizardModalElem = null;
 
           // Highlight real form on page and scroll to submit
           const realSubmit =
-            document.querySelector('button[type="submit"], input[type="submit"]') || elements[elements.length - 1];
+            document.querySelector('button[type="submit"], input[type="submit"]') ||
+            questions[questions.length - 1].elements.slice(-1)[0];
           if (realSubmit) {
             realSubmit.scrollIntoView({ behavior: 'smooth', block: 'center' });
             realSubmit.style.outline = '4px solid #59366E';
@@ -553,28 +603,66 @@ SugamFeatures.formWizard = {
       }
 
       // SCREEN 2: Individual Question Steps (Spec 4.9.3 - 4.9.5)
-      const el = elements[currentStep];
-      const label = this.getFieldLabel(el);
-      const isSensitive = isFieldSensitive(el);
+      const q = questions[currentStep];
+      const el = q.elements[0];
+      const label = q.label;
+      const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
+      const isChoiceKind = q.kind === 'choice' || q.kind === 'multi' || q.kind === 'check';
       const tag = (el.tagName || '').toLowerCase();
       const type = (el.type || 'text').toLowerCase();
       const placeholder =
         el.placeholder || (el.getAttribute('autocomplete') ? `Example for ${el.getAttribute('autocomplete')}` : '');
-      const val = wizardData[currentStep] || el.value || '';
+      const saved = wizardData[currentStep];
+      const val = isChoiceKind ? '' : (saved ?? el.value ?? '');
 
-      const pct = Math.round(((currentStep + 1) / elements.length) * 100);
-      stepNum.textContent = t('wizardStepOf', { current: currentStep + 1, total: elements.length });
+      const pct = Math.round(((currentStep + 1) / questions.length) * 100);
+      stepNum.textContent = t('wizardStepOf', { current: currentStep + 1, total: questions.length });
       progressFill.style.width = `${pct}%`;
+
+      // Rules the site set on a box (number range, length) are passed on to the wizard's own box.
+      const ruleAttrs = ['min', 'max', 'step', 'maxlength', 'minlength']
+        .filter((name) => el.hasAttribute(name))
+        .map((name) => `${name}="${esc(el.getAttribute(name))}"`)
+        .join(' ');
+
+      const noticeCard = (title, body) => `
+          <div style="background:#FFF3E0; border:2px solid #E65100; padding:18px; border-radius:12px; margin-bottom:16px;">
+            <strong style="color:#BF360C; font-size:16px; display:block; margin-bottom:6px;">${title}</strong>
+            <p style="font-size:15px; line-height:1.5;">${body}</p>
+          </div>
+        `;
+
+      const choiceRow = (inputType, groupName, value, text, checked) => `
+          <label class="sugam-wz-choice">
+            <input type="${inputType}" name="${groupName}" value="${esc(value)}" ${checked ? 'checked' : ''} />
+            <span>${esc(text)}</span>
+          </label>
+        `;
 
       let inputWidgetHtml = '';
 
-      if (isSensitive) {
-        inputWidgetHtml = `
-          <div style="background:#FFF3E0; border:2px solid #E65100; padding:18px; border-radius:12px; margin-bottom:16px;">
-            <strong style="color:#BF360C; font-size:16px; display:block; margin-bottom:6px;">🔒 ${t('wzPrivateTitle')}</strong>
-            <p style="font-size:15px; line-height:1.5;">${t('wzPrivateBody')}</p>
-          </div>
-        `;
+      if (q.kind === 'private') {
+        inputWidgetHtml = noticeCard(`🔒 ${t('wzPrivateTitle')}`, t('wzPrivateBody'));
+      } else if (q.kind === 'file') {
+        inputWidgetHtml = noticeCard(`📎 ${t('wzFileTitle')}`, t('wzFileBody'));
+      } else if (q.kind === 'custom') {
+        inputWidgetHtml = noticeCard(`👆 ${t('wzCustomTitle')}`, t('wzCustomBody'));
+      } else if (q.kind === 'choice') {
+        const rows = q.options
+          .map((o, i) => choiceRow('radio', 'sugam-choice', String(i), o.label, String(saved) === String(i)))
+          .join('');
+        inputWidgetHtml = `<fieldset class="sugam-wz-choices" id="sugam-curr-choice">${rows}</fieldset>`;
+      } else if (q.kind === 'multi') {
+        const picked = new Set((Array.isArray(saved) ? saved : []).map(String));
+        const rows = q.options
+          .map((o, i) => choiceRow('checkbox', 'sugam-choice', String(i), o.label, picked.has(String(i))))
+          .join('');
+        inputWidgetHtml = `<fieldset class="sugam-wz-choices" id="sugam-curr-choice">${rows}</fieldset>`;
+      } else if (q.kind === 'check') {
+        const rows =
+          choiceRow('radio', 'sugam-choice', 'yes', t('wzYes'), saved === 'yes') +
+          choiceRow('radio', 'sugam-choice', 'no', t('wzNo'), saved === 'no');
+        inputWidgetHtml = `<fieldset class="sugam-wz-choices" id="sugam-curr-choice">${rows}</fieldset>`;
       } else if (tag === 'select') {
         // Replicate select options
         const optionsHtml = Array.from(el.options)
@@ -590,23 +678,25 @@ SugamFeatures.formWizard = {
       } else if (tag === 'textarea') {
         inputWidgetHtml = `
           <div class="sugam-input-row">
-            <textarea class="sugam-wz-textarea" id="sugam-curr-field" rows="4" placeholder="${esc(placeholder)}">${esc(val)}</textarea>
+            <textarea class="sugam-wz-textarea" id="sugam-curr-field" rows="4" ${ruleAttrs} placeholder="${esc(placeholder)}">${esc(val)}</textarea>
             <button class="sugam-mic-btn" id="sugam-mic-btn" type="button" aria-label="${t('wzDictateLabel')}">🎙️ ${t('wzDictate')}</button>
           </div>
         `;
       } else {
-        // Standard text, email, tel input
+        // Standard text, email, tel, number, date, time, colour or range input
         inputWidgetHtml = `
           <div class="sugam-input-row">
-            <input class="sugam-wz-input" id="sugam-curr-field" type="${type === 'password' ? 'text' : type}" placeholder="${esc(placeholder)}" value="${esc(val)}" />
+            <input class="sugam-wz-input" id="sugam-curr-field" type="${type}" ${ruleAttrs} placeholder="${esc(placeholder)}" value="${esc(val)}" />
             <button class="sugam-mic-btn" id="sugam-mic-btn" type="button" aria-label="${t('wzDictateLabel')}">🎙️ ${t('wzDictate')}</button>
           </div>
         `;
       }
 
+      const groupHint = q.kind === 'multi' ? t('wzChooseAny') : isChoiceKind ? t('wzChooseOne') : '';
       body.innerHTML = `
-        <label class="sugam-wz-label" for="sugam-curr-field">${esc(label)} ${el.required ? '<span style="color:#C62828;">*</span>' : ''}</label>
-        ${placeholder && !isSensitive ? `<div class="sugam-wz-hint">${esc(placeholder)}</div>` : ''}
+        <label class="sugam-wz-label" ${isChoiceKind || isNotice ? '' : 'for="sugam-curr-field"'}>${esc(label)} ${q.required ? '<span style="color:#C62828;">*</span>' : ''}</label>
+        ${groupHint ? `<div class="sugam-wz-hint">${groupHint}</div>` : ''}
+        ${placeholder && !isNotice && !isChoiceKind ? `<div class="sugam-wz-hint">${esc(placeholder)}</div>` : ''}
         ${inputWidgetHtml}
         <div class="sugam-val-hint" id="sugam-val-hint"></div>
       `;
@@ -616,15 +706,27 @@ SugamFeatures.formWizard = {
         <div style="display:flex; gap:10px;">
           <button class="sugam-wz-btn sugam-wz-btn-secondary" id="wz-act-prev" ${currentStep === 0 ? 'style="display:none;"' : ''}>← Back</button>
           <button class="sugam-wz-btn sugam-wz-btn-primary" id="wz-act-next">
-            ${currentStep === elements.length - 1 ? t('wzReviewAnswers') : t('wzNextQuestion')}
+            ${currentStep === questions.length - 1 ? t('wzReviewAnswers') : t('wzNextQuestion')}
           </button>
         </div>
       `;
 
       // Focus and listen to input
       const currentInput = body.querySelector('#sugam-curr-field');
+      const choiceBox = body.querySelector('#sugam-curr-choice');
       const hintEl = body.querySelector('#sugam-val-hint');
       const micBtn = body.querySelector('#sugam-mic-btn');
+
+      // What the person has entered on this screen, in the shape the wizard stores answers.
+      const readAnswer = () => {
+        if (isNotice) return undefined;
+        if (choiceBox) {
+          const ticked = Array.from(choiceBox.querySelectorAll('input:checked')).map((box) => box.value);
+          if (q.kind === 'multi') return ticked;
+          return ticked[0];
+        }
+        return currentInput ? currentInput.value : undefined;
+      };
 
       if (micBtn && currentInput) {
         micBtn.addEventListener('click', () => startDictation(currentInput, micBtn));
@@ -643,11 +745,22 @@ SugamFeatures.formWizard = {
             hintEl.className = 'sugam-val-hint ok';
           }
         });
+      } else if (choiceBox) {
+        setTimeout(() => (choiceBox.querySelector('input:checked') || choiceBox.querySelector('input'))?.focus(), 50);
       }
 
       // Navigation actions
       container.querySelector('#wz-act-next').addEventListener('click', () => {
-        if (currentInput && !isSensitive) {
+        if (choiceBox) {
+          const answer = readAnswer();
+          const nothing = answer === undefined || (Array.isArray(answer) && answer.length === 0);
+          if (q.required && nothing) {
+            hintEl.textContent = t('wzChooseRequired');
+            hintEl.className = 'sugam-val-hint error';
+            return;
+          }
+          wizardData[currentStep] = nothing ? undefined : answer;
+        } else if (currentInput && !isNotice) {
           const check = validateCurrentField(el, currentInput.value);
           if (!check.ok) {
             hintEl.textContent = check.msg;
@@ -661,10 +774,19 @@ SugamFeatures.formWizard = {
         renderCurrentScreen();
       });
 
-      container.querySelector('#wz-act-prev').addEventListener('click', () => {
-        if (currentInput && !isSensitive) {
-          wizardData[currentStep] = currentInput.value;
+      const rememberAnswer = () => {
+        if (isNotice) return;
+        const answer = readAnswer();
+        if (choiceBox) {
+          const nothing = answer === undefined || (Array.isArray(answer) && answer.length === 0);
+          wizardData[currentStep] = nothing ? undefined : answer;
+        } else if (answer !== undefined) {
+          wizardData[currentStep] = answer;
         }
+      };
+
+      container.querySelector('#wz-act-prev').addEventListener('click', () => {
+        rememberAnswer();
         if (currentStep > 0) {
           currentStep--;
           renderCurrentScreen();
@@ -672,9 +794,7 @@ SugamFeatures.formWizard = {
       });
 
       container.querySelector('#wz-act-save-later').addEventListener('click', () => {
-        if (currentInput && !isSensitive) {
-          wizardData[currentStep] = currentInput.value;
-        }
+        rememberAnswer();
         // Save locally
         try {
           chrome.storage.local.set({ [draftKey]: wizardData });
@@ -692,18 +812,7 @@ SugamFeatures.formWizard = {
   },
 
   getFieldLabel(el) {
-    if (el.labels && el.labels.length > 0) return el.labels[0].textContent.trim();
-    const ariaLabel = el.getAttribute('aria-label');
-    if (ariaLabel) return ariaLabel.trim();
-    if (el.placeholder) return el.placeholder.trim();
-    if (el.name) {
-      // Clean up camelCase or snake_case name into friendly words
-      return el.name
-        .replace(/([A-Z])/g, ' $1')
-        .replace(/[_-]/g, ' ')
-        .trim();
-    }
-    return t('wzQuestion');
+    return SugamFormModel.labelFor(el, t('wzQuestion'));
   },
 
   setNativeValue(element, value) {

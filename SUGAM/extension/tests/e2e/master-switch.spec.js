@@ -21,8 +21,7 @@ const ALL_HELPERS = {
   dyslexiaFont: { enabled: true, fontFamily: 'OpenDyslexic', applySpacing: true },
   readingRuler: { enabled: true, height: 70, dimmingStrength: 0.45 },
   bionicRead: { enabled: true, strength: 'medium' },
-  timerFreeze: { enabled: true, level: 1 },
-  scamGuard: { enabled: true }
+  timerFreeze: { enabled: true, level: 1 }
 };
 
 test('turning SUGAM off leaves the page exactly as the site rendered it', async ({ page, server, sugam }) => {
@@ -51,7 +50,7 @@ test('turning SUGAM off leaves the page exactly as the site rendered it', async 
   expect(await page.evaluate(snapshot)).toBe(before);
 });
 
-test('Bionic Read keeps the page text identical and does not run on Hindi or Odia', async ({ page, server, sugam }) => {
+test('Bionic Read keeps the page text identical and does not run on Hindi', async ({ page, server, sugam }) => {
   await page.goto(`${server}/sample-article.html`);
   await waitForSugam(sugam);
   const textBefore = await page.evaluate(() => document.body.innerText);
@@ -64,7 +63,7 @@ test('Bionic Read keeps the page text identical and does not run on Hindi or Odi
   const nonLatinBolded = await page.evaluate(
     () =>
       [...document.querySelectorAll('p')].filter(
-        (p) => /[ऀ-ॿ଀-୿]/.test(p.textContent) && p.querySelector('.sugam-bionic-bold')
+        (p) => /[ऀ-ॿ]/.test(p.textContent) && p.querySelector('.sugam-bionic-bold')
       ).length
   );
   expect(nonLatinBolded).toBe(0);
