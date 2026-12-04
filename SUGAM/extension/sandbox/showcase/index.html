@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seva Sahayak (demo) - Pension Scheme Guide</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+  <div class="demo-ribbon"><strong>Demo website for SUGAM.</strong> Fictional scheme, fictional numbers. Nothing here is real or collects any data. Turn SUGAM on and off to compare.</div>
+  <header class="site">
+    <h1>Seva Sahayak - Citizen Services</h1>
+    <nav><a href="index.html">Pension guide</a><a href="apply.html">Apply online</a><a href="notice.html">Notices</a></nav>
+  </header>
+
+  <!-- Typical clutter. SUGAM's comfort mode hides these. -->
+  <div class="cookie-banner" id="cookie-banner">We use cookies to improve your experience. <button id="cookie-ok">Accept all</button></div>
+  <div class="newsletter-popup" id="newsletter-popup"><strong>Get updates!</strong><p>Join our newsletter for offers and news every day.</p><button>Subscribe</button></div>
+  <div class="chat-widget" id="chat-widget">Chat with us</div>
+
+  <main>
+    <article class="card">
+      <h2>National Disability Pension Scheme (demo)</h2>
+      <p>The demo scheme gives a monthly pension to people with a disability whose family income is low. The money goes straight into the bank account of the person receiving it. No agent is needed and no fee is charged for applying.</p>
+      <p>To apply, a person needs three things. They need a disability certificate, an Aadhaar card and a copy of a bank passbook. Applications are submitted online or at the local Seva Kendra, where a staff member can help fill the form.</p>
+      <p>Approval usually takes about thirty days. After approval, the first payment arrives in the next month. If a document is missing, the office sends a message and the application waits until the document is added.</p>
+
+      <h2>Key facts</h2>
+      <div class="facts">
+        <div><strong>Monthly pension</strong><br>₹1,500</div>
+        <div><strong>Income limit per year</strong><br>₹1,50,000</div>
+        <div><strong>Helpline</strong><br>9876543210</div>
+        <div><strong>Sample Aadhaar format</strong><br>123456789012</div>
+      </div>
+
+      <h2>हिंदी में जानकारी</h2>
+      <p>इस डेमो योजना के तहत पात्र व्यक्ति को हर महीने ₹1,500 सीधे बैंक खाते में मिलते हैं। आवेदन के लिए विकलांगता प्रमाण पत्र, आधार कार्ड और बैंक पासबुक की प्रति चाहिए।</p>
+
+      <h2>ଓଡ଼ିଆରେ ସୂଚନା</h2>
+      <p>ଏହି ଡେମୋ ଯୋଜନା ଅଧୀନରେ ଯୋଗ୍ୟ ବ୍ୟକ୍ତି ପ୍ରତି ମାସ ₹1,500 ସିଧାସଳଖ ବ୍ୟାଙ୍କ ଖାତାରେ ପାଇବେ।</p>
+    </article>
+
+    <section class="card timer-card">
+      <h2>Session time left</h2>
+      <div id="session-timer" class="clock-display" role="timer" aria-live="polite">04:59</div>
+      <p>Finish reading before the page session ends. (This is a harmless demo clock: it only changes the text on this page.)</p>
+    </section>
+  </main>
+  <footer>Demo site made for showing SUGAM. Not a real government service.</footer>
+
+  <script>
+    let secondsLeft = 299;
+    const clock = document.getElementById('session-timer');
+    setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft--;
+        clock.textContent = String(Math.floor(secondsLeft / 60)).padStart(2, '0') + ':' + String(secondsLeft % 60).padStart(2, '0');
+      } else {
+        clock.textContent = '00:00 - session ended';
+      }
+    }, 1000);
+    document.getElementById('cookie-ok').addEventListener('click', () => document.getElementById('cookie-banner').remove());
+  </script>
+</body>
+</html>
