@@ -114,13 +114,6 @@ const SUGAM_DEFAULT_SETTINGS = {
     completedScenarios: []
   },
 
-  // 5.3 Scam safety guard
-  scamGuard: {
-    enabled: true,
-    warnOnUrgentWords: true,
-    warnOnLookalikes: true
-  },
-
   // 5.4 Help and trusted person
   trustedPerson: {
     name: '',
@@ -167,8 +160,7 @@ const SUGAM_PRESETS = {
       stopAnimations: true,
       hidePopups: true
     },
-    timerFreeze: { enabled: true, level: 1 },
-    scamGuard: { enabled: true }
+    timerFreeze: { enabled: true, level: 1 }
   },
   dyslexia: {
     name: 'Dyslexia Support',
