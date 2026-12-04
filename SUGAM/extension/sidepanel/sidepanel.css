@@ -209,6 +209,11 @@ body {
   color: #ffffff;
 }
 
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
 .sp-loading {
   text-align: center;
   padding: 30px 10px;
