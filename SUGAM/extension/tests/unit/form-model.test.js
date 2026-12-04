@@ -64,6 +64,25 @@ test('file pickers and private fields become notices, never typed answers', () =
   );
 });
 
+test('a label that wraps its dropdown does not include the options in the question', () => {
+  const doc = dom(
+    '<form><label>Dropdown (select) <select name="d"><option>One</option><option>Two</option></select></label></form>'
+  );
+  assert.equal(questionsOf(doc)[0].label, 'Dropdown (select)');
+});
+
+test('a custom dropdown (role=combobox) is left for the user to choose on the website', () => {
+  const doc = dom(`<form>
+    <label for="state">Select State</label><input id="state" type="text" role="combobox" aria-haspopup="true">
+    <label for="name">Name</label><input id="name" type="text">
+    <label for="s">Size</label><select id="s"><option>A</option></select>
+  </form>`);
+  assert.deepEqual(
+    questionsOf(doc).map((q) => q.kind),
+    ['custom', 'text', 'select']
+  );
+});
+
 test('a label that is not linked with for= is found from the page layout (demoqa style)', () => {
   const doc = dom(`<form>
     <div class="row"><div class="col"><label id="userEmail-label">Email</label></div>

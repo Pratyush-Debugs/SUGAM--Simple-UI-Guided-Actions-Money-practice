@@ -120,6 +120,8 @@ const SugamNumberWords = {
     let out = '';
     let last = 0;
     let match;
+    // After "Rs 16,198 crore", a later "Rs 15,849" in the same text usually means crore too.
+    let sawIndianUnit = false;
 
     while ((match = re.exec(text)) !== null) {
       const raw = match[0];
@@ -138,6 +140,7 @@ const SugamNumberWords = {
 
       if (showWords && Number.isFinite(value)) {
         const decimals = (raw.split('.')[1] || '').length;
+        if (unit && !unit.multiplier) sawIndianUnit = true;
         if (unit) {
           // Only "₹ <number> million/billion/trillion" is worth converting, and only when the unit is
           // in the same text so the note lands after it. Indian units are already words.
@@ -146,7 +149,7 @@ const SugamNumberWords = {
             insertAt = end + unit.length;
           }
         } else if (hasSign) {
-          if (value >= 1 && decimals <= 2) note = SugamNumberWords.formatAmountInWords(value, vocab);
+          if (value >= 1 && decimals <= 2 && !sawIndianUnit) note = SugamNumberWords.formatAmountInWords(value, vocab);
         } else if (/^\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?$/.test(raw) && value >= 1000) {
           note = SugamNumberWords.formatAmountInWords(value, vocab);
         }

@@ -80,3 +80,9 @@ test('formatAmountInWords handles edges', () => {
   assert.equal(SugamNumberWords.formatAmountInWords(99.999, vocab), '100 rupees');
   assert.equal(SugamNumberWords.groupIndian(771000), '7,71,000');
 });
+
+test('an amount without a unit after one in crore is left alone (the unit is probably shared)', () => {
+  const text = 'around Rs 16,198 crore by 2026, of which Rs 15,849 would be box office and Rs 349 crore advertising';
+  assert.equal(run(text), text);
+  assert.match(run('Fee Rs 500 and grant Rs 2,500.'), /\(2 thousand 500 rupees\)/);
+});

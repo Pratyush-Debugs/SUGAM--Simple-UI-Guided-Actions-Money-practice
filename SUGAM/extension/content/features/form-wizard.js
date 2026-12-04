@@ -43,13 +43,13 @@ SugamFeatures.formWizard = {
       return picked.length ? picked : undefined;
     }
     if (q.kind === 'check') return el.checked ? 'yes' : undefined;
-    if (q.kind === 'private' || q.kind === 'file') return undefined;
+    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom') return undefined;
     return el.value || undefined;
   },
 
   /** Puts an answer into the real page. Radios and checkboxes are ticked, their own values are never changed. */
   applyAnswer(q, answer) {
-    if (q.kind === 'private' || q.kind === 'file' || answer === undefined) return;
+    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom' || answer === undefined) return;
     const tick = (member, wanted) => {
       if (member.checked !== wanted) member.click(); // a real click runs the site's own handlers
     };
@@ -528,12 +528,14 @@ SugamFeatures.formWizard = {
 
         let reviewItemsHtml = '';
         questions.forEach((q, idx) => {
-          const isNotice = q.kind === 'private' || q.kind === 'file';
+          const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
           const answered = this.answerText(q, wizardData[idx]);
           const val = isNotice
             ? q.kind === 'file'
               ? t('wzFileEnter')
-              : t('wzPrivateEnter')
+              : q.kind === 'custom'
+                ? t('wzCustomEnter')
+                : t('wzPrivateEnter')
             : answered
               ? esc(answered)
               : `<em>${t('wzNotAnswered')}</em>`;
@@ -604,7 +606,7 @@ SugamFeatures.formWizard = {
       const q = questions[currentStep];
       const el = q.elements[0];
       const label = q.label;
-      const isNotice = q.kind === 'private' || q.kind === 'file';
+      const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
       const isChoiceKind = q.kind === 'choice' || q.kind === 'multi' || q.kind === 'check';
       const tag = (el.tagName || '').toLowerCase();
       const type = (el.type || 'text').toLowerCase();
@@ -643,6 +645,8 @@ SugamFeatures.formWizard = {
         inputWidgetHtml = noticeCard(`🔒 ${t('wzPrivateTitle')}`, t('wzPrivateBody'));
       } else if (q.kind === 'file') {
         inputWidgetHtml = noticeCard(`📎 ${t('wzFileTitle')}`, t('wzFileBody'));
+      } else if (q.kind === 'custom') {
+        inputWidgetHtml = noticeCard(`👆 ${t('wzCustomTitle')}`, t('wzCustomBody'));
       } else if (q.kind === 'choice') {
         const rows = q.options
           .map((o, i) => choiceRow('radio', 'sugam-choice', String(i), o.label, String(saved) === String(i)))
