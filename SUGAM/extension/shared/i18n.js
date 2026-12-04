@@ -435,6 +435,10 @@ const SUGAM_TRANSLATIONS = {
     wzFileBody:
       "A web page cannot pick a file for you, and SUGAM never reads your files. Please continue through the wizard. When finished, use the website's own Choose file button.",
     wzFileEnter: '📎 (File - choose on website)',
+    wzCustomTitle: 'Choose this on the website',
+    wzCustomBody:
+      "This is the website's own dropdown list, so SUGAM cannot choose for you. Please continue through the wizard. When finished, pick the option yourself on the website.",
+    wzCustomEnter: '👆 (Choose on website)',
     wzInvalidValue: '⚠️ This does not look right: {why}',
 
     cloudConsentTitle: 'Use Google Gemini for better results?',
@@ -898,6 +902,10 @@ const SUGAM_TRANSLATIONS = {
     wzFileBody:
       'कोई वेब पेज आपके लिए फ़ाइल नहीं चुन सकता, और SUGAM आपकी फ़ाइलें कभी नहीं पढ़ता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट के अपने फ़ाइल चुनें बटन का उपयोग करें।',
     wzFileEnter: '📎 (फ़ाइल - वेबसाइट पर चुनें)',
+    wzCustomTitle: 'इसे वेबसाइट पर चुनें',
+    wzCustomBody:
+      'यह वेबसाइट की अपनी ड्रॉपडाउन सूची है, इसलिए SUGAM आपके लिए नहीं चुन सकता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट पर खुद विकल्प चुनें।',
+    wzCustomEnter: '👆 (वेबसाइट पर चुनें)',
     wzInvalidValue: '⚠️ यह सही नहीं लग रहा: {why}',
 
     cloudConsentTitle: 'बेहतर नतीजों के लिए Google Gemini इस्तेमाल करें?',

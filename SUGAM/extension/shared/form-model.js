@@ -138,7 +138,14 @@ const SugamFormModel = {
   },
 
   labelFor(el, fallback = 'Question') {
-    const own = SugamFormModel.text(el.labels && el.labels[0]);
+    // A label may wrap its own control ("Dropdown <select>..."): the options are not part of the question.
+    const wrapping = el.labels && el.labels[0];
+    let own = '';
+    if (wrapping) {
+      const copy = wrapping.cloneNode(true);
+      copy.querySelectorAll('select, textarea, input, option, datalist, button').forEach((n) => n.remove());
+      own = SugamFormModel.text(copy) || SugamFormModel.text(wrapping);
+    }
     if (own) return own;
     const labelledBy = (el.getAttribute('aria-labelledby') || '')
       .split(/\s+/)
@@ -250,6 +257,9 @@ const SugamFormModel = {
         questions.push({ ...base, kind: 'private', label: SugamFormModel.labelFor(el, fallback) });
       } else if (type === 'file') {
         questions.push({ ...base, kind: 'file', label: SugamFormModel.labelFor(el, fallback) });
+      } else if (tag !== 'select' && tag !== 'textarea' && el.getAttribute('role') === 'combobox') {
+        // A custom dropdown (react-select and similar): typing into it does not choose an option.
+        questions.push({ ...base, kind: 'custom', label: SugamFormModel.labelFor(el, fallback) });
       } else {
         const kind = tag === 'select' ? 'select' : tag === 'textarea' ? 'textarea' : 'text';
         questions.push({ ...base, kind, label: SugamFormModel.labelFor(el, fallback) });
