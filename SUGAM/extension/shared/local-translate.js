@@ -70,19 +70,37 @@ const SugamLocalTranslate = {
    * Translates `text` on this device.
    * @param {{source?:string, target:string, onProgress?:(percent:number)=>void}} options
    *   onProgress is told how much of the one-time language pack has been downloaded (0-100).
+   *   timeoutMs is how long to wait for Chrome to get the language pack ready.
    */
-  async translate(text, { source = 'en', target, onProgress } = {}) {
+  async translate(text, { source = 'en', target, onProgress, timeoutMs = 90000 } = {}) {
     const api = globalThis.Translator;
     if (!api) throw new Error('This browser has no built-in translator.');
-    const translator = await api.create({
-      sourceLanguage: source,
-      targetLanguage: target,
-      monitor(monitor) {
-        monitor.addEventListener('downloadprogress', (event) => {
-          if (onProgress) onProgress(Math.round((event.loaded || 0) * 100));
-        });
-      }
+    // If Chrome never starts (or finishes) the one-time language pack download, stop waiting
+    // instead of leaving a spinner on screen for ever.
+    let timer;
+    const stalled = new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error('The language pack did not download. Check your internet connection and try again.')),
+        timeoutMs
+      );
     });
+    let translator;
+    try {
+      translator = await Promise.race([
+        api.create({
+          sourceLanguage: source,
+          targetLanguage: target,
+          monitor(monitor) {
+            monitor.addEventListener('downloadprogress', (event) => {
+              if (onProgress) onProgress(Math.round((event.loaded || 0) * 100));
+            });
+          }
+        }),
+        stalled
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
     try {
       const out = [];
       for (const piece of SugamLocalTranslate.chunk(text)) out.push(await translator.translate(piece));

@@ -297,15 +297,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         madeOnDevice = true;
       } else if (SugamLocalTranslate.isUsable(await SugamLocalTranslate.availability(source, targetLang))) {
         // 1st choice: Chrome's own translator. No key, and the text never leaves the device.
-        translated = await SugamLocalTranslate.translate(text.slice(0, 3000), {
-          source,
-          target: targetLang,
-          onProgress: (percent) => {
-            progress.textContent = t('spTranslateDownloading', { percent });
-          }
-        });
-        madeOnDevice = true;
-      } else {
+        try {
+          translated = await SugamLocalTranslate.translate(text.slice(0, 3000), {
+            source,
+            target: targetLang,
+            onProgress: (percent) => {
+              progress.textContent = t('spTranslateDownloading', { percent });
+            }
+          });
+          madeOnDevice = true;
+        } catch (localError) {
+          // Only Gemini (with a key) can step in; otherwise show what went wrong.
+          if (!settings.summariser?.geminiApiKey) throw localError;
+        }
+      }
+
+      if (translated === undefined) {
         // 2nd choice: Google Gemini, only with a key and the user's consent.
         const apiKey = settings.summariser?.geminiApiKey || '';
         if (!apiKey) {

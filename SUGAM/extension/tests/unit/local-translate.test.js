@@ -82,3 +82,11 @@ test('language detection falls back to English', async () => {
   });
   assert.equal(await SugamLocalTranslate.detectLanguage('???'), 'en');
 });
+
+test('translate gives up when Chrome never finishes the language pack download', async () => {
+  globalThis.Translator = { create: () => new Promise(() => {}) };
+  await assert.rejects(
+    SugamLocalTranslate.translate('hello', { target: 'hi', timeoutMs: 50 }),
+    /language pack did not download/
+  );
+});
