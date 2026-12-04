@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seva Sahayak (demo) - Apply Online</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+  <div class="demo-ribbon"><strong>Demo form.</strong> Nothing typed here is sent anywhere. Do not enter real personal details.</div>
+  <header class="site">
+    <h1>Seva Sahayak - Citizen Services</h1>
+    <nav><a href="index.html">Pension guide</a><a href="apply.html">Apply online</a><a href="notice.html">Notices</a></nav>
+  </header>
+  <main>
+    <form class="card" id="apply-form">
+      <h2>Pension application</h2>
+      <div class="form-group"><label for="fullName">1. Full name</label><input id="fullName" name="fullName" placeholder="e.g. Rahul Sharma" required></div>
+      <div class="form-group"><label for="phone">2. Mobile number (10 digits)</label><input id="phone" name="phone" type="tel" placeholder="9876543210" required></div>
+      <div class="form-group"><label for="email">3. Email address</label><input id="email" name="email" type="email" placeholder="name@example.com"></div>
+      <div class="form-group"><label for="address">4. Street address</label><input id="address" name="address" required></div>
+      <div class="form-group"><label for="state">5. State</label>
+        <select id="state" name="state" required><option value="">Select state</option><option>Odisha</option><option>Delhi</option><option>Karnataka</option></select></div>
+      <div class="form-group"><label for="pin">6. Pincode (6 digits)</label><input id="pin" name="pin" placeholder="751001" required></div>
+      <div class="form-group"><label for="needs">7. Help you need at the office</label><textarea id="needs" name="needs" rows="3"></textarea></div>
+      <div class="form-group"><label for="pw">8. Create a password</label><input id="pw" name="password" type="password" autocomplete="new-password"></div>
+      <div class="form-group"><label for="otp">9. SMS code (OTP)</label><input id="otp" name="otp" autocomplete="one-time-code" placeholder="6-digit code"></div>
+      <button class="primary" type="submit">Submit application</button>
+    </form>
+  </main>
+  <footer>Demo site made for showing SUGAM. Not a real government service.</footer>
+  <script>
+    document.getElementById('apply-form').addEventListener('submit', (e) => { e.preventDefault(); alert('Demo only: nothing was sent.'); });
+  </script>
+</body>
+</html>
