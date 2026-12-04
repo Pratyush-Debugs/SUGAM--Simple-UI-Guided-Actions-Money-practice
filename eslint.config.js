@@ -16,6 +16,7 @@ const sharedGlobals = {
   PictogramMatcher: 'readonly',
   SensitiveDetector: 'readonly',
   SugamWordGlossary: 'readonly',
+  SugamOfflineDict: 'readonly',
   SUGAM_DEFAULT_SETTINGS: 'readonly',
   SUGAM_PRESETS: 'readonly',
   SugamFeatures: 'readonly',
