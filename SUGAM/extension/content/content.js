@@ -112,7 +112,10 @@
           this.settings = msg.settings;
           SugamI18n.setLanguage(this.settings.language || 'en');
           if (this.isMasterOn) {
-            this.teardownAllHelpers();
+            // A settings update must not cut off a reading that has just started
+            // (the Read Aloud tile sends "start" and then "settings updated").
+            const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
+            this.teardownAllHelpers({ keepSpeech });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -365,7 +368,7 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers() {
+    teardownAllHelpers({ keepSpeech = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
@@ -400,8 +403,8 @@
       // Teardown Bionic reading (restore original DOM text)
       this.teardownBionicRead();
 
-      // Teardown Speech synthesis
-      this.teardownReadAloud();
+      // Teardown Speech synthesis (unless the reading is still wanted)
+      if (!keepSpeech) this.teardownReadAloud();
 
       // Teardown Timer detection & unpause main world
       this.teardownTimerDetection();
