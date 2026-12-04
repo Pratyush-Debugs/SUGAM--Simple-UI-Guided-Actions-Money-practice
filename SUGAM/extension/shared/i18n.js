@@ -445,6 +445,18 @@ const SUGAM_TRANSLATIONS = {
     wzPincode: '⚠️ Pincode needs 6 digits. You typed {typed}. Add {more} more.',
 
     wzQuestion: 'Question',
+    wzIntroOne:
+      'This webpage has <b>1 question</b>. We will show it in large, friendly text so you can complete it comfortably.',
+    wzChooseOne: 'Choose one answer',
+    wzChooseAny: 'Choose all that apply',
+    wzChooseRequired: '⚠️ Please choose an answer to continue.',
+    wzYes: 'Yes',
+    wzNo: 'No',
+    wzFileTitle: 'Choose a file on the website',
+    wzFileBody:
+      "A web page cannot pick a file for you, and SUGAM never reads your files. Please continue through the wizard. When finished, use the website's own Choose file button.",
+    wzFileEnter: '📎 (File - choose on website)',
+    wzInvalidValue: '⚠️ This does not look right: {why}',
 
     cloudConsentTitle: 'Use Google Gemini for better results?',
 
@@ -907,6 +919,17 @@ const SUGAM_TRANSLATIONS = {
     wzPincode: '⚠️ पिनकोड में 6 अंक चाहिए। आपने {typed} लिखे। {more} और जोड़ें।',
 
     wzQuestion: 'सवाल',
+    wzIntroOne: 'इस पेज पर <b>1 सवाल</b> है। हम इसे बड़े और साफ़ अक्षरों में दिखाएंगे, ताकि आप आराम से भर सकें।',
+    wzChooseOne: 'एक उत्तर चुनें',
+    wzChooseAny: 'जो लागू हों वे सब चुनें',
+    wzChooseRequired: '⚠️ आगे बढ़ने के लिए कृपया एक उत्तर चुनें।',
+    wzYes: 'हाँ',
+    wzNo: 'नहीं',
+    wzFileTitle: 'वेबसाइट पर फ़ाइल चुनें',
+    wzFileBody:
+      'कोई वेब पेज आपके लिए फ़ाइल नहीं चुन सकता, और SUGAM आपकी फ़ाइलें कभी नहीं पढ़ता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट के अपने फ़ाइल चुनें बटन का उपयोग करें।',
+    wzFileEnter: '📎 (फ़ाइल - वेबसाइट पर चुनें)',
+    wzInvalidValue: '⚠️ यह सही नहीं लग रहा: {why}',
 
     cloudConsentTitle: 'बेहतर नतीजों के लिए Google Gemini इस्तेमाल करें?',
 
@@ -1368,6 +1391,18 @@ const SUGAM_TRANSLATIONS = {
     wzPincode: '⚠️ ପିନକୋଡରେ 6ଟି ଅଙ୍କ ଦରକାର। ଆପଣ {typed}ଟି ଲେଖିଛନ୍ତି। ଆଉ {more}ଟି ଯୋଡ଼ନ୍ତୁ।',
 
     wzQuestion: 'ପ୍ରଶ୍ନ',
+    wzIntroOne:
+      'ଏହି ପୃଷ୍ଠାରେ <b>1ଟି ପ୍ରଶ୍ନ</b> ଅଛି। ଆମେ ଏହାକୁ ବଡ଼ ଓ ସଫା ଅକ୍ଷରରେ ଦେଖାଇବୁ, ଯାହାଫଳରେ ଆପଣ ଆରାମରେ ପୂରଣ କରିପାରିବେ।',
+    wzChooseOne: 'ଗୋଟିଏ ଉତ୍ତର ବାଛନ୍ତୁ',
+    wzChooseAny: 'ଯେତେଗୁଡ଼ିକ ପ୍ରଯୁଜ୍ୟ ସବୁ ବାଛନ୍ତୁ',
+    wzChooseRequired: '⚠️ ଆଗକୁ ଯିବାକୁ ଦୟାକରି ଗୋଟିଏ ଉତ୍ତର ବାଛନ୍ତୁ।',
+    wzYes: 'ହଁ',
+    wzNo: 'ନା',
+    wzFileTitle: 'ୱେବସାଇଟରେ ଫାଇଲ୍ ବାଛନ୍ତୁ',
+    wzFileBody:
+      'ଏକ ୱେବ୍ ପୃଷ୍ଠା ଆପଣଙ୍କ ପାଇଁ ଫାଇଲ୍ ବାଛିପାରିବ ନାହିଁ, ଏବଂ SUGAM କେବେ ଆପଣଙ୍କ ଫାଇଲ୍ ପଢ଼େ ନାହିଁ। ଦୟାକରି ୱିଜାର୍ଡ ମାଧ୍ୟମରେ ଆଗକୁ ବଢ଼ନ୍ତୁ। ଶେଷରେ ୱେବସାଇଟର ନିଜ ଫାଇଲ୍ ବାଛନ୍ତୁ ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ।',
+    wzFileEnter: '📎 (ଫାଇଲ୍ - ୱେବସାଇଟରେ ବାଛନ୍ତୁ)',
+    wzInvalidValue: '⚠️ ଏହା ଠିକ୍ ଲାଗୁନାହିଁ: {why}',
 
     cloudConsentTitle: 'ଭଲ ଫଳାଫଳ ପାଇଁ Google Gemini ବ୍ୟବହାର କରିବେ?',
 

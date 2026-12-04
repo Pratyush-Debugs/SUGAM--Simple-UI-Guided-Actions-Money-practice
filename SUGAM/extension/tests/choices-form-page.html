@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pizza and Choices Form Test Page</title>
+</head>
+<body>
+  <header>
+    <form action="/search" role="search"><input type="search" name="q" placeholder="Search this site"></form>
+  </header>
+  <div class="cookie-banner">
+    <form><label><input type="radio" name="cookies" value="all"> All cookies</label>
+      <label><input type="radio" name="cookies" value="needed"> Only needed</label></form>
+  </div>
+
+  <form id="order" action="/order">
+    <label>Customer name: <input name="custname" required></label>
+
+    <!-- A layout whose label is not linked with for= (like many real sites) -->
+    <div class="row"><div><label>Email</label></div><div><input name="custemail" type="email" placeholder="name@example.com"></div></div>
+
+    <fieldset><legend>Pizza Size</legend>
+      <label><input type="radio" name="size" value="small"> Small</label>
+      <label><input type="radio" name="size" value="medium"> Medium</label>
+      <label><input type="radio" name="size" value="large"> Large</label>
+    </fieldset>
+
+    <fieldset><legend>Pizza Toppings</legend>
+      <label><input type="checkbox" name="topping" value="bacon"> Bacon</label>
+      <label><input type="checkbox" name="topping" value="cheese"> Extra Cheese</label>
+      <label><input type="checkbox" name="topping" value="onion"> Onion</label>
+    </fieldset>
+
+    <label><input type="checkbox" name="agree" value="yes"> I agree to the terms</label>
+    <label>Photo of your ration card: <input type="file" name="photo"></label>
+    <label>Number of pizzas: <input type="number" name="count" min="1" max="10"></label>
+    <label>Delivery instructions: <textarea name="comments"></textarea></label>
+    <button type="submit">Place order</button>
+  </form>
+
+  <script>
+    window.__submitCount = 0;
+    document.getElementById('order').addEventListener('submit', (e) => { e.preventDefault(); window.__submitCount++; });
+  </script>
+</body>
+</html>
