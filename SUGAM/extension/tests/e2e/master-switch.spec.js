@@ -21,8 +21,7 @@ const ALL_HELPERS = {
   dyslexiaFont: { enabled: true, fontFamily: 'OpenDyslexic', applySpacing: true },
   readingRuler: { enabled: true, height: 70, dimmingStrength: 0.45 },
   bionicRead: { enabled: true, strength: 'medium' },
-  timerFreeze: { enabled: true, level: 1 },
-  scamGuard: { enabled: true }
+  timerFreeze: { enabled: true, level: 1 }
 };
 
 test('turning SUGAM off leaves the page exactly as the site rendered it', async ({ page, server, sugam }) => {

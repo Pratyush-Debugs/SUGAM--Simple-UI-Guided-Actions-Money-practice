@@ -3,20 +3,6 @@ const { SUGAM_TRANSLATIONS } = require('../../shared/i18n.js');
 
 const stripTags = (html) => html.replace(/<[^>]+>/g, '');
 
-test('scam warning appears in Hindi with the 1930 helpline', async ({ page, server, sugam, setSettings }) => {
-  const t = SUGAM_TRANSLATIONS.hi;
-  await setSettings({ language: 'hi', masterSwitch: true, scamGuard: { enabled: true } });
-  await page.goto(`${server}/scam-page.html`);
-  await waitForSugam(sugam);
-
-  const alert = page.locator('.sugam-scam-alert');
-  await expect(alert).toContainText(t.scamTitle);
-  await expect(alert).toContainText(t.scamBody);
-  await expect(alert).toContainText('1930');
-  await alert.getByRole('button', { name: t.scamDismiss }).click();
-  await expect(alert).toHaveCount(0);
-});
-
 test('calm screen appears in Hindi', async ({ page, server, sugam, setSettings }) => {
   const t = SUGAM_TRANSLATIONS.hi;
   await setSettings({ language: 'hi' });

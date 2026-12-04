@@ -47,8 +47,6 @@ const SUGAM_TRANSLATIONS = {
     tileTranslateDesc: 'Read in Hindi or English.',
     tileMoneyPractice: 'Money practice',
     tileMoneyPracticeDesc: 'Safe UPI practice and scam spotter training.',
-    tileScamGuard: 'Scam safety guard',
-    tileScamGuardDesc: 'Warns about fake links, threats, and PIN traps.',
     tileExplainWord: 'Explain this word',
     tileExplainWordDesc: 'Tap any word to see what it means.',
     tileNumbersHelper: 'Numbers helper',
@@ -342,15 +340,6 @@ const SUGAM_TRANSLATIONS = {
     upiShopCheck:
       'Check the shop name: <strong>Kirana Grocery Store</strong> and amount <strong>₹80</strong>. Tap Enter Practice PIN.',
 
-    scamTitle: 'Stop. Check. Ask.',
-
-    scamBody:
-      'This page has urgent threats or unverified domain details. Banks never threaten immediate suspension or ask for your PIN.',
-
-    scamHelpline: 'Not sure? Call 1930 (Cyber Helpline).',
-
-    scamDismiss: 'I understand, stay alert',
-
     calmLabel: 'Calm moment: You are safe',
 
     calmBreathe: 'Breathe',
@@ -522,8 +511,6 @@ const SUGAM_TRANSLATIONS = {
     tileTranslateDesc: 'हिंदी या अंग्रेजी में पढ़ें।',
     tileMoneyPractice: 'मनी अभ्यास',
     tileMoneyPracticeDesc: 'सुरक्षित यूपीआई अभ्यास और धोखाधड़ी (स्कैम) पहचानना सीखें।',
-    tileScamGuard: 'सुरक्षा गार्ड',
-    tileScamGuardDesc: 'फर्जी लिंक, धमकी भरे संदेश और पिन चोरी से सावधान करें।',
     tileExplainWord: 'इस शब्द का अर्थ',
     tileExplainWordDesc: 'किसी भी शब्द को दबाकर उसका सरल अर्थ देखें।',
     tileNumbersHelper: 'संख्या सहायक',
@@ -817,15 +804,6 @@ const SUGAM_TRANSLATIONS = {
 
     upiShopCheck:
       'दुकान का नाम <strong>Kirana Grocery Store</strong> और रकम <strong>₹80</strong> जाँचें। फिर "अभ्यास PIN डालें" दबाएं।',
-
-    scamTitle: 'रुकें। जाँचें। पूछें।',
-
-    scamBody:
-      'इस पेज पर डराने वाली बातें हैं या वेबसाइट का पता संदिग्ध है। बैंक कभी तुरंत खाता बंद करने की धमकी नहीं देते और न ही आपका PIN माँगते हैं।',
-
-    scamHelpline: 'पक्का नहीं पता? 1930 (साइबर हेल्पलाइन) पर कॉल करें।',
-
-    scamDismiss: 'ठीक है, सावधान रहें',
 
     calmLabel: 'शांत पल: आप सुरक्षित हैं',
 

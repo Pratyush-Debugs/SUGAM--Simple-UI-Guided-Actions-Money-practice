@@ -96,8 +96,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
   3. Fake KYC SMS link (*"Urgent: Account blocked in 2 hours"* → Teaches: **Banks never threaten via links!**)
   4. Genuine grocery store payment (*Safe verified QR pay*).
 
-### 10. Scam Safety Guard (`5.3`) & Consistent Help (`5.4`)
-- Detects look-alike domains and urgent panic phrases. Shows *"Stop. Check. Ask."*
+### 10. Consistent Help (`5.4`)
 - Persistent Help button opens quick caregiver calling, SMS, and **1930 National Cyber Fraud Helpline**.
 
 ---

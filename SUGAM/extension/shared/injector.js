@@ -7,7 +7,7 @@
  *    SugamInjector.ensure() injects the content scripts.
  * 2. Automatically: only after the user turns on "Use SUGAM on every website" and accepts
  *    Chrome's permission prompt. syncRegistration() then registers the content scripts
- *    for the granted sites, so scam warnings appear without opening the popup.
+ *    for the granted sites, so your helpers start automatically without opening the popup.
  */
 
 // The content script files, in load order. content/content.js must stay last.
@@ -29,7 +29,6 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/take-your-time.js',
   'content/features/read-aloud.js',
   'content/features/form-wizard.js',
-  'content/features/scam-guard.js',
   'content/features/explain-word.js',
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
