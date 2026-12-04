@@ -129,7 +129,7 @@ test('Explain this word works offline on sensitive pages without making any netw
   await page.goto(`${server}/form-page.html`);
   await waitForSugam(sugam);
 
-  await selectWordOnPage(page, 'Please');
+  await selectWordOnPage(page, 'Scholarship');
   const card = page.locator('#sugam-explain-card');
   await expect(card).toBeVisible();
   expect(externalRequests).toHaveLength(0);

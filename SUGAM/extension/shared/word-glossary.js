@@ -971,15 +971,18 @@ const SUGAM_WORD_GLOSSARY = [
     key: 'qr',
     aliases: ['qr code', 'scan qr'],
     en: {
-      meaning: 'A square black-and-white pattern your phone camera scans to pay or open a link. You never scan a QR code to receive money.',
+      meaning:
+        'A square black-and-white pattern your phone camera scans to pay or open a link. You never scan a QR code to receive money.',
       example: 'Scan the shop QR code only when paying a bill.'
     },
     hi: {
-      meaning: 'चौकोर काला-सफ़ेद कोड जिसे फ़ोन से स्कैन करके भुगतान करते हैं। पैसे पाने के लिए कभी QR कोड स्कैन नहीं करते।',
+      meaning:
+        'चौकोर काला-सफ़ेद कोड जिसे फ़ोन से स्कैन करके भुगतान करते हैं। पैसे पाने के लिए कभी QR कोड स्कैन नहीं करते।',
       example: 'दुकान पर पैसे देते समय ही QR कोड स्कैन करें।'
     },
     or: {
-      meaning: 'ଚାରିଚକିଆ କଳା-ଧଳା ଚିତ୍ର ଯାହାକୁ ଫୋନରେ ସ୍କାନ୍ କରି ଟଙ୍କା ଦିଆଯାଏ। ଟଙ୍କା ପାଇବାକୁ କେବେ QR ସ୍କାନ୍ କରନ୍ତୁ ନାହିଁ।',
+      meaning:
+        'ଚାରିଚକିଆ କଳା-ଧଳା ଚିତ୍ର ଯାହାକୁ ଫୋନରେ ସ୍କାନ୍ କରି ଟଙ୍କା ଦିଆଯାଏ। ଟଙ୍କା ପାଇବାକୁ କେବେ QR ସ୍କାନ୍ କରନ୍ତୁ ନାହିଁ।',
       example: 'ଦୋକାନରେ ଟଙ୍କା ଦେବା ବେଳେ ହିଁ QR କୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ।'
     }
   },

@@ -139,7 +139,8 @@ const SugamOfflineDict = {
     if (typeof raw === 'string' && raw.startsWith('@')) {
       const target = raw.slice(1);
       const targetBucketName = sugamDictBucketFor(target);
-      const targetBucket = targetBucketName === sugamDictBucketFor(key) ? bucketData : await loadBucket(targetBucketName);
+      const targetBucket =
+        targetBucketName === sugamDictBucketFor(key) ? bucketData : await loadBucket(targetBucketName);
       const resolved = await this._resolveEntry(target, targetBucket, loadBucket, depth + 1);
       if (resolved) return resolved;
       return { matchedTerm: target, meaning: `Similar to: ${target}.`, example: '' };

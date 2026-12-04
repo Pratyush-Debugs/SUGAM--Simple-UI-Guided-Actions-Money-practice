@@ -4,3 +4,4 @@ coverage/
 dist/
 *.html
 *.md
+SUGAM/extension/shared/dict/

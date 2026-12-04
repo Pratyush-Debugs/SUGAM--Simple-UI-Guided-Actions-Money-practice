@@ -88,7 +88,9 @@ test('without consent nothing is sent, even with a key', async () => {
 });
 
 test('explainWord uses Gemini only when consented and non-sensitive', async () => {
-  const calls = mockFetch(() => okJson('{"meaning":"Money held safely until a deal finishes.","example":"The buyer put the deposit in escrow."}'));
+  const calls = mockFetch(() =>
+    okJson('{"meaning":"Money held safely until a deal finishes.","example":"The buyer put the deposit in escrow."}')
+  );
   const res = await SugamAI.explainWord('escrow', {
     apiKey: KEY,
     language: 'en',

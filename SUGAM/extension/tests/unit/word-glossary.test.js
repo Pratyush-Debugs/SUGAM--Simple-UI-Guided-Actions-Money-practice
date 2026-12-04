@@ -10,10 +10,7 @@ test('extractExplainableText normalizes punctuation and rejects invalid selectio
   assert.equal(SugamWordGlossary.extractExplainableText('KYC.'), 'KYC');
   assert.equal(SugamWordGlossary.extractExplainableText('a'), '');
   assert.equal(SugamWordGlossary.extractExplainableText('...'), '');
-  assert.equal(
-    SugamWordGlossary.extractExplainableText('one two three four five six seven'),
-    ''
-  );
+  assert.equal(SugamWordGlossary.extractExplainableText('one two three four five six seven'), '');
   assert.equal(SugamWordGlossary.extractExplainableText('x'.repeat(61)), '');
 });
 
