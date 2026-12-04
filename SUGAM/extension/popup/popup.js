@@ -59,6 +59,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   // The user opened SUGAM on this page: start it here so their helpers apply.
   if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
 
+  // Closes SUGAM's side panel. Newer Chrome can close it directly; older Chrome can only hide it by
+  // switching it off for a moment, so that is done then it is switched back on for next time.
+  async function closeSidePanel() {
+    if (!chrome.sidePanel) return;
+    try {
+      if (typeof chrome.sidePanel.close === 'function') {
+        await chrome.sidePanel.close({ windowId: currentTab?.windowId });
+      } else {
+        await chrome.sidePanel.setOptions({ enabled: false });
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await chrome.sidePanel.setOptions({ enabled: true });
+      }
+    } catch {
+      // Already closed.
+    }
+  }
+
   // Chrome only fetches the one-time language pack right after a click, so it is fetched here,
   // when the person turns Translate on or picks a language. Returns true when translation can work.
   const translateStatus = document.getElementById('translate-status');
@@ -255,11 +272,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         notifyContentScript('TRIGGER_FORM_WIZARD');
         setTimeout(() => window.close(), 150);
       } else if (feature === 'summariser') {
-        settings.summariser.enabled = true;
-        if (chrome.sidePanel?.open && currentTab?.id) {
-          chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
+        if (nextVal) {
+          // Opening the panel must happen straight after the click, before anything slow.
+          if (chrome.sidePanel?.open && currentTab?.id) {
+            chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
+          }
+          setTimeout(() => window.close(), 150);
+        } else {
+          closeSidePanel(); // turning it off must really close the panel
         }
-        setTimeout(() => window.close(), 150);
       }
 
       await SugamStorage.saveSettings(settings);
@@ -809,10 +830,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
       const btnSidepanel = body.querySelector('#btn-open-sidepanel');
       if (btnSidepanel) {
-        btnSidepanel.addEventListener('click', () => {
+        btnSidepanel.addEventListener('click', async () => {
           if (chrome.sidePanel?.open && currentTab?.id) {
             chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
           }
+          // The panel is open, so Summarise shows as on (and its tile can turn it off).
+          settings.summariser.enabled = true;
+          await SugamStorage.saveSettings(settings);
           window.close();
         });
       }
