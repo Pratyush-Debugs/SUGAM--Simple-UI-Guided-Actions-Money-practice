@@ -474,7 +474,12 @@ const SUGAM_TRANSLATIONS = {
     spTranslateNeedsCloud:
       'Translation needs Google Gemini. You chose to keep everything on this device. You can change this in SUGAM options.',
 
-    spTranslateNeedsKey: 'Translation needs a Google Gemini key. Add one in SUGAM options.'
+    spTranslateNeedsKey: 'Translation needs a Google Gemini key. Add one in SUGAM options.',
+
+    spTranslateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
+
+    spTranslateNoLocal:
+      'Chrome cannot translate into this language on your device. To use it, add a Google Gemini key in SUGAM options.'
   },
 
   hi: {
@@ -947,7 +952,12 @@ const SUGAM_TRANSLATIONS = {
     spTranslateNeedsCloud:
       'अनुवाद के लिए Google Gemini चाहिए। आपने सब कुछ इसी डिवाइस पर रखना चुना है। आप इसे सुगम के विकल्पों में बदल सकते हैं।',
 
-    spTranslateNeedsKey: 'अनुवाद के लिए Google Gemini key चाहिए। इसे सुगम के विकल्पों में जोड़ें।'
+    spTranslateNeedsKey: 'अनुवाद के लिए Google Gemini key चाहिए। इसे सुगम के विकल्पों में जोड़ें।',
+
+    spTranslateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
+
+    spTranslateNoLocal:
+      'Chrome आपके डिवाइस पर इस भाषा में अनुवाद नहीं कर सकता। इसके लिए सुगम के विकल्पों में Google Gemini key जोड़ें।'
   },
 
   or: {
@@ -1420,7 +1430,12 @@ const SUGAM_TRANSLATIONS = {
     spTranslateNeedsCloud:
       'ଅନୁବାଦ ପାଇଁ Google Gemini ଦରକାର। ଆପଣ ସବୁକିଛି ଏହି ଡିଭାଇସରେ ରଖିବାକୁ ବାଛିଛନ୍ତି। ଏହା ସୁଗମ ବିକଳ୍ପରେ ବଦଳାଇପାରିବେ।',
 
-    spTranslateNeedsKey: 'ଅନୁବାଦ ପାଇଁ Google Gemini key ଦରକାର। ଏହା ସୁଗମ ବିକଳ୍ପରେ ଯୋଡ଼ନ୍ତୁ।'
+    spTranslateNeedsKey: 'ଅନୁବାଦ ପାଇଁ Google Gemini key ଦରକାର। ଏହା ସୁଗମ ବିକଳ୍ପରେ ଯୋଡ଼ନ୍ତୁ।',
+
+    spTranslateDownloading: 'ଆପଣଙ୍କ ଡିଭାଇସ୍ ପାଇଁ ଭାଷା ପ୍ୟାକ୍ ଆସୁଛି (କେବଳ ଥରେ): {percent}%',
+
+    spTranslateNoLocal:
+      'Chrome ଆପଣଙ୍କ ଡିଭାଇସରେ ଏହି ଭାଷାକୁ ଅନୁବାଦ କରିପାରେ ନାହିଁ। ଏହା ପାଇଁ ସୁଗମ ବିକଳ୍ପରେ Google Gemini key ଯୋଡ଼ନ୍ତୁ।'
   }
 };
 
