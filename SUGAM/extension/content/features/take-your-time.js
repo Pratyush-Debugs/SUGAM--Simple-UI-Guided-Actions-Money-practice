@@ -38,14 +38,9 @@ SugamFeatures.takeYourTime = {
     let foundCountdown = null;
 
     for (const el of timerElems) {
-      const text = el.textContent || '';
-      const match = text.match(/\b([0-5]?\d):([0-5]\d)\b/);
-      if (match) {
-        foundCountdown = {
-          minutes: parseInt(match[1], 10),
-          seconds: parseInt(match[2], 10),
-          element: el
-        };
+      const parsed = SugamTimerParse.parse(el.textContent || '');
+      if (parsed) {
+        foundCountdown = { ...parsed, element: el };
         break;
       }
     }
@@ -57,6 +52,7 @@ SugamFeatures.takeYourTime = {
 
   renderTimerBanner(countdown) {
     const shadow = this.ensureShadowHost();
+    const timeLeft = SugamTimerParse.describe(countdown);
     const banner = document.createElement('div');
     banner.className = 'sugam-timer-banner pointer-all';
     banner.innerHTML = `
@@ -91,7 +87,7 @@ SugamFeatures.takeYourTime = {
       <div class="sugam-tb-title">
         <span>⏳</span> ${t('tileTimer')}
       </div>
-      <div>${t('timerMinutesLeft', { minutes: countdown.minutes })}</div>
+      <div>${t(timeLeft.key, timeLeft.values)}</div>
       <button class="sugam-tb-btn" id="sugam-calm-btn">${t('iNeedAMoment')}</button>
     `;
 
