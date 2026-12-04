@@ -11,8 +11,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cardsContainer = document.getElementById('summary-cards-container');
   const loadingIndicator = document.getElementById('summary-loading');
   let currentCards = [];
-  let shownPage = ''; // the page the cards on screen were made for
-  const pageKey = (tab) => `${tab?.id}|${tab?.url}`;
+  // Which tab the cards on screen are for, and which tabs have started loading a new page since.
+  // (Only the tab's id and loading state are used: the panel is not allowed to read every tab's address.)
+  let shownTabId = null;
+  const navigating = new Set();
+  // Every load gets a number; only the newest one may touch the screen, so an older, slower one can
+  // never leave a spinner next to finished cards or draw over newer cards.
+  let loadRun = 0;
 
   // A panel that is open means Summarise is on, however it was opened (popup, shortcut, menu).
   if (settings.summariser && !settings.summariser.enabled) {
@@ -101,6 +106,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Load and generate cards
   async function loadEasyCards() {
+    const run = ++loadRun;
+    const stale = () => run !== loadRun;
     loadingIndicator.classList.remove('hidden');
     cardsContainer.replaceChildren();
 
@@ -109,10 +116,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!tab || !tab.id) {
         throw new Error(t('spNoPage'));
       }
-      shownPage = pageKey(tab);
+      if (stale()) return;
+      shownTabId = tab.id;
+      if (tab.status === 'loading') navigating.add(tab.id);
+      else navigating.delete(tab.id);
 
       // Ask content script for page text & sensitivity check
       const response = await SugamInjector.send(tab.id, { action: 'EXTRACT_PAGE_CONTENT' });
+      if (stale()) return;
       if (!response) {
         const tabUrl = tab.url || '';
         if (tabUrl.startsWith('chrome://') || tabUrl.startsWith('edge://') || tabUrl.startsWith('about:')) {
@@ -169,6 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (apiKey && !isSensitive && rawText.trim().length >= 50) {
         loadingIndicator.classList.add('hidden');
         cloudAllowed = await ensureCloudConsent(cardsContainer);
+        if (stale()) return;
         loadingIndicator.classList.remove('hidden');
       }
 
@@ -178,6 +190,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         isSensitive: false,
         cloudAllowed
       });
+      if (stale()) return;
 
       currentCards = summaryResult.sentences;
       renderCards(currentCards);
@@ -190,6 +203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Record Where Was I breadcrumb
       recordWhereWasI(tab.title || 'Page', tab.url);
     } catch (err) {
+      if (stale()) return;
       cardsContainer.replaceChildren();
       const errorBox = document.createElement('div');
       errorBox.className = 'sp-disclaimer';
@@ -198,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       errorBox.textContent = err.message || t('spCouldNotSummarise');
       cardsContainer.appendChild(errorBox);
     } finally {
-      loadingIndicator.classList.add('hidden');
+      if (!stale()) loadingIndicator.classList.add('hidden');
     }
   }
 
@@ -345,16 +359,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadEasyCards();
   renderWhereWasI();
 
-  // Follow the person to another tab or page, but never redo the cards for a page that is already
-  // shown (switching back, or the site finishing a second load). That redo looked like a reload.
-  const refreshFor = (tab) => {
-    if (!tab || pageKey(tab) === shownPage) return;
-    loadEasyCards();
-  };
-  chrome.tabs?.onActivated?.addListener(async ({ tabId }) => {
-    refreshFor(await chrome.tabs.get(tabId).catch(() => null));
+  // Follow the person to another tab, or to a new page in this tab, but never redo the cards for a
+  // page that is already shown (coming back to the tab, or a site finishing a second load). That redo
+  // looked like a reload.
+  chrome.tabs?.onActivated?.addListener(({ tabId }) => {
+    if (tabId !== shownTabId) loadEasyCards();
   });
   chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
-    if (tab?.active && changeInfo.status === 'complete') refreshFor(tab);
+    if (changeInfo.status === 'loading') navigating.add(tabId);
+    else if (changeInfo.status === 'complete' && tab?.active && navigating.delete(tabId)) loadEasyCards();
   });
 });

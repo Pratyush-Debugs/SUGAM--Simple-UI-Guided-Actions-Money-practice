@@ -55,7 +55,8 @@ test('an open side panel closes itself when Summarise is turned off, and does no
     globalThis.extractCalls = 0;
     globalThis.panelClosed = false;
     window.close = () => (globalThis.panelClosed = true);
-    chrome.tabs.query = async () => [target];
+    // Like the real panel, which cannot read the tab's address.
+    chrome.tabs.query = async () => [{ id: target.id, active: true, status: 'complete' }];
     const send = chrome.tabs.sendMessage.bind(chrome.tabs);
     chrome.tabs.sendMessage = (id, msg, ...rest) => {
       if (msg?.action === 'EXTRACT_PAGE_CONTENT') globalThis.extractCalls += 1;
@@ -64,6 +65,8 @@ test('an open side panel closes itself when Summarise is turned off, and does no
   }, tab);
   await panel.goto(`chrome-extension://${new URL(serviceWorker.url()).host}/sidepanel/sidepanel.html`);
   await expect(panel.locator('.easy-card').first()).toBeVisible({ timeout: 10000 });
+  // The "Creating easy-read cards..." spinner must be gone once the cards are showing.
+  await expect(panel.locator('#summary-loading')).toBeHidden();
   expect(await panel.evaluate(() => globalThis.extractCalls)).toBe(1);
 
   // Coming back to the same page does not redo the cards (that redo looked like a reload).
@@ -71,6 +74,17 @@ test('an open side panel closes itself when Summarise is turned off, and does no
   await panel.waitForTimeout(1200);
   expect(await panel.evaluate(() => globalThis.extractCalls)).toBe(1);
   await expect(panel.locator('.easy-card').first()).toBeVisible();
+
+  // A new page in the same tab does get new cards.
+  await page.goto(`${server}/sample-article.html?second`);
+  await expect.poll(() => panel.evaluate(() => globalThis.extractCalls)).toBe(2);
+  await expect(panel.locator('.easy-card').first()).toBeVisible();
+  await expect(panel.locator('#summary-loading')).toBeHidden();
+
+  // Two loads at once (a double tap on Refresh) never leave a spinner beside finished cards.
+  await panel.locator('#btn-refresh-summary').dblclick();
+  await expect(panel.locator('.easy-card').first()).toBeVisible();
+  await expect(panel.locator('#summary-loading')).toBeHidden();
 
   // Turning Summarise off elsewhere closes the panel.
   await serviceWorker.evaluate(async () => {
