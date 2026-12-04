@@ -334,11 +334,6 @@
         this.setupTimerDetection(this.settings.timerFreeze);
       }
 
-      // 5.3 Scam Safety Guard
-      if (this.settings.scamGuard?.enabled) {
-        this.runScamGuard();
-      }
-
       // 5.5 Explain this word (selection listener)
       if (this.settings.explainWord?.enabled) {
         this.setupWordExplanation();

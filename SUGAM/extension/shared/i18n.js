@@ -47,8 +47,6 @@ const SUGAM_TRANSLATIONS = {
     tileTranslateDesc: 'Read in Hindi, Odia, or English.',
     tileMoneyPractice: 'Money practice',
     tileMoneyPracticeDesc: 'Safe UPI practice and scam spotter training.',
-    tileScamGuard: 'Scam safety guard',
-    tileScamGuardDesc: 'Warns about fake links, threats, and PIN traps.',
     tileExplainWord: 'Explain this word',
     tileExplainWordDesc: 'Tap any word to see what it means.',
     tileNumbersHelper: 'Numbers helper',
@@ -352,15 +350,6 @@ const SUGAM_TRANSLATIONS = {
     upiShopCheck:
       'Check the shop name: <strong>Kirana Grocery Store</strong> and amount <strong>₹80</strong>. Tap Enter Practice PIN.',
 
-    scamTitle: 'Stop. Check. Ask.',
-
-    scamBody:
-      'This page has urgent threats or unverified domain details. Banks never threaten immediate suspension or ask for your PIN.',
-
-    scamHelpline: 'Not sure? Call 1930 (Cyber Helpline).',
-
-    scamDismiss: 'I understand, stay alert',
-
     calmLabel: 'Calm moment: You are safe',
 
     calmBreathe: 'Breathe',
@@ -533,8 +522,6 @@ const SUGAM_TRANSLATIONS = {
     tileTranslateDesc: 'हिंदी, उड़िया या अंग्रेजी में पढ़ें।',
     tileMoneyPractice: 'मनी अभ्यास',
     tileMoneyPracticeDesc: 'सुरक्षित यूपीआई अभ्यास और धोखाधड़ी (स्कैम) पहचानना सीखें।',
-    tileScamGuard: 'सुरक्षा गार्ड',
-    tileScamGuardDesc: 'फर्जी लिंक, धमकी भरे संदेश और पिन चोरी से सावधान करें।',
     tileExplainWord: 'इस शब्द का अर्थ',
     tileExplainWordDesc: 'किसी भी शब्द को दबाकर उसका सरल अर्थ देखें।',
     tileNumbersHelper: 'संख्या सहायक',
@@ -839,15 +826,6 @@ const SUGAM_TRANSLATIONS = {
     upiShopCheck:
       'दुकान का नाम <strong>Kirana Grocery Store</strong> और रकम <strong>₹80</strong> जाँचें। फिर "अभ्यास PIN डालें" दबाएं।',
 
-    scamTitle: 'रुकें। जाँचें। पूछें।',
-
-    scamBody:
-      'इस पेज पर डराने वाली बातें हैं या वेबसाइट का पता संदिग्ध है। बैंक कभी तुरंत खाता बंद करने की धमकी नहीं देते और न ही आपका PIN माँगते हैं।',
-
-    scamHelpline: 'पक्का नहीं पता? 1930 (साइबर हेल्पलाइन) पर कॉल करें।',
-
-    scamDismiss: 'ठीक है, सावधान रहें',
-
     calmLabel: 'शांत पल: आप सुरक्षित हैं',
 
     calmBreathe: 'साँस लें',
@@ -1017,8 +995,6 @@ const SUGAM_TRANSLATIONS = {
     tileTranslateDesc: 'ଓଡ଼ିଆ, ହିନ୍ଦୀ ବା ଇଂରାଜୀରେ ପଢ଼ନ୍ତୁ।',
     tileMoneyPractice: 'ଟଙ୍କା ଅଭ୍ୟାସ',
     tileMoneyPracticeDesc: 'ନିରାପଦ UPI ଅଭ୍ୟାସ ଏବଂ ଠକାମି ଚିହ୍ନିବା ଶିଖନ୍ତୁ।',
-    tileScamGuard: 'ନିରାପତ୍ତା ଗାର୍ଡ',
-    tileScamGuardDesc: 'ନକଲି ଲିଙ୍କ୍, ଧମକ ଏବଂ PIN ଫାନ୍ଦ ବିରୁଦ୍ଧରେ ସତର୍କ କରାଏ।',
     tileExplainWord: 'ଏହି ଶବ୍ଦର ଅର୍ଥ',
     tileExplainWordDesc: 'ଯେକୌଣସି ଶବ୍ଦକୁ ଛୁଇଁ ତାର ସରଳ ଅର୍ଥ ଦେଖନ୍ତୁ।',
     tileNumbersHelper: 'ସଂଖ୍ୟା ସହାୟକ',
@@ -1322,15 +1298,6 @@ const SUGAM_TRANSLATIONS = {
 
     upiShopCheck:
       'ଦୋକାନ ନାମ <strong>Kirana Grocery Store</strong> ଓ ରାଶି <strong>₹80</strong> ଯାଞ୍ଚ କରନ୍ତୁ। ତାପରେ "ଅଭ୍ୟାସ PIN ଦିଅନ୍ତୁ" ଦବାନ୍ତୁ।',
-
-    scamTitle: 'ରୁହନ୍ତୁ। ଯାଞ୍ଚ କରନ୍ତୁ। ପଚାରନ୍ତୁ।',
-
-    scamBody:
-      'ଏହି ପୃଷ୍ଠାରେ ଡରାଇବା କଥା ଅଛି ବା ୱେବସାଇଟ୍ ଠିକଣା ସନ୍ଦେହଜନକ। ବ୍ୟାଙ୍କ କେବେ ତୁରନ୍ତ ଖାତା ବନ୍ଦ କରିବା ଧମକ ଦିଏ ନାହିଁ କିମ୍ବା ଆପଣଙ୍କ PIN ମାଗେ ନାହିଁ।',
-
-    scamHelpline: 'ନିଶ୍ଚିତ ନୁହଁନ୍ତି? 1930 (ସାଇବର ହେଲ୍ପଲାଇନ୍)କୁ କଲ୍ କରନ୍ତୁ।',
-
-    scamDismiss: 'ବୁଝିଲି, ସାବଧାନ ରହିବି',
 
     calmLabel: 'ଶାନ୍ତ ମୁହୂର୍ତ୍ତ: ଆପଣ ସୁରକ୍ଷିତ',
 

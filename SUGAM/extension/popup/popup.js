@@ -37,7 +37,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     formWizard: 'formWizard',
     translate: 'translate',
     moneyPractice: 'moneyPractice',
-    scamGuard: 'scamGuard',
     explainWord: 'explainWord',
     numbersHelper: 'numbersHelper'
   };
@@ -132,7 +131,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['txt-tile-formwizard', 'tileFormWizard'],
       ['txt-tile-translate', 'tileTranslate'],
       ['txt-tile-moneypractice', 'tileMoneyPractice'],
-      ['txt-tile-scamguard', 'tileScamGuard'],
       ['txt-tile-explainword', 'tileExplainWord'],
       ['txt-tile-numbers', 'tileNumbersHelper']
     ];
@@ -564,10 +562,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         title: '💳 Money Practice (UPI Sandbox)',
         work: 'A completely safe, risk-free training simulator with play money. Practice scanning QR codes, entering demo PINs, paying simulated bills, and learning how to spot real-world payment scams before touching real banking apps.'
       },
-      scamGuard: {
-        title: '🛡️ Scam Safety Guard',
-        work: 'Watches for deceptive fraud tactics, fake banking websites, aggressive pressure countdowns ("Account will be blocked in 24 hours!"), and sneaky requests for your secret PIN or OTP.'
-      },
       explainWord: {
         title: '💡 Explain This Word',
         work: 'Government, banking, and legal websites are filled with difficult jargon. Simply highlight or tap any confusing word or phrase on the page to see an instant, 5th-grade plain-language definition.'
@@ -976,47 +970,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnSandbox.addEventListener('click', () => {
           chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
           window.close();
-        });
-      }
-    } else if (feature === 'scamGuard') {
-      const savedPhone = settings.trustedPerson?.phone || '';
-      body.innerHTML = `
-        ${workHeaderHtml}
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-scam-urgent">
-            <span>Alert me on urgent or threatening language (e.g. "blocked in 24 hours")</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-scam-lookalikes">
-            <span>Alert me on fake bank lookalike web addresses</span>
-          </label>
-        </div>
-        <div class="help-action-card highlight-safety" style="margin-top:6px;">
-          <div class="hac-title">🛡️ National Cyber Crime Helpline: 1930</div>
-          <p style="font-size:12.5px;">Toll-free in India. Call immediately if anyone threatens you for PIN, OTP, or money.</p>
-        </div>
-        <div class="info-callout">
-          👨‍👩‍👧 <b>Trusted Helper:</b> ${savedPhone ? `Phone: ${SugamDom.escapeHtml(savedPhone)}` : 'No phone saved yet. You can add one in the Help dialog.'}
-        </div>
-      `;
-      const chkUrgent = body.querySelector('#chk-scam-urgent');
-      const chkLookalikes = body.querySelector('#chk-scam-lookalikes');
-
-      if (chkUrgent) {
-        chkUrgent.checked = settings.scamGuard?.warnOnUrgentWords !== false;
-        chkUrgent.addEventListener('change', async (e) => {
-          settings.scamGuard.warnOnUrgentWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkLookalikes) {
-        chkLookalikes.checked = settings.scamGuard?.warnOnLookalikes !== false;
-        chkLookalikes.addEventListener('change', async (e) => {
-          settings.scamGuard.warnOnLookalikes = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
         });
       }
     } else if (feature === 'explainWord') {
