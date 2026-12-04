@@ -353,6 +353,11 @@
         this.setupNumbersHelper(this.settings.numbersHelper);
       }
 
+      // 4.10 Translate the page in place (Hindi or English)
+      if (this.settings.translate?.enabled) {
+        this.setupTranslatePage(this.settings.translate);
+      }
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -409,6 +414,9 @@
 
       // Teardown Numbers Helper (restore original DOM text)
       this.teardownNumbersHelper();
+
+      // Teardown Translate (puts the original words back)
+      this.teardownTranslatePage();
 
       // Remove Calm overlay if open
       this.dismissCalmMoment();

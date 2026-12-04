@@ -1,6 +1,6 @@
 /**
  * SUGAM - Side Panel Controller
- * Easy-Read Cards with Pictograms, Audio Playback, Translation, and Memory.
+ * Easy-Read Cards with Pictograms, Audio Playback, and Memory.
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -25,7 +25,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Tab switching
   const tabs = {
     'tab-btn-summary': 'view-summary',
-    'tab-btn-translate': 'view-translate',
     'tab-btn-memory': 'view-memory'
   };
 
@@ -270,75 +269,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (currentCards.length === 0) return;
     const fullText = currentCards.join(' ');
     speakSentence(fullText);
-  });
-
-  // Translation handler
-  document.getElementById('btn-run-translate')?.addEventListener('click', async () => {
-    const targetLang = document.getElementById('select-trans-lang').value;
-    const resultBox = document.getElementById('translate-result');
-    resultBox.replaceChildren();
-    const spinner = document.createElement('div');
-    spinner.className = 'spinner';
-    const progress = document.createElement('p');
-    progress.textContent = t('spTranslating');
-    resultBox.append(spinner, progress);
-
-    try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      const response = await SugamInjector.send(tab.id, { action: 'EXTRACT_PAGE_CONTENT' });
-
-      const text = response?.content || '';
-      const source = await SugamLocalTranslate.detectLanguage(text);
-      let translated;
-      let madeOnDevice = false;
-
-      if (source === targetLang) {
-        translated = text.slice(0, 3000); // Already in the chosen language.
-        madeOnDevice = true;
-      } else if (SugamLocalTranslate.isUsable(await SugamLocalTranslate.availability(source, targetLang))) {
-        // 1st choice: Chrome's own translator. No key, and the text never leaves the device.
-        try {
-          translated = await SugamLocalTranslate.translate(text.slice(0, 3000), {
-            source,
-            target: targetLang,
-            onProgress: (percent) => {
-              progress.textContent = t('spTranslateDownloading', { percent });
-            }
-          });
-          madeOnDevice = true;
-        } catch (localError) {
-          // Only Gemini (with a key) can step in; otherwise show what went wrong.
-          if (!settings.summariser?.geminiApiKey) throw localError;
-        }
-      }
-
-      if (translated === undefined) {
-        // 2nd choice: Google Gemini, only with a key and the user's consent.
-        const apiKey = settings.summariser?.geminiApiKey || '';
-        if (!apiKey) {
-          showMessage(resultBox, t('spTranslateNoLocal'));
-          return;
-        }
-        if (!response?.isSensitive && !(await ensureCloudConsent(resultBox))) {
-          showMessage(resultBox, t('spTranslateNeedsCloud'));
-          return;
-        }
-        resultBox.replaceChildren(spinner, progress);
-        translated = await SugamAI.translate(text.slice(0, 1500), targetLang, apiKey, response?.isSensitive, true);
-      }
-
-      resultBox.replaceChildren();
-      const translatedBox = document.createElement('div');
-      translatedBox.style.cssText = 'font-size: 16px; line-height: 1.6; color: #29252D;';
-      translatedBox.textContent = translated;
-      resultBox.appendChild(translatedBox);
-      const note = document.createElement('p');
-      note.className = 'placeholder-text';
-      note.textContent = madeOnDevice ? t('spMadeOnDevice') : t('spMadeByCloud');
-      resultBox.appendChild(note);
-    } catch (e) {
-      showMessage(resultBox, t('spTranslateFailed', { error: e.message }), '', '#D32F2F');
-    }
   });
 
   // Where was I tracker

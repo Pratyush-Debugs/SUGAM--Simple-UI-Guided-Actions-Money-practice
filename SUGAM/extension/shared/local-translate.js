@@ -66,17 +66,27 @@ const SugamLocalTranslate = {
     return pieces;
   },
 
+  /** The language the page is written in: its <html lang>, else Chrome's guess from the text. */
+  async pageLanguage(doc = globalThis.document, sampleText = '') {
+    const declared = String(doc?.documentElement?.getAttribute('lang') || '')
+      .toLowerCase()
+      .split('-')[0];
+    if (/^[a-z]{2,3}$/.test(declared)) return declared;
+    return SugamLocalTranslate.detectLanguage(sampleText);
+  },
+
   /**
-   * Translates `text` on this device.
-   * @param {{source?:string, target:string, onProgress?:(percent:number)=>void}} options
+   * Opens a translator that can be used many times; call destroy() when finished.
+   * @param {{source?:string, target:string, onProgress?:(percent:number)=>void, timeoutMs?:number}} options
    *   onProgress is told how much of the one-time language pack has been downloaded (0-100).
    *   timeoutMs is how long to wait for Chrome to get the language pack ready.
+   * @returns {Promise<{translate:(text:string)=>Promise<string>, destroy:()=>void}>}
    */
-  async translate(text, { source = 'en', target, onProgress, timeoutMs = 90000 } = {}) {
+  async open({ source = 'en', target, onProgress, timeoutMs = 90000 } = {}) {
     const api = globalThis.Translator;
     if (!api) throw new Error('This browser has no built-in translator.');
     // If Chrome never starts (or finishes) the one-time language pack download, stop waiting
-    // instead of leaving a spinner on screen for ever.
+    // instead of leaving the person looking at a spinner for ever.
     let timer;
     const stalled = new Promise((_, reject) => {
       timer = setTimeout(
@@ -101,12 +111,25 @@ const SugamLocalTranslate = {
     } finally {
       clearTimeout(timer);
     }
+    return {
+      async translate(text) {
+        const out = [];
+        for (const piece of SugamLocalTranslate.chunk(text)) out.push(await translator.translate(piece));
+        return out.join('\n\n');
+      },
+      destroy() {
+        if (typeof translator.destroy === 'function') translator.destroy();
+      }
+    };
+  },
+
+  /** Translates `text` in one go (opens a translator, uses it, closes it). */
+  async translate(text, options = {}) {
+    const translator = await SugamLocalTranslate.open(options);
     try {
-      const out = [];
-      for (const piece of SugamLocalTranslate.chunk(text)) out.push(await translator.translate(piece));
-      return out.join('\n\n');
+      return await translator.translate(text);
     } finally {
-      if (typeof translator.destroy === 'function') translator.destroy();
+      translator.destroy();
     }
   }
 };

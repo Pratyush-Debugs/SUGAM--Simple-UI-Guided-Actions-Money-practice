@@ -110,12 +110,6 @@ const SUGAM_TRANSLATIONS = {
 
     spLoading: 'Creating easy-read cards...',
 
-    spTranslateInto: 'Translate page into:',
-
-    spTranslateButton: 'Translate page',
-
-    spTranslatePlaceholder: 'Choose a language and tap Translate page to read comfortably.',
-
     spMemoryTitle: 'Where you were',
 
     spMemoryIntro: 'SUGAM remembers your pages so you never feel lost when taking a break.',
@@ -129,10 +123,6 @@ const SUGAM_TRANSLATIONS = {
     spListen: 'Listen',
 
     spListenCard: 'Listen to card {n}',
-
-    spTranslating: 'Translating...',
-
-    spTranslateFailed: 'Translation failed: {error}',
 
     spNoMemory: 'No recent pages recorded yet.',
 
@@ -471,15 +461,9 @@ const SUGAM_TRANSLATIONS = {
 
     spMadeByCloud: 'Made by Google Gemini (cloud). The page text was sent to Google.',
 
-    spTranslateNeedsCloud:
-      'Translation needs Google Gemini. You chose to keep everything on this device. You can change this in SUGAM options.',
+    translateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
 
-    spTranslateNeedsKey: 'Translation needs a Google Gemini key. Add one in SUGAM options.',
-
-    spTranslateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
-
-    spTranslateNoLocal:
-      'Chrome cannot translate into this language on your device. To use it, add a Google Gemini key in SUGAM options.'
+    translateUnavailable: 'Chrome cannot translate on this device. Please update Chrome to version 138 or newer.'
   },
 
   hi: {
@@ -589,12 +573,6 @@ const SUGAM_TRANSLATIONS = {
 
     spLoading: 'आसान कार्ड बन रहे हैं...',
 
-    spTranslateInto: 'पेज को इस भाषा में बदलें:',
-
-    spTranslateButton: 'पेज का अनुवाद करें',
-
-    spTranslatePlaceholder: 'भाषा चुनें और "पेज का अनुवाद करें" दबाएं।',
-
     spMemoryTitle: 'आप कहाँ थे',
 
     spMemoryIntro: 'सुगम आपके पेज याद रखता है, ताकि आराम के बाद आप भटकें नहीं।',
@@ -608,10 +586,6 @@ const SUGAM_TRANSLATIONS = {
     spListen: 'सुनें',
 
     spListenCard: 'कार्ड {n} सुनें',
-
-    spTranslating: 'अनुवाद हो रहा है...',
-
-    spTranslateFailed: 'अनुवाद नहीं हो सका: {error}',
 
     spNoMemory: 'अभी कोई पेज याद नहीं रखा गया है।',
 
@@ -949,15 +923,9 @@ const SUGAM_TRANSLATIONS = {
 
     spMadeByCloud: 'Google Gemini (क्लाउड) ने बनाया। पेज का लेख Google को भेजा गया।',
 
-    spTranslateNeedsCloud:
-      'अनुवाद के लिए Google Gemini चाहिए। आपने सब कुछ इसी डिवाइस पर रखना चुना है। आप इसे सुगम के विकल्पों में बदल सकते हैं।',
+    translateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
 
-    spTranslateNeedsKey: 'अनुवाद के लिए Google Gemini key चाहिए। इसे सुगम के विकल्पों में जोड़ें।',
-
-    spTranslateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
-
-    spTranslateNoLocal:
-      'Chrome आपके डिवाइस पर इस भाषा में अनुवाद नहीं कर सकता। इसके लिए सुगम के विकल्पों में Google Gemini key जोड़ें।'
+    translateUnavailable: 'Chrome इस डिवाइस पर अनुवाद नहीं कर सकता। कृपया Chrome को 138 या नए संस्करण में अपडेट करें।'
   }
 };
 
