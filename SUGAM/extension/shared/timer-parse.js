@@ -32,15 +32,11 @@ const SugamTimerParse = {
    */
   describe(parsed) {
     const totalMinutes = Math.ceil(parsed.totalSeconds / 60);
+    if (parsed.totalSeconds === 0) return { key: 'timerEnded', values: {} };
     if (parsed.totalSeconds < 60) return { key: 'timerLessThanMinute', values: {} };
-    if (parsed.totalSeconds >= 3600) {
-      return {
-        key: 'timerHoursLeft',
-        values: {
-          hours: Math.floor(parsed.totalSeconds / 3600),
-          minutes: Math.floor((parsed.totalSeconds % 3600) / 60)
-        }
-      };
+    if (parsed.totalSeconds > 3600) {
+      // Rounded up to the minute like the minutes case, so 1:29:59 reads "1 h 30 min".
+      return { key: 'timerHoursLeft', values: { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 } };
     }
     if (totalMinutes === 1) return { key: 'timerOneMinuteLeft', values: {} };
     return { key: 'timerMinutesLeft', values: { minutes: totalMinutes } };

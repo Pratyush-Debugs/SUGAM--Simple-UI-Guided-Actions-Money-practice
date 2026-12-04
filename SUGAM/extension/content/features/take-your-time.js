@@ -15,7 +15,7 @@ SugamFeatures.takeYourTime = {
     // Level 1: Detect visible timers
     this.countdownInterval = setInterval(() => {
       this.scanForTimers();
-    }, 3000);
+    }, 1000);
     this.scanForTimers();
 
     // Form auto-save (non-sensitive fields only)
@@ -32,22 +32,61 @@ SugamFeatures.takeYourTime = {
   scanForTimers() {
     if (isPageSensitive()) return; // Never intervene on financial timers
 
+    const countdown = this.findCountdown();
+
+    if (!countdown) {
+      // The timer was removed from the page: do not leave a stale banner behind.
+      if (this.timerBannerElem) {
+        this.timerBannerElem.remove();
+        this.timerBannerElem = null;
+        this.timerBannerKey = null;
+      }
+      this.timerSourceElem = null;
+      return;
+    }
+
+    this.timerSourceElem = countdown.element;
+    if (this.timerBannerElem) {
+      this.updateTimerBanner(countdown);
+    } else {
+      this.renderTimerBanner(countdown);
+    }
+  },
+
+  /**
+   * Finds the countdown on the page. Sites re-draw and reset their clocks, so the answer is looked up
+   * again on every scan. The element used last time is tried first, so the banner keeps following the
+   * same clock instead of jumping to another time-like text (for example a list of preset times).
+   */
+  findCountdown() {
+    const read = (el) => {
+      const parsed = SugamTimerParse.parse(el.textContent || '');
+      return parsed ? { ...parsed, element: el } : null;
+    };
+
+    if (this.timerSourceElem && this.timerSourceElem.isConnected) {
+      const same = read(this.timerSourceElem);
+      if (same) return same;
+    }
+
     const timerElems = document.querySelectorAll(
       '[role="timer"], [class*="countdown"], [id*="countdown"], [class*="timer"], [id*="timer"]'
     );
-    let foundCountdown = null;
-
     for (const el of timerElems) {
-      const parsed = SugamTimerParse.parse(el.textContent || '');
-      if (parsed) {
-        foundCountdown = { ...parsed, element: el };
-        break;
-      }
+      const found = read(el);
+      if (found) return found;
     }
+    return null;
+  },
 
-    if (foundCountdown && !this.timerBannerElem) {
-      this.renderTimerBanner(foundCountdown);
-    }
+  /** Keeps the banner text in step with the clock on the page. Only touches the DOM when the wording changes. */
+  updateTimerBanner(countdown) {
+    const timeLeft = SugamTimerParse.describe(countdown);
+    const key = timeLeft.key + JSON.stringify(timeLeft.values);
+    if (key === this.timerBannerKey) return;
+    const textElem = this.timerBannerElem.querySelector('#sugam-timer-text');
+    if (textElem) textElem.innerHTML = t(timeLeft.key, timeLeft.values);
+    this.timerBannerKey = key;
   },
 
   renderTimerBanner(countdown) {
@@ -87,12 +126,13 @@ SugamFeatures.takeYourTime = {
       <div class="sugam-tb-title">
         <span>⏳</span> ${t('tileTimer')}
       </div>
-      <div>${t(timeLeft.key, timeLeft.values)}</div>
+      <div id="sugam-timer-text">${t(timeLeft.key, timeLeft.values)}</div>
       <button class="sugam-tb-btn" id="sugam-calm-btn">${t('iNeedAMoment')}</button>
     `;
 
     shadow.appendChild(banner);
     this.timerBannerElem = banner;
+    this.timerBannerKey = timeLeft.key + JSON.stringify(timeLeft.values);
 
     banner.querySelector('#sugam-calm-btn').addEventListener('click', () => {
       this.triggerCalmMoment();
@@ -120,6 +160,8 @@ SugamFeatures.takeYourTime = {
       this.timerBannerElem.remove();
       this.timerBannerElem = null;
     }
+    this.timerBannerKey = null;
+    this.timerSourceElem = null;
     window.postMessage({ source: 'SUGAM_CONTENT_SCRIPT', action: 'RESTORE_NATIVE_TIMERS' }, '*');
     const script = document.getElementById('sugam-timer-script');
     if (script) script.remove();
