@@ -11,6 +11,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cardsContainer = document.getElementById('summary-cards-container');
   const loadingIndicator = document.getElementById('summary-loading');
   let currentCards = [];
+  let shownPage = ''; // the page the cards on screen were made for
+  const pageKey = (tab) => `${tab?.id}|${tab?.url}`;
+
+  // A panel that is open means Summarise is on, however it was opened (popup, shortcut, menu).
+  if (settings.summariser && !settings.summariser.enabled) {
+    settings.summariser.enabled = true;
+    SugamStorage.saveSettings(settings).catch(() => {});
+  }
+  // Turning Summarise off anywhere (the popup tile) closes the panel.
+  chrome.storage?.onChanged?.addListener((changes, area) => {
+    if (area === 'sync' && changes.sugamSettings?.newValue?.summariser?.enabled === false) window.close();
+  });
 
   // Messages and results are shown with textContent so nothing from a web page or cloud AI is parsed as HTML.
   function showMessage(container, text, className, color) {
@@ -97,6 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!tab || !tab.id) {
         throw new Error(t('spNoPage'));
       }
+      shownPage = pageKey(tab);
 
       // Ask content script for page text & sensitivity check
       const response = await SugamInjector.send(tab.id, { action: 'EXTRACT_PAGE_CONTENT' });
@@ -332,13 +345,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadEasyCards();
   renderWhereWasI();
 
-  // Auto-refresh summary when switching tabs or navigating
-  chrome.tabs?.onActivated?.addListener(() => {
+  // Follow the person to another tab or page, but never redo the cards for a page that is already
+  // shown (switching back, or the site finishing a second load). That redo looked like a reload.
+  const refreshFor = (tab) => {
+    if (!tab || pageKey(tab) === shownPage) return;
     loadEasyCards();
+  };
+  chrome.tabs?.onActivated?.addListener(async ({ tabId }) => {
+    refreshFor(await chrome.tabs.get(tabId).catch(() => null));
   });
   chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
-    if (tab?.active && changeInfo.status === 'complete') {
-      loadEasyCards();
-    }
+    if (tab?.active && changeInfo.status === 'complete') refreshFor(tab);
   });
 });
