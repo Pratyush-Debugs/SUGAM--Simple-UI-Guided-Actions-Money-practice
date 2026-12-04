@@ -909,7 +909,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-translate-gemini">
-            <span>Use Gemini AI for smoother regional translation (requires Gemini API key)</span>
+            <span>Use Gemini AI when Chrome cannot translate on your device, such as Odia (needs a Gemini API key)</span>
           </label>
         </div>
         <div class="info-callout warning">
