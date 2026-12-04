@@ -1,7 +1,7 @@
 const { test, expect } = require('./fixtures');
 const { SUGAM_TRANSLATIONS } = require('../../shared/i18n.js');
 
-for (const lang of ['hi', 'or']) {
+for (const lang of ['hi']) {
   test(`side panel follows the chosen language (${lang})`, async ({ context, serviceWorker, setSettings }) => {
     await setSettings({ language: lang });
 

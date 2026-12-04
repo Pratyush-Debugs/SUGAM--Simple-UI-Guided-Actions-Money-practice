@@ -131,10 +131,10 @@ async function runTests() {
   });
 
   // 4. Internationalization & Disclaimers
-  await test('4. Translations (English, Hindi, Odia) & Honest Disclaimers', () => {
+  await test('4. Translations (English, Hindi) & Honest Disclaimers', () => {
     const { SUGAM_TRANSLATIONS, SugamI18n } = require(path.join(ROOT, 'shared/i18n.js'));
 
-    for (const lang of ['en', 'hi', 'or']) {
+    for (const lang of ['en', 'hi']) {
       SugamI18n.setLanguage(lang);
       assert(SUGAM_TRANSLATIONS[lang], `Language ${lang} must exist`);
       assert(SugamI18n.get('appName'), 'App name must be translated');

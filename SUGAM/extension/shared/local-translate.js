@@ -2,7 +2,7 @@
  * SUGAM - On-device translation
  * Uses the translator that is built into Chrome (the Translator API). It needs no key and no
  * internet connection once Chrome has downloaded the language pack, and the text never leaves
- * the device. Chrome supports Hindi and English; it does not support Odia.
+ * the device. Hindi and English are supported.
  * Everything here goes through globalThis, so it can be unit-tested with a stand-in translator.
  */
 

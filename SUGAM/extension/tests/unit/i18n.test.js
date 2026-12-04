@@ -6,10 +6,10 @@ const { JSDOM } = require('jsdom');
 const { SugamI18n, SUGAM_TRANSLATIONS } = require('../../shared/i18n.js');
 
 const ROOT = path.resolve(__dirname, '../..');
-const LANGS = ['en', 'hi', 'or'];
+const LANGS = ['en', 'hi'];
 const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-test('English, Hindi and Odia have exactly the same keys', () => {
+test('English and Hindi have exactly the same keys', () => {
   const en = Object.keys(SUGAM_TRANSLATIONS.en).sort();
   for (const lang of LANGS) assert.deepEqual(Object.keys(SUGAM_TRANSLATIONS[lang]).sort(), en, lang);
 });
@@ -38,11 +38,11 @@ test('translatePage fills text and attributes in the chosen language', () => {
   const { document } = new JSDOM(
     '<html><body><h2 data-i18n="spTitle">x</h2><div data-i18n-aria-label="spTabsLabel"></div></body></html>'
   ).window;
-  SugamI18n.setLanguage('or');
+  SugamI18n.setLanguage('hi');
   SugamI18n.translatePage(document);
-  assert.equal(document.querySelector('h2').textContent, SUGAM_TRANSLATIONS.or.spTitle);
-  assert.equal(document.querySelector('div').getAttribute('aria-label'), SUGAM_TRANSLATIONS.or.spTabsLabel);
-  assert.equal(document.documentElement.lang, 'or');
+  assert.equal(document.querySelector('h2').textContent, SUGAM_TRANSLATIONS.hi.spTitle);
+  assert.equal(document.querySelector('div').getAttribute('aria-label'), SUGAM_TRANSLATIONS.hi.spTabsLabel);
+  assert.equal(document.documentElement.lang, 'hi');
   SugamI18n.setLanguage('en');
 });
 

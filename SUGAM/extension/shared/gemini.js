@@ -98,7 +98,7 @@ const SugamAI = {
    * Summarises text with Gemini and returns an array of plain sentences
    */
   async _callGeminiSummarise(text, apiKey, language) {
-    const targetLangName = language === 'hi' ? 'Hindi' : language === 'or' ? 'Odia' : 'English';
+    const targetLangName = language === 'hi' ? 'Hindi' : 'English';
 
     const prompt = `You are an accessibility assistant for people with intellectual, autistic, and cognitive disabilities following W3C COGA and Inclusion Europe Easy-to-Read standards.
 Summarise the following text into at most 8 short, plain, friendly sentences in ${targetLangName}.
@@ -172,7 +172,7 @@ ${text.slice(0, 8000)}`;
   },
 
   /**
-   * Translates text into target language (Hindi, Odia, or English)
+   * Translates text into target language (Hindi or English)
    */
   async translate(text, targetLang, apiKey = '', isSensitive = false, cloudAllowed = false) {
     if (isSensitive) {
@@ -181,7 +181,7 @@ ${text.slice(0, 8000)}`;
     if (!text || !text.trim()) return text;
 
     if (cloudAllowed === true && apiKey && apiKey.trim().length > 10) {
-      const targetLangName = targetLang === 'hi' ? 'Hindi' : targetLang === 'or' ? 'Odia' : 'English';
+      const targetLangName = targetLang === 'hi' ? 'Hindi' : 'English';
       const prompt = `Translate the following text into clear, easy-to-read ${targetLangName} at a 5th-grade reading level.
 Keep numbers, currency symbols (₹), names, URLs, and UPI IDs unchanged.
 Return ONLY the translated text without extra explanation.

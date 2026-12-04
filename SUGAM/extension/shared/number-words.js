@@ -15,28 +15,24 @@
 const SugamNumberWords = {
   VOCAB: {
     en: { crore: 'crore', lakh: 'lakh', thousand: 'thousand', rupees: 'rupees', paise: 'paise' },
-    hi: { crore: 'करोड़', lakh: 'लाख', thousand: 'हज़ार', rupees: 'रुपये', paise: 'पैसे' },
-    or: { crore: 'କୋଟି', lakh: 'ଲକ୍ଷ', thousand: 'ହଜାର', rupees: 'ଟଙ୍କା', paise: 'ପଇସା' }
+    hi: { crore: 'करोड़', lakh: 'लाख', thousand: 'हज़ार', rupees: 'रुपये', paise: 'पैसे' }
   },
 
-  // Unit words that may follow an amount, in any of the three languages.
+  // Unit words that may follow an amount, in English or Hindi.
   INDIAN_UNITS: [
     'crores',
     'crore',
     'cr',
     'करोड़',
     'करोड',
-    'କୋଟି',
     'lakhs',
     'lakh',
     'lacs',
     'lac',
     'लाख',
-    'ଲକ୍ଷ',
     'thousand',
     'हज़ार',
-    'हजार',
-    'ହଜାର'
+    'हजार'
   ],
   INTERNATIONAL_UNITS: {
     trillions: 1e12,

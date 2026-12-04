@@ -440,8 +440,7 @@ SugamFeatures.formWizard = {
       }
       try {
         const recognition = new SpeechRec();
-        recognition.lang =
-          this.settings.language === 'hi' ? 'hi-IN' : this.settings.language === 'or' ? 'or-IN' : 'en-IN';
+        recognition.lang = this.settings.language === 'hi' ? 'hi-IN' : 'en-IN';
         recognition.continuous = false;
         recognition.interimResults = false;
 

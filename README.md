@@ -1,6 +1,6 @@
 # SUGAM — Simple UI, Guided Actions & Money practice
 
-A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI practice sandbox. SUGAM is a Manifest V3 extension for Chrome and Microsoft Edge, in **English, Hindi (हिन्दी) and Odia (ଓଡ଼ିଆ)**.
+A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI practice sandbox. SUGAM is a Manifest V3 extension for Chrome and Microsoft Edge, in **English and Hindi (हिन्दी)**.
 
 **Who it is for:** people with autism, dyslexia, intellectual disabilities or other cognitive impairments (recognised under the RPwD Act and Odisha's BBSA scheme), and their caregivers and teachers.
 
@@ -19,7 +19,7 @@ A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI
 
 - **No standing access to websites.** SUGAM runs on a page only when the user opens it there (popup, `Alt+Shift+S`, or the right-click menu). Turning on **"Use SUGAM on every website"** (needed for automatic scam warnings) asks Chrome's permission first, and can be turned off at any time.
 - **Nothing leaves the device without consent.** Before the first cloud summary or translation, SUGAM asks whether to use Google Gemini. Once allowed, the side panel summarises each page you open while it is showing, so those pages go to Google; choose "No" in the Summarise options to keep everything on the device. Each summary says where it was made. Banking, payment and password pages are never summarised or sent.
-- **Translation needs no key for Hindi and English.** The side panel first uses Chrome's own on-device translator (Chrome 138 or newer; a one-time language pack is downloaded), so the page text never leaves the device. Chrome cannot translate into Odia, so Odia still needs a Gemini key and your consent.
+- **Translation needs no key for Hindi and English.** The side panel first uses Chrome's own on-device translator (Chrome 138 or newer; a one-time language pack is downloaded), so the page text never leaves the device. If Chrome cannot translate on the device, a Gemini key (and your consent) is the fallback.
 - **Secrets stay local.** A Gemini API key is stored on this device only (never synced) and sent in a header, not a URL. The caregiver PIN is stored only as a salted hash.
 - **Zero residue.** Switching SUGAM off restores the page exactly as the website rendered it.
 
@@ -58,6 +58,6 @@ npm run format      # Prettier
 
 GitHub Actions runs lint, format check, unit tests and browser tests on every pull request.
 
-The browser tests check SUGAM's promises in a real browser: switching off leaves no trace, the Form Wizard never submits or stores private values, nothing is sent to Gemini without a "yes", SUGAM does not run on sites it was not given, and the side panel, UPI practice and on-page helpers work in Hindi and Odia.
+The browser tests check SUGAM's promises in a real browser: switching off leaves no trace, the Form Wizard never submits or stores private values, nothing is sent to Gemini without a "yes", SUGAM does not run on sites it was not given, and the side panel, UPI practice and on-page helpers work in Hindi.
 
 More detail on features and coding rules: [`SUGAM/extension/README.md`](SUGAM/extension/README.md).

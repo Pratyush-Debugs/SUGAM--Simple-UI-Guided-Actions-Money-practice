@@ -52,9 +52,8 @@ test('currency sign or unit in a neighbouring element', () => {
   assert.equal(run('5 and 6', { currencyBefore: true }), '5 (5 rupees) and 6');
 });
 
-test('Hindi and Odia wording', () => {
+test('Hindi wording', () => {
   assert.equal(run('₹1,50,000', { lang: 'hi' }), '₹1,50,000 (1 लाख 50 हज़ार रुपये)');
-  assert.equal(run('₹1,50,000', { lang: 'or' }), '₹1,50,000 (1 ଲକ୍ଷ 50 ହଜାର ଟଙ୍କା)');
 });
 
 test('spaces out phone, Aadhaar and card numbers only when they stand alone', () => {

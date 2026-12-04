@@ -557,7 +557,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       translate: {
         title: '🌐 Translate',
-        work: 'Translates complex English web pages into plain, easy-to-understand Hindi or Odia (or English if browsing regional pages), replacing dense legalese with simple everyday words.'
+        work: 'Translates complex English web pages into plain, easy-to-understand Hindi (or English if browsing regional pages), replacing dense legalese with simple everyday words.'
       },
       moneyPractice: {
         title: '💳 Money Practice (UPI Sandbox)',
@@ -663,7 +663,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </label>
         </div>
         <div class="info-callout">
-          🇮🇳 <b>Regional Support:</b> Hindi and Odia text automatically use Noto Sans Devanagari and Noto Sans Odia.
+          🇮🇳 <b>Regional Support:</b> Hindi text automatically uses Noto Sans Devanagari.
         </div>
       `;
       const sel = body.querySelector('#sel-font-family');
@@ -902,14 +902,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           <label for="sel-target-lang" class="group-label">Preferred Translation Language</label>
           <select id="sel-target-lang" class="form-control-select">
             <option value="hi">हिन्दी (Hindi)</option>
-            <option value="or">ଓଡ଼ିଆ (Odia)</option>
             <option value="en">English</option>
           </select>
         </div>
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-translate-gemini">
-            <span>Use Gemini AI when Chrome cannot translate on your device, such as Odia (needs a Gemini API key)</span>
+            <span>Use Gemini AI when Chrome cannot translate on your device (needs a Gemini API key)</span>
           </label>
         </div>
         <div class="info-callout warning">
@@ -1024,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label for="sel-explain-lang" class="group-label">Explanation Language</label>
           <select id="sel-explain-lang" class="form-control-select">
-            <option value="match">Match extension language (English / Hindi / Odia)</option>
+            <option value="match">Match extension language (English / Hindi)</option>
             <option value="simple-en">Always Simple English</option>
           </select>
         </div>

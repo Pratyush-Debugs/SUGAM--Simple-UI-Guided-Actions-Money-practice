@@ -3,9 +3,9 @@ const { SUGAM_TRANSLATIONS } = require('../../shared/i18n.js');
 
 const stripTags = (html) => html.replace(/<[^>]+>/g, '');
 
-test('scam warning appears in Odia with the 1930 helpline', async ({ page, server, sugam, setSettings }) => {
-  const t = SUGAM_TRANSLATIONS.or;
-  await setSettings({ language: 'or', masterSwitch: true, scamGuard: { enabled: true } });
+test('scam warning appears in Hindi with the 1930 helpline', async ({ page, server, sugam, setSettings }) => {
+  const t = SUGAM_TRANSLATIONS.hi;
+  await setSettings({ language: 'hi', masterSwitch: true, scamGuard: { enabled: true } });
   await page.goto(`${server}/scam-page.html`);
   await waitForSugam(sugam);
 

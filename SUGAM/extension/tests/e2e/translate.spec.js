@@ -5,23 +5,28 @@ const t = T.en;
 const GEMINI = 'https://generativelanguage.googleapis.com/**';
 
 // Chrome's built-in translator cannot be downloaded in a test run, so the panel gets a stand-in
-// that behaves like Chrome's: Hindi can be translated on the device, Odia cannot.
-async function openPanel(context, serviceWorker, articleUrl) {
+// that behaves like Chrome's. With `hindiAvailable` false it plays a Chrome that cannot translate
+// on the device (an older version, for example).
+async function openPanel(context, serviceWorker, articleUrl, hindiAvailable = true) {
   const tab = await serviceWorker.evaluate(
     async (url) => (await chrome.tabs.query({})).find((x) => x.url === url),
     articleUrl
   );
   const panel = await context.newPage();
-  await panel.addInitScript((target) => {
-    chrome.tabs.query = async () => [target];
-    globalThis.Translator = {
-      availability: async ({ targetLanguage }) => (targetLanguage === 'hi' ? 'downloadable' : 'unavailable'),
-      create: async ({ targetLanguage, monitor }) => {
-        monitor({ addEventListener: (_, fn) => fn({ loaded: 1 }) });
-        return { translate: async (text) => `[${targetLanguage}] ${text}`, destroy() {} };
-      }
-    };
-  }, tab);
+  await panel.addInitScript(
+    ({ target, hindiAvailable }) => {
+      chrome.tabs.query = async () => [target];
+      globalThis.Translator = {
+        availability: async ({ targetLanguage }) =>
+          targetLanguage === 'hi' && hindiAvailable ? 'downloadable' : 'unavailable',
+        create: async ({ targetLanguage, monitor }) => {
+          monitor({ addEventListener: (_, fn) => fn({ loaded: 1 }) });
+          return { translate: async (text) => `[${targetLanguage}] ${text}`, destroy() {} };
+        }
+      };
+    },
+    { target: tab, hindiAvailable }
+  );
   await panel.goto(`chrome-extension://${new URL(serviceWorker.url()).host}/sidepanel/sidepanel.html`);
   await panel.locator('#tab-btn-translate').click();
   return panel;
@@ -53,7 +58,7 @@ test('Hindi translation works with no key, on the device', async ({
   expect(geminiCalls).toHaveLength(0);
 });
 
-test('Odia, which Chrome cannot do, explains that a Gemini key is needed', async ({
+test('when Chrome cannot translate on the device, SUGAM explains that a Gemini key is needed', async ({
   context,
   page,
   server,
@@ -65,8 +70,8 @@ test('Odia, which Chrome cannot do, explains that a Gemini key is needed', async
   await page.goto(`${server}/sample-article.html`);
   await waitForSugam(sugam);
 
-  const panel = await openPanel(context, serviceWorker, page.url());
-  await panel.locator('#select-trans-lang').selectOption('or');
+  const panel = await openPanel(context, serviceWorker, page.url(), false);
+  await panel.locator('#select-trans-lang').selectOption('hi');
   await panel.locator('#btn-run-translate').click();
 
   await expect(panel.locator('#translate-result')).toHaveText(t.spTranslateNoLocal, { timeout: 10000 });
