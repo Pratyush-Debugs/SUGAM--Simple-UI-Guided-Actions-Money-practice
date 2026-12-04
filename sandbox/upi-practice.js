@@ -3,7 +3,7 @@
  * Interactive smartphone simulation with guided steps, coach feedback,
  * and 4 realistic scam spotter training scenarios.
  *
- * All text comes from shared/i18n.js (English, Hindi, Odia). Coach messages contain
+ * All text comes from shared/i18n.js (English, Hindi). Coach messages contain
  * <strong>/<em> markup, so they are SUGAM's own bundled strings; names and amounts
  * placed into them are escaped first.
  */
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   SugamI18n.translatePage();
   const t = (key, values) => SugamI18n.get(key, values);
   const esc = (value) => SugamDom.escapeHtml(value);
-  const SPEECH_LANG = { en: 'en-IN', hi: 'hi-IN', or: 'or-IN' };
+  const SPEECH_LANG = { en: 'en-IN', hi: 'hi-IN' };
 
   // State
   let currentPayee = { name: 'Mom', upi: 'mom@okhdfcbank', avatar: '👩' };
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Amount in words. English gets full Indian-system words; Hindi and Odia show the
+  // Amount in words. English gets full Indian-system words; Hindi shows the
   // grouped number with the rupee word until native-speaker number words are added.
   function numberToWords(num) {
     if (isNaN(num) || num <= 0) return t('upiZeroRupees');

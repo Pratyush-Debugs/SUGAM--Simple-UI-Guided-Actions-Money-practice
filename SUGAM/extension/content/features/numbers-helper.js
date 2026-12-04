@@ -8,7 +8,7 @@
  *    Indian units (₹1,457 crore) are left alone. The wording rules live in shared/number-words.js.
  * 2. Works both when currency symbol (₹, Rs.) is in the same text node or a preceding element (common in e-commerce).
  * 3. Chunks long digit sequences (10-digit phone, 12-digit Aadhaar/account, 16-digit cards) with readable spaces.
- * 4. Supports English, Hindi, and Odia vocabulary for Indian numbering units (crore, lakh, thousand, rupees).
+ * 4. Supports English and Hindi vocabulary for Indian numbering units (crore, lakh, thousand, rupees).
  * 5. Strict Non-Negotiable: Never touches sensitive fields (PINs, passwords, OTPs, CVV).
  * 6. 100% Lossless Teardown with ZERO DOM residue.
  */

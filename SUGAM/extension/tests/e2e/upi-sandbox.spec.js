@@ -9,7 +9,7 @@ async function openSandbox(context, serviceWorker, setSettings, language) {
   return page;
 }
 
-for (const lang of ['en', 'or']) {
+for (const lang of ['en', 'hi']) {
   test(`practice payment works end to end (${lang})`, async ({ context, serviceWorker, setSettings }) => {
     const t = SUGAM_TRANSLATIONS[lang];
     const page = await openSandbox(context, serviceWorker, setSettings, lang);

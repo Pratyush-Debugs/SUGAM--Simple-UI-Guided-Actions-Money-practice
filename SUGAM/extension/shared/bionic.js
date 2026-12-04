@@ -10,7 +10,7 @@ const SugamBionic = {
   WRAPPER_CLASS: 'sugam-bionic',
   BOLD_CLASS: 'sugam-bionic-bold',
   SKIP_SELECTOR: 'nav, header, footer, button, [role="button"], code, pre, script, style, textarea',
-  NON_LATIN: /[\u0900-\u097F\u0B00-\u0B7F]/, // Hindi (Devanagari) and Odia stay untouched
+  NON_LATIN: /[\u0900-\u0DFF]/, // Hindi (Devanagari) and other Indian scripts stay untouched
 
   ratioFor(strength) {
     return strength === 'light' ? 0.3 : strength === 'strong' ? 0.6 : 0.45;

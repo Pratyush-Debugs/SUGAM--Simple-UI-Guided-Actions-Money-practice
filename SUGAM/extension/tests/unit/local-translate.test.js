@@ -33,11 +33,11 @@ test.afterEach(() => {
   delete globalThis.LanguageDetector;
 });
 
-test('availability: no built-in translator means unsupported; Odia is unavailable', async () => {
+test('availability: no built-in translator means unsupported; a language Chrome lacks is unavailable', async () => {
   assert.equal(await SugamLocalTranslate.availability('en', 'hi'), 'unsupported');
   installFakeTranslator({ 'en-hi': 'downloadable' });
   assert.equal(await SugamLocalTranslate.availability('en', 'hi'), 'downloadable');
-  assert.equal(await SugamLocalTranslate.availability('en', 'or'), 'unavailable');
+  assert.equal(await SugamLocalTranslate.availability('en', 'xx'), 'unavailable');
   assert.equal(SugamLocalTranslate.isUsable('downloadable'), true);
   assert.equal(SugamLocalTranslate.isUsable('available'), true);
   assert.equal(SugamLocalTranslate.isUsable('unavailable'), false);

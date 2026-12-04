@@ -97,3 +97,15 @@ test('deep merge replaces arrays and merges objects without mutating inputs', ()
   assert.deepEqual(out, { a: { b: 1, c: [3] }, d: 1 });
   assert.deepEqual(base, { a: { b: 1, c: [1, 2] }, d: 1 });
 });
+
+test('a language that is no longer offered falls back instead of breaking the extension', async () => {
+  const fake = installFakeChrome();
+  const old = JSON.parse(JSON.stringify(SUGAM_DEFAULT_SETTINGS));
+  old.language = 'or';
+  old.translate.targetLanguage = 'or';
+  fake.storage.sync.data.sugamSettings = old;
+
+  const settings = await SugamStorage.getSettings();
+  assert.equal(settings.language, 'en');
+  assert.equal(settings.translate.targetLanguage, 'hi');
+});

@@ -28,10 +28,7 @@ const SUGAM_PICTOGRAMS = {
       'पैसे',
       'खर्च',
       'पेंशन',
-      'छात्रवृत्ति',
-      'ଟଙ୍କା',
-      'ପଇସା',
-      'ପେନସନ'
+      'छात्रवृत्ति'
     ],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Rupee symbol" fill="none" stroke="#59366E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="24" cy="24" r="21" fill="#F3EDF7" stroke="#59366E" stroke-width="2.5"/>
@@ -40,7 +37,7 @@ const SUGAM_PICTOGRAMS = {
   },
   upi: {
     label: 'UPI Payment',
-    keywords: ['upi', 'bhim', 'gpay', 'phonepe', 'paytm', 'send money', 'यूपीआई', 'ୟୁପିଆଇ'],
+    keywords: ['upi', 'bhim', 'gpay', 'phonepe', 'paytm', 'send money', 'यूपीआई'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="UPI mobile payment" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="12" y="6" width="24" height="36" rx="4" fill="#F3EDF7" stroke="#59366E"/>
       <circle cx="24" cy="36" r="1.5" fill="#59366E"/>
@@ -49,7 +46,7 @@ const SUGAM_PICTOGRAMS = {
   },
   qr: {
     label: 'QR Code',
-    keywords: ['qr', 'qr code', 'scan', 'scanner', 'स्कैन', 'ସ୍ମାନ'],
+    keywords: ['qr', 'qr code', 'scan', 'scanner', 'स्कैन'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="QR Code" fill="none" stroke="#59366E" stroke-width="2.5" stroke-linecap="round">
       <rect x="8" y="8" width="13" height="13" fill="#E7DDF0" stroke="#59366E" stroke-width="3"/>
       <rect x="12" y="12" width="5" height="5" fill="#59366E"/>
@@ -62,18 +59,7 @@ const SUGAM_PICTOGRAMS = {
   },
   otp: {
     label: 'OTP / PIN',
-    keywords: [
-      'otp',
-      'pin',
-      'passcode',
-      'password',
-      'one-time',
-      'verification code',
-      'secret code',
-      'ओटीपी',
-      'पिन',
-      'ପିନ୍'
-    ],
+    keywords: ['otp', 'pin', 'passcode', 'password', 'one-time', 'verification code', 'secret code', 'ओटीपी', 'पिन'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Security PIN" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round">
       <rect x="8" y="14" width="32" height="24" rx="4" fill="#F3EDF7" stroke="#59366E"/>
       <circle cx="16" cy="26" r="2.5" fill="#59366E"/>
@@ -96,8 +82,7 @@ const SUGAM_PICTOGRAMS = {
       'deposit',
       'withdrawal',
       'बैंक',
-      'खाता',
-      'ବ୍ୟାଙ୍କ'
+      'खाता'
     ],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bank building" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 16l18-9 18 9M9 16v20M39 16v20M17 19v17M24 19v17M31 19v17M6 40h36" fill="#F3EDF7"/>
@@ -105,7 +90,7 @@ const SUGAM_PICTOGRAMS = {
   },
   bill: {
     label: 'Bill / Receipt',
-    keywords: ['bill', 'receipt', 'invoice', 'electricity', 'water', 'बिल', 'रसीद', 'ବିଲ୍'],
+    keywords: ['bill', 'receipt', 'invoice', 'electricity', 'water', 'बिल', 'रसीद'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bill receipt" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M10 8h28v32l-5-3-5 3-4-3-5 3-5-3-4 3V8z" fill="#F3EDF7"/>
       <path d="M16 16h16M16 23h16M16 30h10"/>
@@ -113,19 +98,7 @@ const SUGAM_PICTOGRAMS = {
   },
   doctor: {
     label: 'Health / Doctor',
-    keywords: [
-      'doctor',
-      'health',
-      'hospital',
-      'medicine',
-      'clinic',
-      'medical',
-      'disability',
-      'डॉक्टर',
-      'दवा',
-      'ଡାକ୍ତର',
-      'ଔଷଧ'
-    ],
+    keywords: ['doctor', 'health', 'hospital', 'medicine', 'clinic', 'medical', 'disability', 'डॉक्टर', 'दवा'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Medical health" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="24" cy="24" r="20" fill="#F3EDF7"/>
       <path d="M24 14v20M14 24h20" stroke="#59366E" stroke-width="5"/>
@@ -133,20 +106,7 @@ const SUGAM_PICTOGRAMS = {
   },
   warning: {
     label: 'Warning / Danger / Scam',
-    keywords: [
-      'warning',
-      'scam',
-      'danger',
-      'fake',
-      'fraud',
-      'beware',
-      'alert',
-      'threat',
-      'सावधान',
-      'धोखा',
-      'ଠକାମି',
-      'ସତର୍କ'
-    ],
+    keywords: ['warning', 'scam', 'danger', 'fake', 'fraud', 'beware', 'alert', 'threat', 'सावधान', 'धोखा'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Warning alert" fill="none" stroke="#D32F2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M24 7L5 39h38L24 7z" fill="#FFF3E0"/>
       <path d="M24 18v10M24 33h.02" stroke="#D32F2F" stroke-width="4"/>
@@ -185,10 +145,7 @@ const SUGAM_PICTOGRAMS = {
       'तारीख',
       'दिन',
       'महीना',
-      'साल',
-      'ତାରିଖ',
-      'ବର୍ଷ',
-      'ମାସ'
+      'साल'
     ],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Calendar date" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="8" y="10" width="32" height="30" rx="4" fill="#F3EDF7"/>
@@ -219,9 +176,7 @@ const SUGAM_PICTOGRAMS = {
       'people',
       'व्यक्ति',
       'दोस्त',
-      'नागरिक',
-      'ସାଙ୍ଗ',
-      'ଲୋକ'
+      'नागरिक'
     ],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Person" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="24" cy="15" r="7" fill="#F3EDF7"/>
@@ -243,8 +198,7 @@ const SUGAM_PICTOGRAMS = {
       'enroll',
       'enrolment',
       'फॉर्म',
-      'आवेदन',
-      'ଫର୍ମ'
+      'आवेदन'
     ],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Form document" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="10" y="8" width="28" height="32" rx="3" fill="#F3EDF7"/>
@@ -254,14 +208,14 @@ const SUGAM_PICTOGRAMS = {
   },
   phone: {
     label: 'Phone / Call',
-    keywords: ['phone', 'call', 'mobile', 'helpline', '1930', 'contact', 'फोन', 'କଲ୍'],
+    keywords: ['phone', 'call', 'mobile', 'helpline', '1930', 'contact', 'फोन'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Phone" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 9a3 3 0 013-3h3a3 3 0 013 2.5l1.5 5a3 3 0 01-1 3.2l-2.5 2a19 19 0 008 8l2-2.5a3 3 0 013.2-1l5 1.5A3 3 0 0139 30v3a3 3 0 01-3 3c-15 0-27-12-27-27z" fill="#F3EDF7"/>
     </svg>`
   },
   time: {
     label: 'Clock / Time / Waiting',
-    keywords: ['time', 'clock', 'minute', 'hour', 'wait', 'timer', 'countdown', 'समय', 'घड़ी', 'ସମୟ'],
+    keywords: ['time', 'clock', 'minute', 'hour', 'wait', 'timer', 'countdown', 'समय', 'घड़ी'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Clock" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="24" cy="24" r="19" fill="#F3EDF7"/>
       <path d="M24 13v11l7 4"/>
@@ -269,7 +223,7 @@ const SUGAM_PICTOGRAMS = {
   },
   bus: {
     label: 'Bus / Travel',
-    keywords: ['bus', 'train', 'travel', 'ticket', 'station', 'बस', 'ଯାତ୍ରା', 'ବସ୍'],
+    keywords: ['bus', 'train', 'travel', 'ticket', 'station', 'बस'],
     svg: `<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bus vehicle" fill="none" stroke="#59366E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="10" y="10" width="28" height="24" rx="4" fill="#F3EDF7"/>
       <path d="M10 20h28M16 10v10M32 10v10M10 26h28"/>

@@ -12,7 +12,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   // Master switch: if false, NO changes are applied to pages
   masterSwitch: true,
 
-  // UI Language: 'en' (English), 'hi' (Hindi), 'or' (Odia)
+  // UI Language: 'en' (English) or 'hi' (Hindi)
   language: 'en',
 
   // Current active preset: 'calm', 'dyslexia', 'easyread', 'memory', or 'custom'
@@ -104,7 +104,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   // 4.10 Translate
   translate: {
     enabled: false,
-    targetLanguage: 'hi', // 'hi', 'or', 'en'
+    targetLanguage: 'hi', // 'hi' or 'en'
     useGemini: false
   },
 
@@ -364,6 +364,10 @@ const SugamStorage = {
       if (/^\d{4}$/.test(String(legacyPin))) await this._storeCaregiverPin(merged, String(legacyPin));
       await this._persist(merged, secrets);
     }
+
+    // Languages that are no longer offered (for example one saved by an older version) fall back.
+    if (!['en', 'hi'].includes(merged.language)) merged.language = 'en';
+    if (!['en', 'hi'].includes(merged.translate?.targetLanguage)) merged.translate.targetLanguage = 'hi';
 
     merged.summariser.geminiApiKey = secrets.geminiApiKey || '';
     return merged;

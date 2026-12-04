@@ -28,9 +28,9 @@ test('page text that looks like HTML is never turned into elements', () => {
   SugamBionic.restore(records);
 });
 
-test('Hindi and Odia paragraphs, and code/nav content, are left alone', () => {
+test('Hindi and other Indian-script paragraphs, and code/nav content, are left alone', () => {
   const html =
-    '<p id="hi">नमस्ते दुनिया</p><p id="or">ଓଡ଼ିଆ ଭାଷା</p><nav><p id="nav">menu text</p></nav><pre><p id="pre">code here</p></pre>';
+    '<p id="hi">नमस्ते दुनिया</p><p id="ta">தமிழ் மொழி</p><nav><p id="nav">menu text</p></nav><pre><p id="pre">code here</p></pre>';
   const doc = makeDoc(html);
   const records = SugamBionic.apply(doc.body, 0.5);
   assert.equal(records.length, 0);
