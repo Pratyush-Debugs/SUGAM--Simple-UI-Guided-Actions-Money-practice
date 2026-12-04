@@ -90,3 +90,29 @@ test('translate gives up when Chrome never finishes the language pack download',
     /language pack did not download/
   );
 });
+
+test('open gives a translator that can be used many times, then closed', async () => {
+  const created = installFakeTranslator({ 'en-hi': 'available' });
+  const translator = await SugamLocalTranslate.open({ target: 'hi' });
+  assert.equal(await translator.translate('One.'), '[hi] One.');
+  assert.equal(await translator.translate('Two.'), '[hi] Two.');
+  assert.equal(created.length, 1, 'one translator is reused');
+  translator.destroy();
+  assert.equal(created[0].translator.destroyed, true);
+});
+
+test("pageLanguage prefers the page's own language, then Chrome's guess, then English", async () => {
+  const doc = (lang) => ({ documentElement: { getAttribute: () => lang } });
+  assert.equal(await SugamLocalTranslate.pageLanguage(doc('en-IN')), 'en');
+  assert.equal(await SugamLocalTranslate.pageLanguage(doc('HI')), 'hi');
+  assert.equal(await SugamLocalTranslate.pageLanguage(doc(''), 'some text'), 'en');
+  globalThis.LanguageDetector = {
+    async availability() {
+      return 'available';
+    },
+    async create() {
+      return { detect: async () => [{ detectedLanguage: 'hi', confidence: 0.9 }] };
+    }
+  };
+  assert.equal(await SugamLocalTranslate.pageLanguage(doc(null), 'नमस्ते'), 'hi');
+});

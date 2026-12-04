@@ -1,78 +1,99 @@
 const { test, expect, waitForSugam } = require('./fixtures');
-const { SUGAM_TRANSLATIONS: T } = require('../../shared/i18n.js');
 
-const t = T.en;
-const GEMINI = 'https://generativelanguage.googleapis.com/**';
+// Chrome's built-in translator cannot download its language pack in a test run, so the page gets a
+// stand-in that "translates" by putting a Hindi word in front of the text.
+const PREFIX = 'हिन्दी: ';
 
-// Chrome's built-in translator cannot be downloaded in a test run, so the panel gets a stand-in
-// that behaves like Chrome's. With `hindiAvailable` false it plays a Chrome that cannot translate
-// on the device (an older version, for example).
-async function openPanel(context, serviceWorker, articleUrl, hindiAvailable = true) {
-  const tab = await serviceWorker.evaluate(
-    async (url) => (await chrome.tabs.query({})).find((x) => x.url === url),
-    articleUrl
-  );
-  const panel = await context.newPage();
-  await panel.addInitScript(
-    ({ target, hindiAvailable }) => {
-      chrome.tabs.query = async () => [target];
-      globalThis.Translator = {
-        availability: async ({ targetLanguage }) =>
-          targetLanguage === 'hi' && hindiAvailable ? 'downloadable' : 'unavailable',
-        create: async ({ targetLanguage, monitor }) => {
-          monitor({ addEventListener: (_, fn) => fn({ loaded: 1 }) });
-          return { translate: async (text) => `[${targetLanguage}] ${text}`, destroy() {} };
-        }
-      };
-    },
-    { target: tab, hindiAvailable }
-  );
-  await panel.goto(`chrome-extension://${new URL(serviceWorker.url()).host}/sidepanel/sidepanel.html`);
-  await panel.locator('#tab-btn-translate').click();
-  return panel;
+async function installStandInTranslator(serviceWorker) {
+  await serviceWorker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'ISOLATED',
+      func: () => {
+        globalThis.Translator = {
+          availability: async () => 'available',
+          create: async () => ({ translate: async (text) => `हिन्दी: ${text}`, destroy() {} })
+        };
+      }
+    });
+  });
 }
 
-test('Hindi translation works with no key, on the device', async ({
-  context,
+test('Translate puts Hindi in place of the English words and gives them back when turned off', async ({
   page,
   server,
   sugam,
-  serviceWorker,
-  setSettings
+  serviceWorker
 }) => {
-  const geminiCalls = [];
-  await context.route(GEMINI, (route) => {
-    geminiCalls.push(route.request());
-    route.abort();
-  });
-  await setSettings({ language: 'en' });
-  await page.goto(`${server}/sample-article.html`);
+  await page.goto(`${server}/translate-page.html`);
   await waitForSugam(sugam);
+  await installStandInTranslator(serviceWorker);
+  const original = await page.locator('body').innerHTML();
 
-  const panel = await openPanel(context, serviceWorker, page.url());
-  await panel.locator('#select-trans-lang').selectOption('hi');
-  await panel.locator('#btn-run-translate').click();
+  await sugam({
+    action: 'SETTINGS_UPDATED',
+    settings: { masterSwitch: true, translate: { enabled: true, targetLanguage: 'hi' } }
+  });
 
-  await expect(panel.locator('#translate-result')).toContainText('[hi]', { timeout: 10000 });
-  await expect(panel.locator('#translate-result')).toContainText(t.spMadeOnDevice);
-  expect(geminiCalls).toHaveLength(0);
+  // The words on screen become Hindi right where they stood, links and headings included.
+  await expect(page.locator('#title')).toHaveText(`${PREFIX}Apply for the scholarship`, { timeout: 5000 });
+  await expect(page.locator('#nav-link')).toHaveText(`${PREFIX}Home page`);
+  await expect(page.locator('#intro')).toContainText(`${PREFIX}Applications are open until`);
+  await expect(page.locator('#date')).toHaveText(`${PREFIX}October 24`);
+
+  // Hindi text, numbers, code and form fields are left alone.
+  await expect(page.locator('#hindi')).toHaveText('यह पहले से हिंदी में है।');
+  await expect(page.locator('#numbers')).toHaveText('12345');
+  await expect(page.locator('#code')).toHaveText('const apply = true;');
+  await expect(page.locator('#name')).toHaveValue('Rahul Sharma');
+
+  // Text far off screen waits until the person scrolls near it, then is translated too.
+  await expect(page.locator('#far')).toHaveText('This paragraph is far below the screen.');
+  await page.locator('#far').scrollIntoViewIfNeeded();
+  await expect(page.locator('#far')).toHaveText(`${PREFIX}This paragraph is far below the screen.`, {
+    timeout: 5000
+  });
+
+  // Content the website adds later (here, near the top again) is translated as well.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    const p = document.createElement('p');
+    p.id = 'late';
+    p.textContent = 'A new notice has arrived.';
+    document.querySelector('main').prepend(p);
+  });
+  await expect(page.locator('#late')).toHaveText(`${PREFIX}A new notice has arrived.`, { timeout: 5000 });
+  await page.evaluate(() => document.getElementById('late').remove());
+
+  // Turning Translate off brings back every original word, exactly.
+  await sugam({ action: 'SETTINGS_UPDATED', settings: { translate: { enabled: false } } });
+  await expect.poll(() => page.locator('body').innerHTML(), { timeout: 5000 }).toBe(original);
 });
 
-test('when Chrome cannot translate on the device, SUGAM explains that a Gemini key is needed', async ({
-  context,
+test('Translate does nothing when Chrome has no language pack ready', async ({
   page,
   server,
   sugam,
-  serviceWorker,
-  setSettings
+  serviceWorker
 }) => {
-  await setSettings({ language: 'en' });
-  await page.goto(`${server}/sample-article.html`);
+  await page.goto(`${server}/translate-page.html`);
   await waitForSugam(sugam);
-
-  const panel = await openPanel(context, serviceWorker, page.url(), false);
-  await panel.locator('#select-trans-lang').selectOption('hi');
-  await panel.locator('#btn-run-translate').click();
-
-  await expect(panel.locator('#translate-result')).toHaveText(t.spTranslateNoLocal, { timeout: 10000 });
+  await serviceWorker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'ISOLATED',
+      func: () => {
+        globalThis.Translator = { availability: async () => 'downloadable', create: async () => ({}) };
+      }
+    });
+  });
+  const original = await page.locator('body').innerHTML();
+  await sugam({
+    action: 'SETTINGS_UPDATED',
+    settings: { masterSwitch: true, translate: { enabled: true, targetLanguage: 'hi' } }
+  });
+  await page.waitForTimeout(1500);
+  expect(await page.locator('body').innerHTML()).toBe(original);
 });

@@ -230,12 +230,6 @@ body {
   }
 }
 
-.translate-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .form-select {
   padding: 12px;
   border: 2px solid var(--color-deep-plum);

@@ -59,6 +59,41 @@ document.addEventListener('DOMContentLoaded', async () => {
   // The user opened SUGAM on this page: start it here so their helpers apply.
   if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
 
+  // Chrome only fetches the one-time language pack right after a click, so it is fetched here,
+  // when the person turns Translate on or picks a language. Returns true when translation can work.
+  const translateStatus = document.getElementById('translate-status');
+  function showTranslateStatus(message) {
+    if (!translateStatus) return;
+    translateStatus.textContent = message || '';
+    translateStatus.hidden = !message;
+    if (message) announce(message);
+  }
+  async function prepareTranslation(target) {
+    const source = target === 'hi' ? 'en' : 'hi';
+    const state = await SugamLocalTranslate.availability(source, target);
+    if (!SugamLocalTranslate.isUsable(state)) {
+      showTranslateStatus(SugamI18n.get('translateUnavailable'));
+      return false;
+    }
+    if (state === 'available') {
+      showTranslateStatus('');
+      return true;
+    }
+    try {
+      const translator = await SugamLocalTranslate.open({
+        source,
+        target,
+        onProgress: (percent) => showTranslateStatus(SugamI18n.get('translateDownloading', { percent }))
+      });
+      translator.destroy();
+      showTranslateStatus('');
+      return true;
+    } catch (error) {
+      showTranslateStatus(error.message);
+      return false;
+    }
+  }
+
   // UI Update Functions
   function updateMasterSwitchUI() {
     if (!masterToggle || !masterStatusText) return;
@@ -207,7 +242,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         settings[feature] = { enabled: false };
       }
 
-      const nextVal = !settings[feature].enabled;
+      let nextVal = !settings[feature].enabled;
+      if (feature === 'translate' && nextVal) {
+        nextVal = await prepareTranslation(settings.translate?.targetLanguage || 'hi');
+      }
       settings[feature].enabled = nextVal;
 
       // Special action triggers
@@ -557,7 +595,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       translate: {
         title: '🌐 Translate',
-        work: 'Translates complex English web pages into plain, easy-to-understand Hindi (or English if browsing regional pages), replacing dense legalese with simple everyday words.'
+        work: 'Turns the English words on the page into Hindi, right where they are (or Hindi into English). It works on your device, so nothing is sent anywhere, and turning it off brings the original words back.'
       },
       moneyPractice: {
         title: '💳 Money Practice (UPI Sandbox)',
@@ -905,31 +943,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             <option value="en">English</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-translate-gemini">
-            <span>Use Gemini AI when Chrome cannot translate on your device (needs a Gemini API key)</span>
-          </label>
-        </div>
         <div class="info-callout warning">
           ⚠️ <b>Important Check:</b> Computer translations may make mistakes with technical terms. Always check original numbers and dates.
         </div>
       `;
       const selTarget = body.querySelector('#sel-target-lang');
-      const chkGemini = body.querySelector('#chk-translate-gemini');
 
       if (selTarget) {
         selTarget.value = settings.translate?.targetLanguage || 'hi';
         selTarget.addEventListener('change', async (e) => {
           settings.translate.targetLanguage = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkGemini) {
-        chkGemini.checked = Boolean(settings.translate?.useGemini);
-        chkGemini.addEventListener('change', async (e) => {
-          settings.translate.useGemini = e.target.checked;
+          if (settings.translate.enabled && !(await prepareTranslation(e.target.value))) {
+            settings.translate.enabled = false;
+            updateTilesUI();
+          }
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });

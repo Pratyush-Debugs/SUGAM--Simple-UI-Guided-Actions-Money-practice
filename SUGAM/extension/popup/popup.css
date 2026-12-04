@@ -766,3 +766,14 @@ input[type='range'] {
     animation: none !important;
   }
 }
+
+.translate-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff8e1;
+  border: 1px solid #f5d98b;
+  font-size: 14px;
+  line-height: 1.4;
+}
