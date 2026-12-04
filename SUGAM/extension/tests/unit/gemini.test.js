@@ -83,5 +83,26 @@ test('without consent nothing is sent, even with a key', async () => {
   assert.equal(result.source, 'local');
   assert.equal(await SugamAI.translate('Hello', 'hi', KEY), 'Hello');
   assert.equal(await SugamAI.translate('Hello', 'hi', KEY, false, 'yes'), 'Hello', 'only the boolean true counts');
+  assert.equal(await SugamAI.explainWord('escrow', { apiKey: KEY }), null);
   assert.equal(calls.length, 0);
+});
+
+test('explainWord uses Gemini only when consented and non-sensitive', async () => {
+  const calls = mockFetch(() => okJson('{"meaning":"Money held safely until a deal finishes.","example":"The buyer put the deposit in escrow."}'));
+  const res = await SugamAI.explainWord('escrow', {
+    apiKey: KEY,
+    language: 'en',
+    isSensitive: false,
+    cloudAllowed: true
+  });
+  assert.equal(res.source, 'gemini');
+  assert.equal(res.meaning, 'Money held safely until a deal finishes.');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.headers['x-goog-api-key'], KEY);
+
+  await assert.rejects(
+    () => SugamAI.explainWord('escrow', { apiKey: KEY, isSensitive: true, cloudAllowed: true }),
+    /sensitive/i
+  );
+  assert.equal(calls.length, 1);
 });

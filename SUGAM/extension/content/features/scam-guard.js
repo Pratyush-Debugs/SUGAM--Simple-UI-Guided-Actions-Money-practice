@@ -1,5 +1,5 @@
 /**
- * SUGAM - Scam Safety Guard (5.3) and Explain This Word (5.5)
+ * SUGAM - Scam Safety Guard (5.3)
  * Methods are mixed into SugamEngine by content/content.js, so `this` is the engine.
  */
 
@@ -53,18 +53,5 @@ SugamFeatures.scamGuard = {
       shadow.appendChild(scamCard);
       scamCard.querySelector('#sugam-scam-close').addEventListener('click', () => scamCard.remove());
     }
-  },
-
-  /**
-   * 5.5 Explain This Word
-   */
-  setupWordExplanation() {
-    document.addEventListener('mouseup', () => {
-      const selection = window.getSelection().toString().trim();
-      if (selection.length > 2 && selection.length < 25 && !selection.includes(' ')) {
-        // Single word selected
-        // Show small tooltip
-      }
-    });
   }
 };
