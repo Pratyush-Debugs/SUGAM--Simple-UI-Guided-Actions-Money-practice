@@ -13,6 +13,14 @@ SugamFeatures.readingRuler = {
     this.teardownRuler();
 
     const shadow = this.ensureShadowHost();
+
+    // The ruler must never fog the words. The band over the line being read is only a faint wash
+    // (text stays at full contrast) and the dimming outside it is kept light.
+    const dim = Math.min(0.5, Math.max(0.1, options.dimmingStrength || 0.3)) * 0.6;
+    const tint = (options.tintColor || 'rgba(231, 221, 240, 0.45)').replace(
+      /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,[^)]*\)/,
+      'rgba($1, $2, $3, 0.14)'
+    );
     const ruler = document.createElement('div');
     ruler.id = 'sugam-ruler-container';
     ruler.setAttribute('aria-hidden', 'true');
@@ -31,7 +39,7 @@ SugamFeatures.readingRuler = {
           position: absolute;
           left: 0;
           width: 100vw;
-          background: rgba(41, 37, 45, ${options.dimmingStrength || 0.45});
+          background: rgba(0, 0, 0, ${dim.toFixed(2)});
           pointer-events: none;
           transition: height 0.04s linear;
         }
@@ -42,12 +50,11 @@ SugamFeatures.readingRuler = {
           left: 0;
           width: 100vw;
           height: ${options.height || 70}px;
-          background: ${options.tintColor || 'rgba(231, 221, 240, 0.4)'};
+          background: ${tint};
           border-top: 2px solid #59366E;
           border-bottom: 2px solid #59366E;
           pointer-events: none;
-          box-shadow: 0 0 12px rgba(89, 54, 110, 0.3);
-        }
+                  }
       </style>
       <div id="sugam-ruler-top"></div>
       <div id="sugam-ruler-guide"></div>

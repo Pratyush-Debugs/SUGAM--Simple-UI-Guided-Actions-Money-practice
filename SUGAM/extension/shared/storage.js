@@ -66,7 +66,7 @@ const SUGAM_DEFAULT_SETTINGS = {
     enabled: false,
     height: 70, // pixels
     tintColor: 'rgba(231, 221, 240, 0.45)', // Pale lilac tint
-    dimmingStrength: 0.45 // 0.1 to 0.8
+    dimmingStrength: 0.3 // 0.1 to 0.8
   },
 
   // 4.6 Bionic reading
