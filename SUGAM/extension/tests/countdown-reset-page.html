@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resettable Countdown Test Page</title>
+</head>
+<body>
+  <h1>Resettable timer</h1>
+  <div id="holder"><div id="clock" class="countdown" role="timer">04:59</div></div>
+  <button id="to-30">Set 30:00</button>
+  <button id="to-hours">Set 1:30:00</button>
+  <button id="to-zero">Set 00:00</button>
+  <button id="replace">Replace clock element (10:00)</button>
+  <button id="remove">Remove clock</button>
+
+  <script>
+    let seconds = 299;
+    const fmt = (n) => {
+      const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), s = n % 60;
+      const two = (x) => String(x).padStart(2, '0');
+      return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
+    };
+    const draw = () => { const c = document.getElementById('clock'); if (c) c.textContent = fmt(seconds); };
+    setInterval(() => { if (seconds > 0) seconds--; draw(); }, 1000);
+    document.getElementById('to-30').onclick = () => { seconds = 30 * 60; draw(); };
+    document.getElementById('to-hours').onclick = () => { seconds = 5400; draw(); };
+    document.getElementById('to-zero').onclick = () => { seconds = 0; draw(); };
+    document.getElementById('replace').onclick = () => {
+      document.getElementById('clock')?.remove();
+      seconds = 600;
+      const el = document.createElement('div');
+      el.id = 'clock'; el.className = 'countdown'; el.textContent = fmt(seconds);
+      document.getElementById('holder').appendChild(el);
+    };
+    document.getElementById('remove').onclick = () => document.getElementById('clock')?.remove();
+  </script>
+</body>
+</html>

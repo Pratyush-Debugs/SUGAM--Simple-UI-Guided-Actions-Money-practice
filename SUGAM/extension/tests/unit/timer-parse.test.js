@@ -23,9 +23,12 @@ test('ignores text that is not a clock reading', () => {
 
 test('describe picks the right sentence', () => {
   const d = (text) => SugamTimerParse.describe(SugamTimerParse.parse(text));
+  assert.deepEqual(d('00:00'), { key: 'timerEnded', values: {} });
   assert.deepEqual(d('00:42'), { key: 'timerLessThanMinute', values: {} });
   assert.deepEqual(d('01:00'), { key: 'timerOneMinuteLeft', values: {} });
   assert.deepEqual(d('04:59'), { key: 'timerMinutesLeft', values: { minutes: 5 } });
-  assert.deepEqual(d('01:59:44'), { key: 'timerHoursLeft', values: { hours: 1, minutes: 59 } });
+  assert.deepEqual(d('01:59:44'), { key: 'timerHoursLeft', values: { hours: 2, minutes: 0 } });
+  assert.deepEqual(d('1:29:59'), { key: 'timerHoursLeft', values: { hours: 1, minutes: 30 } });
+  assert.deepEqual(d('01:00:00'), { key: 'timerMinutesLeft', values: { minutes: 60 } });
   assert.deepEqual(d('02:00:00'), { key: 'timerHoursLeft', values: { hours: 2, minutes: 0 } });
 });
