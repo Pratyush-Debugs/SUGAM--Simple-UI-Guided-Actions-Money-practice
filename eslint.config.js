@@ -5,6 +5,7 @@ const globals = require('globals');
 const sharedGlobals = {
   SugamDom: 'readonly',
   SugamBionic: 'readonly',
+  SugamTimerParse: 'readonly',
   SugamStorage: 'readonly',
   SugamAI: 'readonly',
   SugamI18n: 'readonly',

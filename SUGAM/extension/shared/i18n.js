@@ -372,6 +372,9 @@ const SUGAM_TRANSLATIONS = {
     calmCallName: 'Call {name} ({phone})',
 
     timerMinutesLeft: 'You have about <b>{minutes} minutes</b> left on this page. Take your time.',
+    timerOneMinuteLeft: 'You have about <b>1 minute</b> left on this page. Take your time.',
+    timerLessThanMinute: 'Less than a minute is left on this page. Take your time.',
+    timerHoursLeft: 'You have about <b>{hours} h {minutes} min</b> left on this page. Take your time.',
 
     wzName: 'Form Wizard',
 
@@ -831,6 +834,9 @@ const SUGAM_TRANSLATIONS = {
     calmCallName: '{name} को कॉल करें ({phone})',
 
     timerMinutesLeft: 'इस पेज पर आपके पास लगभग <b>{minutes} मिनट</b> बचे हैं। आराम से करें।',
+    timerOneMinuteLeft: 'इस पेज पर आपके पास लगभग <b>1 मिनट</b> बचा है। आराम से करें।',
+    timerLessThanMinute: 'इस पेज पर एक मिनट से कम समय बचा है। आराम से करें।',
+    timerHoursLeft: 'इस पेज पर आपके पास लगभग <b>{hours} घंटे {minutes} मिनट</b> बचे हैं। आराम से करें।',
 
     wzName: 'फ़ॉर्म विज़ार्ड',
 
@@ -1288,6 +1294,9 @@ const SUGAM_TRANSLATIONS = {
     calmCallName: '{name}ଙ୍କୁ କଲ୍ କରନ୍ତୁ ({phone})',
 
     timerMinutesLeft: 'ଏହି ପୃଷ୍ଠାରେ ଆପଣଙ୍କ ପାଖରେ ପ୍ରାୟ <b>{minutes} ମିନିଟ୍</b> ବାକି ଅଛି। ଧୀରେ ଧୀରେ କରନ୍ତୁ।',
+    timerOneMinuteLeft: 'ଏହି ପୃଷ୍ଠାରେ ଆପଣଙ୍କ ପାଖରେ ପ୍ରାୟ <b>1 ମିନିଟ୍</b> ବାକି ଅଛି। ଧୀରେ ଧୀରେ କରନ୍ତୁ।',
+    timerLessThanMinute: 'ଏହି ପୃଷ୍ଠାରେ ଏକ ମିନିଟ୍ ରୁ କମ୍ ସମୟ ବାକି ଅଛି। ଧୀରେ ଧୀରେ କରନ୍ତୁ।',
+    timerHoursLeft: 'ଏହି ପୃଷ୍ଠାରେ ଆପଣଙ୍କ ପାଖରେ ପ୍ରାୟ <b>{hours} ଘଣ୍ଟା {minutes} ମିନିଟ୍</b> ବାକି ଅଛି। ଧୀରେ ଧୀରେ କରନ୍ତୁ।',
 
     wzName: 'ଫର୍ମ ୱିଜାର୍ଡ',
 

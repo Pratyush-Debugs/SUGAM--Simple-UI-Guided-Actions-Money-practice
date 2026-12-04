@@ -14,6 +14,7 @@
 const SUGAM_CONTENT_SCRIPTS = [
   'shared/dom-safe.js',
   'shared/bionic.js',
+  'shared/timer-parse.js',
   'shared/sensitive-detector.js',
   'shared/i18n.js',
   'content/page-safety.js',
