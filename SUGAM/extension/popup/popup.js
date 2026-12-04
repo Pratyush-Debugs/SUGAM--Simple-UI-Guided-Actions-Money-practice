@@ -165,6 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       SugamI18n.setLanguage(lang);
       await SugamStorage.saveSettings(settings);
       applyTranslations();
+      notifyContentScript('SETTINGS_UPDATED', { settings });
       announce(`Language set to ${lang.toUpperCase()}`);
     });
   });
@@ -1036,6 +1037,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (selExplainLang) {
         selExplainLang.value = settings.explainWord?.lang || 'match';
         selExplainLang.addEventListener('change', async (e) => {
+          if (!settings.explainWord) settings.explainWord = { enabled: false };
           settings.explainWord.lang = e.target.value;
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });

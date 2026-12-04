@@ -68,10 +68,11 @@
           e.preventDefault();
           this.triggerCalmMoment();
         }
-        // Esc: Close reading ruler or calm screen
+        // Esc: Close reading ruler, calm screen, or explain-word card
         if (e.key === 'Escape') {
           if (this.calmOverlayElem) this.dismissCalmMoment();
           if (this.readingRulerElem) this.teardownRuler();
+          if (this.explainCardElem) this.dismissWordExplanation();
         }
       });
 
@@ -409,6 +410,9 @@
 
       // Teardown Numbers Helper (restore original DOM text)
       this.teardownNumbersHelper();
+
+      // Teardown Explain This Word
+      this.teardownWordExplanation();
 
       // Remove Calm overlay if open
       this.dismissCalmMoment();

@@ -130,7 +130,8 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // 5.5 Explain this word & plain rewrite
   explainWord: {
-    enabled: false
+    enabled: false,
+    lang: 'match' // 'match' (extension language) or 'simple-en'
   },
 
   // 5.6 Numbers helper
