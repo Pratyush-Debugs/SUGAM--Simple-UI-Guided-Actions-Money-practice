@@ -15,7 +15,9 @@ SugamFeatures.readAloud = {
       return;
     }
 
-    const text = this.extractMainContent();
+    // "Read selection" (right-click menu) reads what is highlighted; otherwise the main text only.
+    const selected = mode === 'selection' ? String(window.getSelection?.() || '').trim() : '';
+    const text = selected || this.extractMainContent();
     if (!text) return;
 
     const utterance = new SpeechSynthesisUtterance(text);

@@ -458,10 +458,9 @@
       });
     },
 
+    // The text a person came to read: no site title, menus, toolbars, side boxes or footers.
     extractMainContent() {
-      const article = document.querySelector('article, main, .post-content, #content');
-      const container = article || document.body;
-      return container.innerText.slice(0, 10000);
+      return SugamMainContent.extract(document, { maxChars: 10000 });
     },
 
     announceToScreenReader(message) {

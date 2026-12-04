@@ -17,6 +17,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/timer-parse.js',
   'shared/form-model.js',
   'shared/number-words.js',
+  'shared/main-content.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
   'shared/i18n.js',
