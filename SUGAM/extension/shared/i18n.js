@@ -463,7 +463,19 @@ const SUGAM_TRANSLATIONS = {
 
     translateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
 
-    translateUnavailable: 'Chrome cannot translate on this device. Please update Chrome to version 138 or newer.'
+    translateUnavailable: 'Chrome cannot translate on this device. Please update Chrome to version 138 or newer.',
+
+    ewTitle: 'Meaning',
+    ewExample: 'Example:',
+    ewListen: 'Listen',
+    ewListenAria: 'Listen to the meaning of {word}',
+    ewCloseAria: 'Close word meaning',
+    ewLoading: 'Finding a simple meaning...',
+    ewSourceLocal: 'On-device plain guide',
+    ewSourceCloud: 'Explained by Google Gemini (cloud)',
+    ewNotFound: '"{word}" was not found in the offline dictionary. Tap Listen below to hear how it sounds.',
+    ewNotFoundPrivate: '"{word}" is not in the offline word list. Cloud lookup stays off on private pages.',
+    ewNumberExplanation: 'In Indian words, this amount is {words}.'
   },
 
   hi: {
@@ -925,7 +937,19 @@ const SUGAM_TRANSLATIONS = {
 
     translateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
 
-    translateUnavailable: 'Chrome इस डिवाइस पर अनुवाद नहीं कर सकता। कृपया Chrome को 138 या नए संस्करण में अपडेट करें।'
+    translateUnavailable: 'Chrome इस डिवाइस पर अनुवाद नहीं कर सकता। कृपया Chrome को 138 या नए संस्करण में अपडेट करें।',
+
+    ewTitle: 'सरल अर्थ',
+    ewExample: 'उदाहरण:',
+    ewListen: 'सुनें',
+    ewListenAria: '"{word}" का अर्थ सुनें',
+    ewCloseAria: 'शब्द का अर्थ बंद करें',
+    ewLoading: 'सरल अर्थ खोजा जा रहा है...',
+    ewSourceLocal: 'इसी डिवाइस पर सरल मार्गदर्शिका',
+    ewSourceCloud: 'Google Gemini (क्लाउड) द्वारा समझाया गया',
+    ewNotFound: '"{word}" ऑफ़लाइन शब्दकोश में नहीं मिला। इसे सुनने के लिए नीचे "सुनें" दबाएं।',
+    ewNotFoundPrivate: '"{word}" ऑफ़लाइन शब्द सूची में नहीं है। निजी पेजों पर क्लाउड खोज बंद रहती है।',
+    ewNumberExplanation: 'भारतीय शब्दों में यह राशि {words} है।'
   }
 };
 

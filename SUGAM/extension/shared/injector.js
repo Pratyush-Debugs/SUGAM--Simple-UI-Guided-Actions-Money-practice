@@ -20,6 +20,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/main-content.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
+  'shared/word-glossary.js',
   'shared/i18n.js',
   'content/page-safety.js',
   'content/features/visual-comfort.js',
@@ -29,6 +30,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/read-aloud.js',
   'content/features/form-wizard.js',
   'content/features/scam-guard.js',
+  'content/features/explain-word.js',
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
   'content/content.js'
