@@ -16,8 +16,14 @@ async function recordSpeech(serviceWorker) {
           configurable: true,
           value: {
             speaking: false,
-            speak: (utterance) => globalThis.spoken.push(utterance.text),
-            cancel() {}
+            speak(utterance) {
+              globalThis.spoken.push(utterance.text);
+              this.speaking = true;
+            },
+            cancel() {
+              this.speaking = false;
+              globalThis.cancelled = (globalThis.cancelled || 0) + 1;
+            }
           }
         });
       }
@@ -47,8 +53,10 @@ test('Read Aloud reads only the main text, not the title bar, menus, toolbars, s
   await recordSpeech(serviceWorker);
 
   await sugam({ action: 'TRIGGER_READ_ALOUD' });
-  await expect.poll(async () => (await spoken(serviceWorker)).length).toBe(1);
-  const [text] = await spoken(serviceWorker);
+  await expect.poll(async () => (await spoken(serviceWorker)).length).toBeGreaterThan(0);
+  const parts = await spoken(serviceWorker);
+  const text = parts.join(' ');
+  expect(Math.max(...parts.map((part) => part.length)), 'long text is read in short parts').toBeLessThan(400);
 
   expect(text).toContain('Scholarship opens for students');
   expect(text).toContain('The state government has opened applications');
@@ -81,4 +89,36 @@ test('"Read selection" reads only what is highlighted', async ({ page, server, s
   expect(text).toBe(
     'Students must apply online before October 24 and keep their income certificate ready for checking.'
   );
+});
+
+test('turning the Read Aloud tile on keeps speaking when the settings update arrives, and turning it off stops', async ({
+  page,
+  server,
+  sugam,
+  setSettings,
+  serviceWorker
+}) => {
+  await page.goto(`${server}/read-aloud-page.html`);
+  await waitForSugam(sugam);
+  await recordSpeech(serviceWorker);
+
+  // The popup sends TRIGGER_READ_ALOUD and then SETTINGS_UPDATED straight after.
+  await setSettings({ readAloud: { enabled: true } });
+  await sugam({ action: 'TRIGGER_READ_ALOUD' });
+  await sugam({ action: 'SETTINGS_UPDATED', settings: { readAloud: { enabled: true } } });
+  const stats = () =>
+    serviceWorker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
+      const [r] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        world: 'ISOLATED',
+        func: () => ({ spoken: globalThis.spoken.length, cancelled: globalThis.cancelled || 0 })
+      });
+      return r.result;
+    });
+  expect(await stats()).toEqual({ spoken: expect.any(Number), cancelled: 0 });
+
+  // Turning it off stops the voice.
+  await sugam({ action: 'SETTINGS_UPDATED', settings: { readAloud: { enabled: false } } });
+  expect((await stats()).cancelled).toBeGreaterThan(0);
 });
