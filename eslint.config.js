@@ -11,7 +11,7 @@ const sharedGlobals = {
   SugamLocalTranslate: 'readonly',
   SugamMainContent: 'readonly',
   SugamStorage: 'readonly',
-  SugamAI: 'readonly',
+  SugamSummariser: 'readonly',
   SugamI18n: 'readonly',
   PictogramMatcher: 'readonly',
   SensitiveDetector: 'readonly',

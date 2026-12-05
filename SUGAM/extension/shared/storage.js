@@ -4,7 +4,6 @@
  *
  * Where things live:
  * - chrome.storage.sync  -> comfort settings only (follow the user across devices).
- * - chrome.storage.local -> secrets (Gemini API key). Never synced to the user's Google account.
  * - Caregiver PIN        -> only a salted PBKDF2 hash is stored, never the PIN itself.
  */
 
@@ -77,11 +76,7 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // 4.7 Summarise with pictures
   summariser: {
-    enabled: false,
-    useGemini: false,
-    geminiApiKey: '',
-    // Cloud AI choice: 'ask' (ask before first use), 'yes' or 'no'. Nothing is sent unless 'yes'.
-    cloudConsent: 'ask'
+    enabled: false
   },
 
   // 4.8 Read aloud
@@ -104,8 +99,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   // 4.10 Translate
   translate: {
     enabled: false,
-    targetLanguage: 'hi', // 'hi' or 'en'
-    useGemini: false
+    targetLanguage: 'hi' // 'hi' or 'en'
   },
 
   // 5.1 Money practice (sandbox status)
@@ -222,7 +216,8 @@ const SUGAM_PRESETS = {
 };
 
 const SUGAM_SETTINGS_KEY = 'sugamSettings';
-const SUGAM_SECRETS_KEY = 'sugamSecrets';
+// Older versions kept an optional cloud AI key here. It is removed on the next read.
+const SUGAM_LEGACY_SECRETS_KEY = 'sugamSecrets';
 const SUGAM_PIN_ITERATIONS = 100000;
 
 function sugamIsPlainObject(value) {
@@ -335,19 +330,26 @@ async function sugamHashPin(pin, saltBytes) {
 const SugamStorage = {
   /**
    * Retrieves all user settings with fallback to defaults.
-   * The Gemini API key is read from local-only storage and exposed on
-   * settings.summariser.geminiApiKey so existing callers keep working.
    */
   async getSettings() {
     const stored = await sugamStorageGet('sync', SUGAM_SETTINGS_KEY);
-    const secrets = (await sugamStorageGet('local', SUGAM_SECRETS_KEY)) || {};
     const merged = sugamDeepMerge(SUGAM_DEFAULT_SETTINGS, stored);
+    let changed = false;
 
-    // One-time migration: older versions kept the API key in synced storage.
-    const legacyKey = stored?.summariser?.geminiApiKey;
-    if (legacyKey) {
-      if (!secrets.geminiApiKey) secrets.geminiApiKey = legacyKey;
-      await this._persist(merged, secrets);
+    // Older versions had an optional cloud AI. Remove its settings and key from this device.
+    for (const [section, key] of [
+      ['summariser', 'useGemini'],
+      ['summariser', 'geminiApiKey'],
+      ['summariser', 'cloudConsent'],
+      ['translate', 'useGemini']
+    ]) {
+      if (stored?.[section] && key in stored[section]) {
+        delete merged[section][key];
+        changed = true;
+      }
+    }
+    if (await sugamStorageGet('local', SUGAM_LEGACY_SECRETS_KEY)) {
+      await sugamStorageRemove('local', SUGAM_LEGACY_SECRETS_KEY);
     }
 
     // Legacy plain-text caregiver PIN becomes a salted hash.
@@ -355,44 +357,32 @@ const SugamStorage = {
     if (legacyPin !== undefined) {
       delete merged.caregiverLock.pin;
       if (/^\d{4}$/.test(String(legacyPin))) await this._storeCaregiverPin(merged, String(legacyPin));
-      await this._persist(merged, secrets);
+      changed = true;
     }
+    if (changed) await this._persist(merged);
 
     // Languages that are no longer offered (for example one saved by an older version) fall back.
     if (!['en', 'hi'].includes(merged.language)) merged.language = 'en';
     if (!['en', 'hi'].includes(merged.translate?.targetLanguage)) merged.translate.targetLanguage = 'hi';
 
-    merged.summariser.geminiApiKey = secrets.geminiApiKey || '';
     return merged;
   },
 
   /**
-   * Saves updated settings. Secrets are split out into local-only storage.
+   * Saves updated settings.
    */
   async saveSettings(updated) {
-    const toSync = sugamClone(updated);
-    const secrets = (await sugamStorageGet('local', SUGAM_SECRETS_KEY)) || {};
-    if (toSync.summariser && typeof toSync.summariser.geminiApiKey === 'string') {
-      secrets.geminiApiKey = toSync.summariser.geminiApiKey.trim();
-    }
-    await this._persist(toSync, secrets);
+    await this._persist(updated);
     return updated;
   },
 
   /**
-   * Writes settings (without secrets) to sync and secrets to local storage.
+   * Writes settings to sync storage. The caregiver PIN itself is never stored.
    */
-  async _persist(settings, secrets) {
+  async _persist(settings) {
     const toSync = sugamClone(settings);
-    if (toSync.summariser) delete toSync.summariser.geminiApiKey;
     if (toSync.caregiverLock) delete toSync.caregiverLock.pin;
     await sugamStorageSet('sync', { [SUGAM_SETTINGS_KEY]: toSync });
-
-    if (secrets.geminiApiKey) {
-      await sugamStorageSet('local', { [SUGAM_SECRETS_KEY]: secrets });
-    } else {
-      await sugamStorageRemove('local', SUGAM_SECRETS_KEY);
-    }
   },
 
   /**
@@ -405,7 +395,7 @@ const SugamStorage = {
 
   /**
    * Applies a preset on top of the current settings.
-   * Deep merge keeps values the preset does not mention (API key, consent, ...).
+   * Deep merge keeps values the preset does not mention (PIN hash, language, ...).
    */
   async applyPreset(presetKey) {
     const current = await this.getSettings();
@@ -416,17 +406,6 @@ const SugamStorage = {
       ...sugamDeepMerge(current, presetData),
       preset: presetKey
     });
-  },
-
-  async getApiKey() {
-    const secrets = (await sugamStorageGet('local', SUGAM_SECRETS_KEY)) || {};
-    return secrets.geminiApiKey || '';
-  },
-
-  async setApiKey(key) {
-    const settings = await this.getSettings();
-    settings.summariser.geminiApiKey = String(key || '');
-    await this.saveSettings(settings);
   },
 
   /**

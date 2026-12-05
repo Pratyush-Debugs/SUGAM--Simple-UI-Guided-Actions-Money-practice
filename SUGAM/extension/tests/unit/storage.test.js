@@ -3,51 +3,39 @@ const assert = require('node:assert/strict');
 const { installFakeChrome } = require('./helpers.js');
 const { SugamStorage, SUGAM_DEFAULT_SETTINGS, sugamDeepMerge } = require('../../shared/storage.js');
 
-test('API key is stored locally and never in synced settings', async () => {
-  const fake = installFakeChrome();
-  await SugamStorage.setApiKey('AIzaSy-test-key-1234567890');
-
-  assert.equal(JSON.stringify(fake.storage.sync.data).includes('AIzaSy-test-key'), false);
-  assert.equal(fake.storage.local.data.sugamSecrets.geminiApiKey, 'AIzaSy-test-key-1234567890');
-  assert.equal((await SugamStorage.getSettings()).summariser.geminiApiKey, 'AIzaSy-test-key-1234567890');
-  assert.equal(await SugamStorage.getApiKey(), 'AIzaSy-test-key-1234567890');
-});
-
-test('saving settings from a caller that holds the key keeps it out of sync', async () => {
-  const fake = installFakeChrome();
-  const settings = await SugamStorage.getSettings();
-  settings.summariser.geminiApiKey = '  AIzaSy-another-key-1234567  ';
-  settings.language = 'hi';
-  await SugamStorage.saveSettings(settings);
-
-  assert.equal(fake.storage.sync.data.sugamSettings.language, 'hi');
-  assert.equal('geminiApiKey' in fake.storage.sync.data.sugamSettings.summariser, false);
-  assert.equal(await SugamStorage.getApiKey(), 'AIzaSy-another-key-1234567');
-});
-
-test('clearing the key removes it from local storage', async () => {
-  const fake = installFakeChrome();
-  await SugamStorage.setApiKey('AIzaSy-test-key-1234567890');
-  await SugamStorage.setApiKey('');
-  assert.equal('sugamSecrets' in fake.storage.local.data, false);
-});
-
-test('migrates an API key and plain PIN left by an older version', async () => {
+test('removes the cloud AI settings and key left by an older version, and hashes a plain PIN', async () => {
   const fake = installFakeChrome();
   const legacy = JSON.parse(JSON.stringify(SUGAM_DEFAULT_SETTINGS));
-  legacy.summariser.geminiApiKey = 'AIzaSy-legacy-key-1234567';
+  legacy.summariser = {
+    enabled: true,
+    useGemini: false,
+    geminiApiKey: 'AIzaSy-legacy-key-1234567',
+    cloudConsent: 'yes'
+  };
+  legacy.translate.useGemini = false;
   legacy.caregiverLock = { enabled: true, pin: '4321' };
   fake.storage.sync.data.sugamSettings = legacy;
+  fake.storage.local.data.sugamSecrets = { geminiApiKey: 'AIzaSy-legacy-key-1234567' };
 
   const settings = await SugamStorage.getSettings();
-  assert.equal(settings.summariser.geminiApiKey, 'AIzaSy-legacy-key-1234567');
-  assert.equal(fake.storage.local.data.sugamSecrets.geminiApiKey, 'AIzaSy-legacy-key-1234567');
+  assert.deepEqual(settings.summariser, { enabled: true });
+  assert.equal('useGemini' in settings.translate, false);
+  assert.equal('sugamSecrets' in fake.storage.local.data, false);
 
   const synced = JSON.stringify(fake.storage.sync.data);
   assert.equal(synced.includes('AIzaSy-legacy-key'), false);
+  assert.equal(synced.includes('cloudConsent'), false);
   assert.equal(synced.includes('4321'), false);
   assert.equal(await SugamStorage.verifyCaregiverPin('4321'), true);
   assert.equal(await SugamStorage.verifyCaregiverPin('1234'), false);
+});
+
+test('saving settings writes them to synced storage', async () => {
+  const fake = installFakeChrome();
+  const settings = await SugamStorage.getSettings();
+  settings.language = 'hi';
+  await SugamStorage.saveSettings(settings);
+  assert.equal(fake.storage.sync.data.sugamSettings.language, 'hi');
 });
 
 test('caregiver PIN is hashed, verified, and validated', async () => {
@@ -72,18 +60,16 @@ test('caregiver PIN is hashed, verified, and validated', async () => {
   assert.equal(await SugamStorage.verifyCaregiverPin('2468'), false);
 });
 
-test('applying a preset keeps the API key, consent and unrelated values', async () => {
+test('applying a preset keeps unrelated values', async () => {
   installFakeChrome();
   const settings = await SugamStorage.getSettings();
-  settings.summariser.geminiApiKey = 'AIzaSy-test-key-1234567890';
-  settings.summariser.cloudConsent = 'yes';
+  settings.language = 'hi';
   await SugamStorage.saveSettings(settings);
 
   const updated = await SugamStorage.applyPreset('easyread');
   assert.equal(updated.preset, 'easyread');
   assert.equal(updated.summariser.enabled, true);
-  assert.equal(updated.summariser.cloudConsent, 'yes');
-  assert.equal(updated.summariser.geminiApiKey, 'AIzaSy-test-key-1234567890');
+  assert.equal(updated.language, 'hi');
 
   // The memory preset names only some visualComfort keys; the rest must survive.
   const memory = await SugamStorage.applyPreset('memory');

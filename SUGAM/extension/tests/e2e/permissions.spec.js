@@ -18,7 +18,7 @@ test.describe('as shipped, with no site access granted', () => {
         .catch(() => false)
     }));
     expect(state.registered).toEqual([]);
-    expect(state.origins).toEqual(['https://generativelanguage.googleapis.com/*']);
+    expect(state.origins).toEqual([]);
     expect(state.reachable).toBe(false);
   });
 });

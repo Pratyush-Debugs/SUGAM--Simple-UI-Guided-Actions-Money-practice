@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-const { SUGAM_CONTENT_SCRIPTS, SUGAM_CONTENT_CSS, SUGAM_GEMINI_ORIGIN } = require('../../shared/injector.js');
+const { SUGAM_CONTENT_SCRIPTS, SUGAM_CONTENT_CSS } = require('../../shared/injector.js');
 
 test('every file the manifest and injector point to exists', () => {
   const files = [
@@ -21,7 +21,7 @@ test('every file the manifest and injector point to exists', () => {
 
 test('SUGAM has no standing access to websites', () => {
   assert.equal(manifest.content_scripts, undefined, 'content scripts are injected on demand, not declared');
-  assert.deepEqual(manifest.host_permissions, [SUGAM_GEMINI_ORIGIN], 'only the Gemini API host is always allowed');
+  assert.equal(manifest.host_permissions, undefined, 'no website or server is always allowed');
   assert.deepEqual(manifest.optional_host_permissions, ['<all_urls>'], 'every-website access is opt-in');
   assert.ok(manifest.permissions.includes('activeTab'));
   assert.ok(manifest.permissions.includes('scripting'));
