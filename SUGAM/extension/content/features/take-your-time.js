@@ -60,6 +60,7 @@ SugamFeatures.takeYourTime = {
    */
   findCountdown() {
     const read = (el) => {
+      if (this.isMediaOrAdClock(el)) return null;
       const parsed = SugamTimerParse.parse(el.textContent || '');
       return parsed ? { ...parsed, element: el } : null;
     };
@@ -70,13 +71,61 @@ SugamFeatures.takeYourTime = {
     }
 
     const timerElems = document.querySelectorAll(
-      '[role="timer"], [class*="countdown"], [id*="countdown"], [class*="timer"], [id*="timer"]'
+      '[role="timer"], [class*="countdown" i], [id*="countdown" i], [class*="timer" i], [id*="timer" i], ' +
+        '[data-testid*="countdown" i], [data-testid*="timer" i], [aria-label*="countdown" i], [aria-label*="time left" i]'
     );
     for (const el of timerElems) {
       const found = read(el);
       if (found) return found;
     }
-    return null;
+
+    return this.findTickingClock(read);
+  },
+
+  /** Video players and ads count down too ("Advertisement: 0:14", "Skip in 0:05"): never a deadline. */
+  isMediaOrAdClock(el) {
+    if (/advert|sponsor|\bads?\b|skip/i.test(el.textContent || '')) return true;
+    return !!el.closest(
+      'video, audio, [class*="player" i], [id*="player" i], [class*="vjs-" i], [class*="jw-" i], ' +
+        '[class*="ad-" i], [id*="ad-" i], [class*="ads" i], [id*="ads" i], [class*="advert" i], [id*="advert" i]'
+    );
+  },
+
+  /**
+   * Many sites name their clock something else ("lbl-time", "deal-clock"...). As a last resort, look at
+   * every short piece of text that reads like a clock, and accept one only after seeing it count down
+   * between two scans. A fixed time such as "5:00 PM" or a list of preset times never counts down.
+   */
+  findTickingClock(read) {
+    const previous = this._clockReadings || new WeakMap();
+    const next = new WeakMap();
+    const seen = new Set();
+    let ticking = null;
+
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => (/\d/.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
+    });
+    let visited = 0;
+    for (let node = walker.nextNode(); node && visited < 3000; node = walker.nextNode(), visited++) {
+      // The clock may be split over a few boxes, so try the text's element and up to three parents.
+      let el = node.parentElement;
+      for (let depth = 0; el && depth < 4; depth++, el = el.parentElement) {
+        if (seen.has(el)) break;
+        seen.add(el);
+        const text = el.textContent || '';
+        if (text.length > 80) break;
+        if (this.isMediaOrAdClock(el)) break;
+        const found = read(el);
+        if (!found) continue;
+        next.set(el, found.totalSeconds);
+        const before = previous.get(el);
+        if (!ticking && before !== undefined && found.totalSeconds < before && before - found.totalSeconds <= 5) {
+          ticking = found;
+        }
+      }
+    }
+    this._clockReadings = next;
+    return ticking;
   },
 
   /** Keeps the banner text in step with the clock on the page. Only touches the DOM when the wording changes. */
@@ -162,6 +211,7 @@ SugamFeatures.takeYourTime = {
     }
     this.timerBannerKey = null;
     this.timerSourceElem = null;
+    this._clockReadings = null;
     window.postMessage({ source: 'SUGAM_CONTENT_SCRIPT', action: 'RESTORE_NATIVE_TIMERS' }, '*');
     const script = document.getElementById('sugam-timer-script');
     if (script) script.remove();

@@ -32,3 +32,25 @@ test('describe picks the right sentence', () => {
   assert.deepEqual(d('01:00:00'), { key: 'timerMinutesLeft', values: { minutes: 60 } });
   assert.deepEqual(d('02:00:00'), { key: 'timerHoursLeft', values: { hours: 2, minutes: 0 } });
 });
+
+test('reads countdowns drawn as labelled boxes', () => {
+  const p = (text) => SugamTimerParse.parse(text);
+  // Nectar-style boxes, each label printed twice (one copy for phones, one for computers).
+  assert.deepEqual(p('0DAYSDAYS::20HRSHRS::37MINMIN::18SECSEC'), {
+    hours: 20,
+    minutes: 37,
+    seconds: 18,
+    totalSeconds: 74238
+  });
+  assert.equal(p('05h 12m 33s').totalSeconds, 5 * 3600 + 12 * 60 + 33);
+  assert.equal(p('Ends in 1 d 02 h 10 m').hours, 26);
+  assert.equal(p('12 mins 4 secs').totalSeconds, 724);
+  assert.equal(p('3 hrs 5 min 2 sec left').minutes, 5);
+});
+
+test('a single labelled number is not a clock', () => {
+  assert.equal(SugamTimerParse.parse('60 Hrs Playback'), null);
+  assert.equal(SugamTimerParse.parse('5 min read'), null);
+  assert.equal(SugamTimerParse.parse('Delivery in 10 mins'), null);
+  assert.equal(SugamTimerParse.parse('2 days 3 hours'), null, 'needs minutes or seconds');
+});
