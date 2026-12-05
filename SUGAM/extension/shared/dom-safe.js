@@ -1,6 +1,6 @@
 /**
  * SUGAM - Safe DOM helpers
- * Text from web pages, forms, storage and cloud AI is untrusted. Use these
+ * Text from web pages, forms and storage is untrusted. Use these
  * helpers instead of putting such text into innerHTML.
  */
 

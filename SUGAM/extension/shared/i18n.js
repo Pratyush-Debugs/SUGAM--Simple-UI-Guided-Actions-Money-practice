@@ -441,18 +441,7 @@ const SUGAM_TRANSLATIONS = {
     wzCustomEnter: '👆 (Choose on website)',
     wzInvalidValue: '⚠️ This does not look right: {why}',
 
-    cloudConsentTitle: 'Use Google Gemini for better results?',
-
-    cloudConsentBody:
-      'SUGAM can send the text of this page to Google Gemini, a service on the internet, to make easier summaries and translations. Google may keep this text. SUGAM never sends pages with passwords, PINs or bank details.',
-
-    cloudConsentYes: 'Yes, use Google Gemini',
-
-    cloudConsentNo: 'No, keep everything on this device',
-
     spMadeOnDevice: 'Made on this device. Nothing was sent to the internet.',
-
-    spMadeByCloud: 'Made by Google Gemini (cloud). The page text was sent to Google.',
 
     translateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
 
@@ -465,9 +454,7 @@ const SUGAM_TRANSLATIONS = {
     ewCloseAria: 'Close word meaning',
     ewLoading: 'Finding a simple meaning...',
     ewSourceLocal: 'On-device plain guide',
-    ewSourceCloud: 'Explained by Google Gemini (cloud)',
     ewNotFound: '"{word}" was not found in the offline dictionary. Tap Listen below to hear how it sounds.',
-    ewNotFoundPrivate: '"{word}" is not in the offline word list. Cloud lookup stays off on private pages.',
     ewNumberExplanation: 'In Indian words, this amount is {words}.'
   },
 
@@ -908,18 +895,7 @@ const SUGAM_TRANSLATIONS = {
     wzCustomEnter: '👆 (वेबसाइट पर चुनें)',
     wzInvalidValue: '⚠️ यह सही नहीं लग रहा: {why}',
 
-    cloudConsentTitle: 'बेहतर नतीजों के लिए Google Gemini इस्तेमाल करें?',
-
-    cloudConsentBody:
-      'आसान सारांश और अनुवाद बनाने के लिए सुगम इस पेज का लेख Google Gemini (इंटरनेट की एक सेवा) को भेज सकता है। Google यह लेख रख सकता है। पासवर्ड, PIN या बैंक जानकारी वाले पेज सुगम कभी नहीं भेजता।',
-
-    cloudConsentYes: 'हाँ, Google Gemini इस्तेमाल करें',
-
-    cloudConsentNo: 'नहीं, सब कुछ इसी डिवाइस पर रखें',
-
     spMadeOnDevice: 'इसी डिवाइस पर बना। इंटरनेट पर कुछ नहीं भेजा गया।',
-
-    spMadeByCloud: 'Google Gemini (क्लाउड) ने बनाया। पेज का लेख Google को भेजा गया।',
 
     translateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
 
@@ -932,9 +908,7 @@ const SUGAM_TRANSLATIONS = {
     ewCloseAria: 'शब्द का अर्थ बंद करें',
     ewLoading: 'सरल अर्थ खोजा जा रहा है...',
     ewSourceLocal: 'इसी डिवाइस पर सरल मार्गदर्शिका',
-    ewSourceCloud: 'Google Gemini (क्लाउड) द्वारा समझाया गया',
     ewNotFound: '"{word}" ऑफ़लाइन शब्दकोश में नहीं मिला। इसे सुनने के लिए नीचे "सुनें" दबाएं।',
-    ewNotFoundPrivate: '"{word}" ऑफ़लाइन शब्द सूची में नहीं है। निजी पेजों पर क्लाउड खोज बंद रहती है।',
     ewNumberExplanation: 'भारतीय शब्दों में यह राशि {words} है।'
   }
 };

@@ -21,7 +21,7 @@ function grantedCopy() {
   fs.cpSync(EXTENSION, dir, { recursive: true, filter: (src) => !src.includes(`${path.sep}tests${path.sep}`) });
   const manifestPath = path.join(dir, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.host_permissions = [...manifest.host_permissions, 'http://127.0.0.1/*'];
+  manifest.host_permissions = [...(manifest.host_permissions || []), 'http://127.0.0.1/*'];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   return dir;
 }

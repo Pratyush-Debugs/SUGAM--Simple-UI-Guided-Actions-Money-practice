@@ -3,7 +3,7 @@
  * Handles installation, commands, context menus, and sidePanel routing.
  */
 
-importScripts('../shared/storage.js', '../shared/injector.js', '../shared/gemini.js', '../shared/offline-dict.js');
+importScripts('../shared/storage.js', '../shared/injector.js', '../shared/offline-dict.js');
 
 const sugamDictCache = new Map();
 
@@ -27,7 +27,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       }
     });
   } else if (details.reason === 'update') {
-    // Reading settings migrates older data (e.g. moves the API key out of synced storage).
+    // Reading settings migrates older data (e.g. removes settings from older versions).
     await SugamStorage.getSettings();
   }
 
@@ -123,37 +123,5 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
-  if (request.action === 'EXPLAIN_WORD') {
-    (async () => {
-      try {
-        if (request.isSensitive) {
-          sendResponse({ result: null });
-          return;
-        }
-        const settings = await SugamStorage.getSettings();
-        const apiKey = settings.summariser?.geminiApiKey || '';
-        const cloudAllowed = settings.summariser?.cloudConsent === 'yes';
-        if (!cloudAllowed || !apiKey) {
-          sendResponse({ result: null });
-          return;
-        }
-        const targetLang =
-          request.language === 'hi' || request.language === 'or' || request.language === 'en'
-            ? request.language
-            : settings.language || 'en';
-        const result = await SugamAI.explainWord(request.word, {
-          apiKey,
-          language: targetLang,
-          isSensitive: false,
-          cloudAllowed: true,
-          context: request.context || ''
-        });
-        sendResponse({ result });
-      } catch {
-        sendResponse({ result: null });
-      }
-    })();
-    return true;
-  }
   return false;
 });

@@ -36,8 +36,6 @@ const SUGAM_CONTENT_SCRIPTS = [
 ];
 const SUGAM_CONTENT_CSS = ['content/content.css'];
 
-// The only site SUGAM may always reach (for Gemini, and only with the user's consent).
-const SUGAM_GEMINI_ORIGIN = 'https://generativelanguage.googleapis.com/*';
 const SUGAM_ALL_SITES = ['<all_urls>'];
 const SUGAM_REGISTRATION_ID = 'sugam-auto';
 
@@ -94,7 +92,7 @@ const SugamInjector = {
   /** Registers automatic injection for exactly the sites the user has granted (service worker). */
   async syncRegistration() {
     const { origins = [] } = await chrome.permissions.getAll();
-    const sites = origins.filter((origin) => origin !== SUGAM_GEMINI_ORIGIN);
+    const sites = origins;
 
     const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [SUGAM_REGISTRATION_ID] });
     if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [SUGAM_REGISTRATION_ID] });
@@ -114,5 +112,5 @@ const SugamInjector = {
 };
 
 if (typeof module !== 'undefined') {
-  module.exports = { SugamInjector, SUGAM_CONTENT_SCRIPTS, SUGAM_CONTENT_CSS, SUGAM_GEMINI_ORIGIN };
+  module.exports = { SugamInjector, SUGAM_CONTENT_SCRIPTS, SUGAM_CONTENT_CSS };
 }

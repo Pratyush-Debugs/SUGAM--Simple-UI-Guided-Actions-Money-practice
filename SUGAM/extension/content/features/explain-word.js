@@ -357,7 +357,7 @@ SugamFeatures.explainWord = {
       const sourceNote = document.createElement('span');
       sourceNote.id = 'sugam-explain-source';
       sourceNote.className = 'sugam-explain-source';
-      sourceNote.textContent = data.source === 'gemini' ? t('ewSourceCloud') : t('ewSourceLocal');
+      sourceNote.textContent = t('ewSourceLocal');
 
       footer.append(listenBtn, sourceNote);
       card.appendChild(footer);

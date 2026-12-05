@@ -34,7 +34,6 @@
     }
   ],
   "permissions": ["activeTab", "scripting", "storage", "sidePanel", "contextMenus"],
-  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
   "commands": {
     "toggle-master-switch": {
       "suggested_key": {

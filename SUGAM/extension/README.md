@@ -33,14 +33,14 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
    - The Form Wizard populates values using native setters, dispatches standard `input` and `change` events, and lets the user review and click submit on the website themselves.
 3. **Sensitive Field & Privacy Protection:**
    - SUGAM **never** reads aloud, stores, logs, or sends PINs, OTPs, passwords, card numbers, or CVVs.
-   - Sensitive domains (SBI, HDFC, ICICI, Paytm, PhonePe, BHIM, Razorpay, Income Tax, UIDAI, etc.) automatically disable cloud calls and client-side timer freezing.
+   - Sensitive domains (SBI, HDFC, ICICI, Paytm, PhonePe, BHIM, Razorpay, Income Tax, UIDAI, etc.) automatically disable summaries and client-side timer freezing.
    - On encountering sensitive fields, the Form Wizard notifies the user with a calm note: *"This is a private password or PIN. SUGAM never touches private details. Please type directly into the website's own secure box."*
-4. **On-Device by Default & Gemini AI Summarization:**
-   - Free Gemini API (`gemini-2.5-flash`) is used only after the user says yes, for summaries of at most 8 plain sentences with Indian context pictograms (Rupee, UPI, QR, OTP, Bank, Bill).
-   - Once allowed, the side panel re-summarises automatically when the user switches tabs or a page loads, so each page shown while the panel is open is sent to Gemini. Choose "No" (or "Ask me first") in the Summarise options to keep everything on the device.
-   - Without consent, or offline, an on-device heuristic summarizer runs. Sensitive pages (banking, payment, passwords) are never summarised.
+4. **On-Device Summaries:**
+   - An on-device summariser picks the most useful sentences (the first one, those with numbers, ₹ amounts and words like *date*, *fee*, *apply*) and shows at most 8 as easy-read cards with Indian context pictograms (Rupee, UPI, QR, OTP, Bank, Bill).
+   - No page text is sent anywhere: SUGAM has no server and no cloud AI. Sensitive pages (banking, payment, passwords) are never summarised.
+   - The one feature that may use the internet is voice answers in the Form Wizard: Chrome's own speech recognition may send the spoken words to Google to turn them into text.
 5. **Machine Output Labels:**
-   - Each summary says where it was made: *"Made on this device"* or *"Made by Google Gemini (cloud)"*.
+   - Each summary says where it was made: *"Made on this device. Nothing was sent to the internet."*
    - *"Computer translation. Check amounts and dates in the original."*
    - *"SUGAM paused the on-screen clock. The website's own clock may still run."*
 
@@ -122,7 +122,7 @@ npm run lint         # ESLint
 npm run format       # Prettier (use format:check in CI)
 ```
 
-- `SUGAM/extension/tests/unit/` holds `node:test` unit tests (storage, Gemini client, safe DOM helpers, Bionic Read, manifest).
+- `SUGAM/extension/tests/unit/` holds `node:test` unit tests (storage, on-device summariser, safe DOM helpers, Bionic Read, manifest).
 - `SUGAM/extension/tests/verify-all.js` is the original verification suite. It exits with a non-zero code on any failure.
 - Pull requests are checked by GitHub Actions (`.github/workflows/ci.yml`): lint, format check and tests.
 
@@ -134,8 +134,7 @@ Sample test pages for testing extension behavior:
 
 ### Coding rules for this project
 
-- **Never put text from a web page, storage, or the cloud AI into `innerHTML`.** Use `textContent`, DOM APIs, or the helpers in `shared/dom-safe.js` (`escapeHtml`, `safeHttpUrl`, `appendEmphasis`).
-- **Secrets stay local.** The Gemini API key lives in `chrome.storage.local` only (see `shared/storage.js`) and is sent in a request header, never in a URL. The caregiver PIN is stored only as a salted hash.
+- **Never put text from a web page or storage into `innerHTML`.** Use `textContent`, DOM APIs, or the helpers in `shared/dom-safe.js` (`escapeHtml`, `safeHttpUrl`, `appendEmphasis`).
+- **No network calls.** SUGAM has no server and no cloud AI; keep it that way. The caregiver PIN is stored only as a salted hash (see `shared/storage.js`).
 - **Every helper must be reversible.** Anything a helper adds to a page must be removed by the master switch (`teardownAllHelpers`).
 - **Bundled fonts** are in `fonts/` (SIL OFL 1.1). Their family names start with `SUGAM ` so they never change a website that uses a font of the same name.
-- **Check the Gemini model name** in `shared/gemini.js` (`SUGAM_GEMINI_MODEL`) against Google's current model list before each release.

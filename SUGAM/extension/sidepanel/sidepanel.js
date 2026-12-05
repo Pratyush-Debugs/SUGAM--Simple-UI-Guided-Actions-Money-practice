@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (area === 'sync' && changes.sugamSettings?.newValue?.summariser?.enabled === false) window.close();
   });
 
-  // Messages and results are shown with textContent so nothing from a web page or cloud AI is parsed as HTML.
+  // Messages and results are shown with textContent so nothing from a web page is parsed as HTML.
   function showMessage(container, text, className, color) {
     container.replaceChildren();
     const p = document.createElement('p');
@@ -64,45 +64,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       activeView.hidden = false;
     });
   });
-
-  /**
-   * Returns true only if the user agreed to Google Gemini. Asks once (in `container`) and saves the answer.
-   */
-  async function ensureCloudConsent(container) {
-    const choice = settings.summariser?.cloudConsent || 'ask';
-    if (choice !== 'ask') return choice === 'yes';
-
-    const agreed = await new Promise((resolve) => {
-      container.replaceChildren();
-      const card = document.createElement('div');
-      card.className = 'sp-consent-card';
-      card.setAttribute('role', 'dialog');
-      card.setAttribute('aria-labelledby', 'sp-consent-title');
-      const title = document.createElement('h3');
-      title.id = 'sp-consent-title';
-      title.textContent = t('cloudConsentTitle');
-      const body = document.createElement('p');
-      body.textContent = t('cloudConsentBody');
-      const yes = document.createElement('button');
-      yes.className = 'sp-primary-btn';
-      yes.id = 'btn-cloud-yes';
-      yes.textContent = t('cloudConsentYes');
-      yes.addEventListener('click', () => resolve(true));
-      const no = document.createElement('button');
-      no.className = 'sp-action-btn';
-      no.id = 'btn-cloud-no';
-      no.textContent = t('cloudConsentNo');
-      no.addEventListener('click', () => resolve(false));
-      card.append(title, body, no, yes);
-      container.appendChild(card);
-      no.focus(); // the private choice is the default
-    });
-
-    settings.summariser.cloudConsent = agreed ? 'yes' : 'no';
-    await SugamStorage.saveSettings(settings);
-    container.replaceChildren();
-    return agreed;
-  }
 
   // Load and generate cards
   async function loadEasyCards() {
@@ -174,22 +135,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         throw new Error('The page content is too short to summarise. Please open an article with more text.');
       }
 
-      // Cloud AI only with a key, on non-sensitive pages, and after the user said yes.
-      const apiKey = settings.summariser?.geminiApiKey || '';
-      let cloudAllowed = false;
-      if (apiKey && !isSensitive && rawText.trim().length >= 50) {
-        loadingIndicator.classList.add('hidden');
-        cloudAllowed = await ensureCloudConsent(cardsContainer);
-        if (stale()) return;
-        loadingIndicator.classList.remove('hidden');
-      }
-
-      const summaryResult = await SugamAI.summarise(rawText, {
-        apiKey,
-        language: settings.language || 'en',
-        isSensitive: false,
-        cloudAllowed
-      });
+      const summaryResult = SugamSummariser.summarise(rawText, { isSensitive: false });
       if (stale()) return;
 
       currentCards = summaryResult.sentences;
@@ -197,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const source = document.createElement('p');
       source.className = 'sp-source-note';
       source.id = 'sp-source-note';
-      source.textContent = t(summaryResult.source === 'gemini' ? 'spMadeByCloud' : 'spMadeOnDevice');
+      source.textContent = t('spMadeOnDevice');
       cardsContainer.appendChild(source);
 
       // Record Where Was I breadcrumb
