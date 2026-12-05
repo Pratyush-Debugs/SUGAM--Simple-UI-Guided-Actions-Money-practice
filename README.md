@@ -8,7 +8,7 @@ A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI
 
 ## What it does
 
-- **Calmer pages:** comfort presets, dyslexia-friendly fonts (bundled, work offline), reading ruler, Bionic Read, paused animations and pop-ups.
+- **Calmer pages:** comfort settings, dyslexia-friendly fonts (bundled, work offline), reading ruler, Bionic Read, paused animations and pop-ups.
 - **Easy-read summaries** with pictograms, made entirely on the device.
 - **Form Wizard:** turns long forms into one calm question at a time. It never submits a form and never touches passwords, PINs or OTPs.
 - **Take your time:** countdowns in plain words, and an "I need a moment" calm screen with one tap to a trusted person or the 1930 Cyber Helpline.

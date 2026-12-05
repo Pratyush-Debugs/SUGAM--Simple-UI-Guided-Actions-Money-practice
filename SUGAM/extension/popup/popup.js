@@ -461,18 +461,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Presets in Comfort Modal
-  document.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const presetKey = btn.dataset.preset;
-      settings = await SugamStorage.applyPreset(presetKey);
-      loadComfortSettingsUI();
-      updateTilesUI();
-      notifyContentScript('SETTINGS_UPDATED', { settings });
-      announce(`Applied ${presetKey} preset.`);
-    });
-  });
-
   // Never Run on this Website Toggle
   const btnToggleSite = document.getElementById('btn-toggle-site');
   if (btnToggleSite) {

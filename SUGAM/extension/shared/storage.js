@@ -1,6 +1,6 @@
 /**
  * SUGAM - Storage Module
- * Manages user settings, presets, caregiver lock, and per-site rules.
+ * Manages user settings, caregiver lock, and per-site rules.
  *
  * Where things live:
  * - chrome.storage.sync  -> comfort settings only (follow the user across devices).
@@ -13,9 +13,6 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // UI Language: 'en' (English) or 'hi' (Hindi)
   language: 'en',
-
-  // Current active preset: 'calm', 'dyslexia', 'easyread', 'memory', or 'custom'
-  preset: 'calm',
 
   // List of hostnames where SUGAM helpers are completely disabled
   disabledSites: [],
@@ -132,86 +129,6 @@ const SUGAM_DEFAULT_SETTINGS = {
   whereWasI: {
     enabled: false,
     lastVisited: []
-  }
-};
-
-// Preset configurations
-const SUGAM_PRESETS = {
-  calm: {
-    name: 'Calm (Autism)',
-    description: 'Soft colors, stops distracting animations, hides pop-ups, calm timers.',
-    visualComfort: {
-      enabled: true,
-      textSize: 115,
-      lineSpacing: 1.6,
-      letterSpacing: 0.04,
-      wordSpacing: 0.08,
-      paragraphSpacing: 1.8,
-      leftAlign: true,
-      maxLineLength: 65,
-      colorTheme: 'cream',
-      pauseMedia: true,
-      stopAnimations: true,
-      hidePopups: true
-    },
-    timerFreeze: { enabled: true, level: 1 }
-  },
-  dyslexia: {
-    name: 'Dyslexia Support',
-    description: 'Clear font, wider spacing, reading ruler, left alignment.',
-    visualComfort: {
-      enabled: true,
-      textSize: 120,
-      lineSpacing: 1.8,
-      letterSpacing: 0.08,
-      wordSpacing: 0.12,
-      paragraphSpacing: 2.0,
-      leftAlign: true,
-      maxLineLength: 60,
-      colorTheme: 'cream',
-      pauseMedia: true,
-      stopAnimations: true,
-      hidePopups: true
-    },
-    dyslexiaFont: { enabled: true, fontFamily: 'Lexend', applySpacing: true },
-    readingRuler: { enabled: true, height: 75, dimmingStrength: 0.4 },
-    readAloud: { enabled: true, rate: 0.9 }
-  },
-  easyread: {
-    name: 'Easy Read',
-    description: 'Bigger text, short plain sentences, pictures and summaries.',
-    visualComfort: {
-      enabled: true,
-      textSize: 130,
-      lineSpacing: 1.8,
-      letterSpacing: 0.06,
-      wordSpacing: 0.1,
-      paragraphSpacing: 2.0,
-      leftAlign: true,
-      maxLineLength: 55,
-      colorTheme: 'cream',
-      pauseMedia: true,
-      stopAnimations: true,
-      hidePopups: true
-    },
-    dyslexiaFont: { enabled: true, fontFamily: 'Lexend', applySpacing: true },
-    summariser: { enabled: true },
-    readAloud: { enabled: true, rate: 0.85 }
-  },
-  memory: {
-    name: 'Memory Support',
-    description: 'Form wizard, Where was I breadcrumbs, timer alerts, numbers helper.',
-    visualComfort: {
-      enabled: true,
-      textSize: 115,
-      lineSpacing: 1.6,
-      colorTheme: 'cream',
-      hidePopups: true
-    },
-    timerFreeze: { enabled: true, level: 1, sessionAlerts: true, autoSaveForms: true },
-    formWizard: { enabled: true, chunkNumbers: true },
-    numbersHelper: { enabled: true, showWords: true, chunkDigits: true },
-    whereWasI: { enabled: true }
   }
 };
 
@@ -348,6 +265,11 @@ const SugamStorage = {
         changed = true;
       }
     }
+    // Older versions had quick presets. Their saved choice is no longer used.
+    if (stored && 'preset' in stored) {
+      delete merged.preset;
+      changed = true;
+    }
     if (await sugamStorageGet('local', SUGAM_LEGACY_SECRETS_KEY)) {
       await sugamStorageRemove('local', SUGAM_LEGACY_SECRETS_KEY);
     }
@@ -391,21 +313,6 @@ const SugamStorage = {
   async updateSettings(patch) {
     const current = await this.getSettings();
     return this.saveSettings(sugamDeepMerge(current, patch));
-  },
-
-  /**
-   * Applies a preset on top of the current settings.
-   * Deep merge keeps values the preset does not mention (PIN hash, language, ...).
-   */
-  async applyPreset(presetKey) {
-    const current = await this.getSettings();
-    const presetData = SUGAM_PRESETS[presetKey];
-    if (!presetData) return current;
-
-    return this.saveSettings({
-      ...sugamDeepMerge(current, presetData),
-      preset: presetKey
-    });
   },
 
   /**
@@ -480,5 +387,5 @@ const SugamStorage = {
 
 // Export for ES modules and standard browser contexts
 if (typeof module !== 'undefined') {
-  module.exports = { SUGAM_DEFAULT_SETTINGS, SUGAM_PRESETS, SugamStorage, sugamDeepMerge };
+  module.exports = { SUGAM_DEFAULT_SETTINGS, SugamStorage, sugamDeepMerge };
 }

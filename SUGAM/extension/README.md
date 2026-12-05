@@ -49,7 +49,6 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ## 📱 Core Features
 
 ### 1. Visual Comfort Mode (`4.1`)
-- **Presets:** Calm (autism), Dyslexia, Easy read, Memory support.
 - **Controls:** Text size (100% to 200%), Line spacing (1.5 to 2.0), Letter & word spacing up to WCAG 1.4.12 values, Left-align text override, Max line length (50-75ch).
 - **Themes:** Cream, Soft Blue, Soft Grey, Dark, High Contrast.
 - **Calm switches:** Pause carousels/videos, stop animations, hide popups.

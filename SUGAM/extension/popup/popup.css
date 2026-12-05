@@ -474,32 +474,6 @@ a:focus-visible,
   min-height: 48px;
 }
 
-/* Preset buttons */
-.preset-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.preset-btn {
-  background-color: var(--color-pale-lilac);
-  border: 2px solid var(--color-deep-plum);
-  color: var(--color-deep-plum);
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 48px;
-  text-align: center;
-}
-
-.preset-btn:hover {
-  background-color: var(--color-deep-plum);
-  color: var(--color-warm-white);
-}
-
 /* Form controls */
 .form-group {
   border: none;
