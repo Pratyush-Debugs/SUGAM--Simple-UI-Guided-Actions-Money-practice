@@ -37,3 +37,25 @@ test('the Take Your Time banner follows the clock when it is reset or replaced',
   await page.click('#remove');
   await expect(banner(page)).toHaveCount(0, { timeout: 5000 });
 });
+
+test('the banner reads real-world sale clocks: labelled boxes, and any clock that counts down', async ({
+  page,
+  server,
+  sugam,
+  setSettings
+}) => {
+  await setSettings({ masterSwitch: true, timerFreeze: { enabled: true, level: 1 } });
+  await page.goto(`${server}/countdown-shop-page.html`);
+  await waitForSugam(sugam);
+
+  // "0 DAYS : 15 HRS : 7 MIN : 56 SEC" in separate boxes.
+  await expect(banner(page)).toContainText('15 h 8 min', { timeout: 5000 });
+
+  // A clock in an element with an unrelated name is found once it is seen counting down.
+  await page.evaluate(() => window.showPlainClock());
+  await expect(banner(page)).toContainText('12 minutes', { timeout: 5000 });
+
+  // Only fixed times ("10:00 AM", "5:00 PM") and a video ad's countdown are left: no banner.
+  await page.evaluate(() => window.onlyFixedTimes());
+  await expect(banner(page)).toHaveCount(0, { timeout: 5000 });
+});
