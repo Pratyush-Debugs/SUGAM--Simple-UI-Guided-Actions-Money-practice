@@ -60,21 +60,17 @@ test('caregiver PIN is hashed, verified, and validated', async () => {
   assert.equal(await SugamStorage.verifyCaregiverPin('2468'), false);
 });
 
-test('applying a preset keeps unrelated values', async () => {
-  installFakeChrome();
+test('a quick preset saved by an older version is removed', async () => {
+  const fake = installFakeChrome();
+  const old = JSON.parse(JSON.stringify(SUGAM_DEFAULT_SETTINGS));
+  old.preset = 'calm';
+  old.language = 'hi';
+  fake.storage.sync.data.sugamSettings = old;
+
   const settings = await SugamStorage.getSettings();
-  settings.language = 'hi';
-  await SugamStorage.saveSettings(settings);
-
-  const updated = await SugamStorage.applyPreset('easyread');
-  assert.equal(updated.preset, 'easyread');
-  assert.equal(updated.summariser.enabled, true);
-  assert.equal(updated.language, 'hi');
-
-  // The memory preset names only some visualComfort keys; the rest must survive.
-  const memory = await SugamStorage.applyPreset('memory');
-  assert.equal(memory.visualComfort.letterSpacing, updated.visualComfort.letterSpacing);
-  assert.equal(memory.visualComfort.textSize, 115);
+  assert.equal('preset' in settings, false);
+  assert.equal('preset' in fake.storage.sync.data.sugamSettings, false);
+  assert.equal(settings.language, 'hi');
 });
 
 test('deep merge replaces arrays and merges objects without mutating inputs', () => {
