@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sale page with real-world clocks</title>
+  </head>
+  <body>
+    <h1>Winter sale</h1>
+    <p>Store opens daily at <span id="opens">10:00</span> AM. Sale on <span>Sat, 20 Mar, 5:00 PM</span>.</p>
+
+    <!-- Boxes like nectarsleep.com: no "timer" class, labels printed twice. -->
+    <div id="boxes-wrap">
+      <p>Order today for fastest shipping</p>
+      <div data-testid="countdown_timer" id="boxes"></div>
+    </div>
+
+    <!-- A video ad's countdown must never count as a deadline. -->
+    <div id="ad-box">Advertisement: <span id="ad-clock">0:59</span></div>
+
+    <!-- A ticking clock whose element has an unrelated name, like vclock.com's "lbl-time". -->
+    <div id="plain-wrap" hidden>Deal ends in <span id="lbl-time"></span></div>
+
+    <script>
+      let left = 15 * 3600 + 7 * 60 + 56;
+      const box = (n, label) =>
+        `<div><p>${n}</p><span>${label}</span><span>${label}</span></div><p>:</p>`;
+      function draw() {
+        const h = Math.floor(left / 3600);
+        const m = Math.floor((left % 3600) / 60);
+        const s = left % 60;
+        const boxes = document.getElementById('boxes');
+        if (boxes)
+          boxes.innerHTML =
+            box(0, 'DAYS') + box(h, 'HRS') + box(m, 'MIN') + `<div><p>${s}</p><span>SEC</span><span>SEC</span></div>`;
+        const plain = 12 * 60 - (15 * 3600 + 7 * 60 + 56 - left);
+        const plainClock = document.getElementById('lbl-time');
+        if (plainClock)
+          plainClock.textContent =
+          `${String(Math.floor(plain / 60)).padStart(2, '0')}:${String(plain % 60).padStart(2, '0')}`;
+        left -= 1;
+      }
+      let ad = 59;
+      setInterval(() => {
+        const adClock = document.getElementById('ad-clock');
+        if (adClock && ad > 0) adClock.textContent = `0:${String(--ad).padStart(2, '0')}`;
+      }, 1000);
+      draw();
+      setInterval(draw, 1000);
+      window.showPlainClock = () => {
+        document.getElementById('boxes-wrap').remove();
+        document.getElementById('plain-wrap').hidden = false;
+      };
+      window.onlyFixedTimes = () => document.getElementById('plain-wrap').remove();
+    </script>
+  </body>
+</html>
