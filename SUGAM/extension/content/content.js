@@ -116,7 +116,9 @@
             // A settings update must not cut off a reading that has just started
             // (the Read Aloud tile sends "start" and then "settings updated").
             const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
-            this.teardownAllHelpers({ keepSpeech });
+            // Nor may it close a Form Wizard the person is using and lose their place in it.
+            const keepWizard = !!this.wizardModalElem;
+            this.teardownAllHelpers({ keepSpeech, keepWizard });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -174,7 +176,8 @@
         // The announcement needs a live region, so keep the host just long enough for it to be
         // spoken, then remove it so SUGAM leaves nothing behind on the page.
         setTimeout(() => {
-          if (!this.isMasterOn && this.shadowHost) {
+          // Leave a Form Wizard that was opened in the meantime alone.
+          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem) {
             this.shadowHost.remove();
             this.shadowHost = null;
             this.shadowRoot = null;
@@ -364,7 +367,7 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers({ keepSpeech = false } = {}) {
+    teardownAllHelpers({ keepSpeech = false, keepWizard = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
@@ -409,7 +412,7 @@
       this.restoreHiddenDistractions();
 
       // Teardown Form Wizard & launcher
-      this.teardownFormWizard();
+      this.teardownFormWizard({ keepWizard });
 
       // Teardown Numbers Helper (restore original DOM text)
       this.teardownNumbersHelper();
@@ -423,8 +426,8 @@
       // Remove Calm overlay if open
       this.dismissCalmMoment();
 
-      // Completely remove shadow root container from page
-      if (this.shadowHost) {
+      // Completely remove shadow root container from page (unless the open wizard lives in it)
+      if (this.shadowHost && !keepWizard) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;

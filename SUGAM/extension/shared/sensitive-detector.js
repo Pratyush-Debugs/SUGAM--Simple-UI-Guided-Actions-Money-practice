@@ -75,7 +75,8 @@ const SensitiveDetector = {
    */
   isSensitiveField(element) {
     if (!element) return false;
-    if (typeof HTMLElement !== 'undefined' && !(element instanceof HTMLElement)) return false;
+    // Not "instanceof HTMLElement": fields inside a frame belong to that frame's own HTMLElement.
+    if (typeof element.getAttribute !== 'function') return false;
 
     const tag = (element.tagName || '').toLowerCase();
     if (tag !== 'input' && tag !== 'textarea') return false;
@@ -94,7 +95,15 @@ const SensitiveDetector = {
       'cc-exp-month',
       'cc-exp-year'
     ];
-    if (sensitiveAutocompletes.some((val) => autocomplete.includes(val))) {
+    // Some sites put "one-time-code" or "new-password" on ordinary boxes only to stop the browser
+    // suggesting old answers. A box plainly named mobile, phone or email is not a secret; anything that
+    // also mentions a code or a check stays private, and the keyword check below still applies.
+    const ownName = `${element.getAttribute('name') || ''} ${element.getAttribute('id') || ''}`.toLowerCase();
+    const plainContactBox =
+      /mobile|phone|e-?mail/.test(ownName) &&
+      !/code|verif|otp|token|pass|secret|pin/.test(ownName) &&
+      /^(one-time-code|new-password)$/.test(autocomplete.trim());
+    if (!plainContactBox && sensitiveAutocompletes.some((val) => autocomplete.includes(val))) {
       return true;
     }
 

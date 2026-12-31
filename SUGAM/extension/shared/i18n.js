@@ -390,7 +390,7 @@ const SUGAM_TRANSLATIONS = {
     wzReviewHint: 'Review your details below. If anything needs changing, tap Change.',
 
     wzFillNote:
-      "ℹ️ When you tap <b>Fill into form</b>, SUGAM places your answers directly into the website's inputs. <b>SUGAM never submits forms</b>. You will press the website's submit button.",
+      "ℹ️ Your choices are already set on the website. When you tap <b>Fill into form</b>, SUGAM also places the answers you typed. <b>SUGAM never submits forms</b>. You will press the website's submit button.",
 
     wzFill: 'Fill into form ✓',
 
@@ -435,9 +435,17 @@ const SUGAM_TRANSLATIONS = {
     wzFileBody:
       "A web page cannot pick a file for you, and SUGAM never reads your files. Please continue through the wizard. When finished, use the website's own Choose file button.",
     wzFileEnter: '📎 (File - choose on website)',
+    wzCaptchaTitle: 'Type this on the website',
+    wzCaptchaBody:
+      'The website shows letters or numbers in a picture to check that you are a person. Please continue. When finished, type them on the website yourself.',
+    wzCaptchaEnter: '🔤 (Picture code - type on website)',
+    wzPleaseCheck: 'The website did not keep these answers. Please check them on the page:',
+    wzOtherFrame:
+      'The form on this page comes from another website, so SUGAM cannot read it here. Open the form in its own tab, then try again.',
+    wzCannotRun: 'Not available on this page',
     wzCustomTitle: 'Choose this on the website',
     wzCustomBody:
-      "This is the website's own dropdown list, so SUGAM cannot choose for you. Please continue through the wizard. When finished, pick the option yourself on the website.",
+      "This is the website's own list or calendar, so SUGAM cannot choose for you. Please continue through the wizard. When finished, pick the option yourself on the website.",
     wzCustomEnter: '👆 (Choose on website)',
     wzInvalidValue: '⚠️ This does not look right: {why}',
 
@@ -845,7 +853,7 @@ const SUGAM_TRANSLATIONS = {
     wzReviewHint: 'नीचे अपनी जानकारी देखें। कुछ बदलना हो तो "बदलें" दबाएं।',
 
     wzFillNote:
-      'ℹ️ जब आप <b>फ़ॉर्म में भरें</b> दबाएंगे, सुगम आपके उत्तर वेबसाइट के खानों में डाल देगा। <b>सुगम कभी फ़ॉर्म जमा नहीं करता</b>। सबमिट बटन आप खुद दबाएंगे।',
+      'ℹ️ आपके चुने हुए विकल्प वेबसाइट पर लग चुके हैं। जब आप <b>फ़ॉर्म में भरें</b> दबाएंगे, सुगम आपके लिखे हुए उत्तर भी डाल देगा। <b>सुगम कभी फ़ॉर्म जमा नहीं करता</b>। सबमिट बटन आप खुद दबाएंगे।',
 
     wzFill: 'फ़ॉर्म में भरें ✓',
 
@@ -889,9 +897,17 @@ const SUGAM_TRANSLATIONS = {
     wzFileBody:
       'कोई वेब पेज आपके लिए फ़ाइल नहीं चुन सकता, और SUGAM आपकी फ़ाइलें कभी नहीं पढ़ता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट के अपने फ़ाइल चुनें बटन का उपयोग करें।',
     wzFileEnter: '📎 (फ़ाइल - वेबसाइट पर चुनें)',
+    wzCaptchaTitle: 'इसे वेबसाइट पर लिखें',
+    wzCaptchaBody:
+      'वेबसाइट तस्वीर में कुछ अक्षर या अंक दिखाती है, ताकि पता चले कि आप इंसान हैं। कृपया आगे बढ़ें। अंत में इन्हें वेबसाइट पर खुद लिखें।',
+    wzCaptchaEnter: '🔤 (तस्वीर वाला कोड - वेबसाइट पर लिखें)',
+    wzPleaseCheck: 'वेबसाइट ने ये उत्तर नहीं रखे। कृपया इन्हें पेज पर जाँचें:',
+    wzOtherFrame:
+      'इस पेज का फ़ॉर्म किसी दूसरी वेबसाइट का है, इसलिए SUGAM इसे यहाँ नहीं पढ़ सकता। फ़ॉर्म को अलग टैब में खोलें और फिर कोशिश करें।',
+    wzCannotRun: 'इस पेज पर उपलब्ध नहीं',
     wzCustomTitle: 'इसे वेबसाइट पर चुनें',
     wzCustomBody:
-      'यह वेबसाइट की अपनी ड्रॉपडाउन सूची है, इसलिए SUGAM आपके लिए नहीं चुन सकता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट पर खुद विकल्प चुनें।',
+      'यह वेबसाइट की अपनी सूची या कैलेंडर है, इसलिए SUGAM आपके लिए नहीं चुन सकता। कृपया विज़ार्ड में आगे बढ़ें। अंत में वेबसाइट पर खुद विकल्प चुनें।',
     wzCustomEnter: '👆 (वेबसाइट पर चुनें)',
     wzInvalidValue: '⚠️ यह सही नहीं लग रहा: {why}',
 

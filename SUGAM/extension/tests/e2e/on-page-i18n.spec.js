@@ -44,6 +44,7 @@ test('Form Wizard speaks Hindi, including the privacy and never-submit promises'
   }
   await page.locator('#sugam-curr-field').selectOption({ index: 1 });
   await page.locator('#wz-act-next').click();
+  await expect(page.locator('#sugam-wz-step-num')).toContainText('7 /'); // the page settles after a choice
   await page.locator('#sugam-curr-field').fill('751001');
   await page.locator('#wz-act-next').click();
   await page.locator('#wz-act-next').click(); // comments are optional

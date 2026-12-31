@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Real-world form</title>
+    <style>
+      .hidden { display: none; }
+      .pretty input { display: none; }
+    </style>
+  </head>
+  <body>
+    <form id="app">
+      <!-- Two options share one value, as on a real PAN form -->
+      <label>Application type<span>*</span>
+        <select id="type" name="type">
+          <option value="none">---- Please Select ----</option>
+          <option value="49A">New (Indian Citizen)</option>
+          <option value="49A">New (Indian Entity)</option>
+          <option value="CR">Correction</option>
+        </select>
+      </label>
+      <div class="hidden" id="only-correction">
+        <label for="oldno">Existing number</label><input id="oldno" name="oldno" />
+      </div>
+      <label for="state">State</label>
+      <select id="state" name="state">
+        <option value="">Select</option><option value="OD">Odisha</option><option value="KL">Kerala</option>
+      </select>
+      <label for="district">District</label>
+      <select id="district" name="district" disabled><option value="">Select</option></select>
+      <!-- Styled radios: the real inputs are display:none, the labels are visible -->
+      <fieldset class="pretty">
+        <legend>Gender</legend>
+        <input type="radio" name="gender" id="g1" value="F" /><label for="g1">Female</label>
+        <input type="radio" name="gender" id="g2" value="M" /><label for="g2">Male</label>
+      </fieldset>
+      <label for="nm">Full name</label><input id="nm" name="nm" autocomplete="off" />
+      <label for="std">Telephone STD code</label><input id="std" name="std" type="tel" maxlength="5" />
+      <label for="dob">Date of birth</label><input id="dob" name="dob" readonly />
+      <label for="captcha">Security code</label><input id="captcha" name="captcha" />
+      <button type="submit">Submit</button>
+    </form>
+    <select id="languageDropdown" onchange="void 0"><option>English</option><option>Hindi</option></select>
+    <script>
+      window.__submitCount = 0;
+      const $ = (id) => document.getElementById(id);
+      $('app').addEventListener('submit', (e) => { e.preventDefault(); window.__submitCount++; });
+      $('type').addEventListener('change', () =>
+        $('only-correction').classList.toggle('hidden', $('type').value !== 'CR'));
+      const D = { OD: ['Cuttack', 'Puri'], KL: ['Kochi'] };
+      $('state').addEventListener('change', () => {
+        $('district').innerHTML = '<option value="">Select</option>';
+        setTimeout(() => {
+          for (const d of D[$('state').value] || []) $('district').add(new Option(d, d));
+          $('district').disabled = false;
+        }, window.__slow || 300);
+      });
+      $('nm').addEventListener('blur', () => (window.__nameBlurred = $('nm').value));
+      // A site dialog library that pulls focus back whenever it leaves the page's own form
+      document.addEventListener('focusin', (e) => {
+        if (window.__stealFocus && !$('app').contains(e.target)) $('nm').focus();
+      });
+    </script>
+  </body>
+</html>
