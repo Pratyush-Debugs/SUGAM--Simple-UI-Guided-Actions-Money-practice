@@ -53,8 +53,23 @@ const SugamInjector = {
     }
   },
 
-  /** Injects SUGAM into the tab if it is not there yet. Returns true when SUGAM is running. */
-  async ensure(tabId) {
+  _starting: new Map(),
+
+  /**
+   * Injects SUGAM into the tab if it is not there yet. Returns true when SUGAM is running.
+   * Calls made while it is still starting share the same attempt: injecting twice would fail.
+   */
+  ensure(tabId) {
+    if (!this._starting.has(tabId)) {
+      this._starting.set(
+        tabId,
+        this._inject(tabId).finally(() => this._starting.delete(tabId))
+      );
+    }
+    return this._starting.get(tabId);
+  },
+
+  async _inject(tabId) {
     if (await this.isInjected(tabId)) return true;
     try {
       await chrome.scripting.insertCSS({ target: { tabId }, files: SUGAM_CONTENT_CSS });

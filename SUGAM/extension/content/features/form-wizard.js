@@ -31,27 +31,39 @@ SugamFeatures.formWizard = {
     });
   },
 
+  /** Questions SUGAM only points at: private details, files, CAPTCHAs and the site's own controls. */
+  isNoticeQuestion(q) {
+    return ['private', 'file', 'captcha', 'custom'].includes(q.kind);
+  },
+
   /** What the page currently holds for a question, in the shape the wizard stores answers. */
   currentAnswer(q) {
     const el = q.elements[0];
     if (q.kind === 'choice') {
-      const i = q.elements.findIndex((member) => member.checked);
+      const i = q.elements.findIndex(SugamFormModel.isChecked);
       return i >= 0 ? String(i) : undefined;
     }
     if (q.kind === 'multi') {
-      const picked = q.elements.map((member, i) => (member.checked ? String(i) : null)).filter((i) => i !== null);
+      const picked = q.elements
+        .map((member, i) => (SugamFormModel.isChecked(member) ? String(i) : null))
+        .filter((i) => i !== null);
       return picked.length ? picked : undefined;
     }
     if (q.kind === 'check') return el.checked ? 'yes' : undefined;
-    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom') return undefined;
+    if (this.isNoticeQuestion(q)) return undefined;
+    if (q.kind === 'select') {
+      // Kept as words: two options can share one value, and lists can be refilled by the site.
+      const option = el.selectedOptions[0];
+      return option && !SugamFormModel.isPlaceholderOption(option) ? SugamFormModel.text(option) : undefined;
+    }
     return el.value || undefined;
   },
 
   /** Puts an answer into the real page. Radios and checkboxes are ticked, their own values are never changed. */
   applyAnswer(q, answer) {
-    if (q.kind === 'private' || q.kind === 'file' || q.kind === 'custom' || answer === undefined) return;
+    if (this.isNoticeQuestion(q) || answer === undefined) return;
     const tick = (member, wanted) => {
-      if (member.checked !== wanted) member.click(); // a real click runs the site's own handlers
+      if (SugamFormModel.isChecked(member) !== wanted) member.click(); // a real click runs the site's own handlers
     };
     if (q.kind === 'choice') {
       const chosen = q.elements[Number(answer)];
@@ -61,9 +73,57 @@ SugamFeatures.formWizard = {
       q.elements.forEach((member, i) => tick(member, chosen.has(i)));
     } else if (q.kind === 'check') {
       tick(q.elements[0], answer === 'yes');
-    } else {
+    } else if (q.kind === 'select') {
+      const el = q.elements[0];
+      const option = SugamFormModel.selectOptions(el).find((o) => o.label === answer)?.element;
+      if (!option || option.selected) return; // setting it again could make the site clear later answers
+      option.selected = true;
+      this.announceChange(el);
+    } else if (q.elements[0].value !== answer) {
       this.setNativeValue(q.elements[0], answer);
     }
+  },
+
+  /** Did the page keep the answer? Some sites reject or rewrite what is put in a box. */
+  answerWasKept(q, answer) {
+    if (this.isNoticeQuestion(q) || answer === undefined || answer === '') return true;
+    const now = this.currentAnswer(q);
+    if (q.kind === 'check') return (now === 'yes') === (answer === 'yes');
+    if (Array.isArray(answer)) return String(now || '') === String([...answer]);
+    const plain = (v) =>
+      String(v ?? '')
+        .replace(/[^\p{L}\p{N}\p{M}]/gu, '')
+        .toLowerCase(); // sites add dashes, capitals
+    return plain(now) === plain(answer);
+  },
+
+  /** Waits until the page has stopped changing, e.g. while it loads districts for a chosen state. */
+  pageSettled(quiet = 450, limit = 4000) {
+    return new Promise((resolve) => {
+      let timer;
+      const done = () => {
+        observer.disconnect();
+        clearTimeout(timer);
+        clearTimeout(cap);
+        resolve();
+      };
+      const restart = (records) => {
+        if (records.every((r) => this.shadowHost?.contains(r.target))) return;
+        clearTimeout(timer);
+        timer = setTimeout(done, quiet);
+      };
+      const observer = new MutationObserver(restart);
+      const cap = setTimeout(done, limit);
+      for (const root of SugamFormModel.rootsOf(document)) {
+        observer.observe(root, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class', 'style', 'hidden', 'disabled']
+        });
+      }
+      timer = setTimeout(done, quiet);
+    });
   },
 
   /** An answer as words, for the "Check your answers" screen. */
@@ -81,13 +141,32 @@ SugamFeatures.formWizard = {
 
   setupFormWizardLauncher() {
     this.teardownFormWizardLauncher();
+    this.renderFormWizardLauncher();
+    // Many sites build their form after the page has loaded, so keep the button up to date.
+    let timer = null;
+    this.formWizardObserver = new MutationObserver((records) => {
+      if (timer || records.every((r) => this.shadowHost?.contains(r.target))) return;
+      timer = setTimeout(() => {
+        timer = null;
+        if (this.formWizardObserver && !this.wizardModalElem) this.renderFormWizardLauncher();
+      }, 1000);
+    });
+    this.formWizardObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  },
+
+  renderFormWizardLauncher() {
     const questions = this.detectFormQuestions();
+    if (this.formWizardPillElem?.isConnected && this.formWizardPillElem.dataset.count === String(questions.length))
+      return;
+    this.formWizardPillElem?.remove();
+    this.formWizardPillElem = null;
     // One lone box is almost always a search box or a cookie choice, not a form worth a wizard.
     if (questions.length < 2) return;
 
     const shadow = this.ensureShadowHost();
     const launcherPill = document.createElement('div');
     launcherPill.id = 'sugam-wz-pill';
+    launcherPill.dataset.count = String(questions.length);
     launcherPill.className = 'sugam-floating-wizard-pill pointer-all';
     launcherPill.setAttribute('role', 'button');
     launcherPill.setAttribute('tabindex', '0');
@@ -113,40 +192,49 @@ SugamFeatures.formWizard = {
   },
 
   teardownFormWizardLauncher() {
+    this.formWizardObserver?.disconnect();
+    this.formWizardObserver = null;
     if (this.formWizardPillElem) {
       this.formWizardPillElem.remove();
       this.formWizardPillElem = null;
     }
   },
 
-  teardownFormWizard() {
+  teardownFormWizard({ keepWizard = false } = {}) {
     this.teardownFormWizardLauncher();
+    if (keepWizard) return;
     if (this.wizardModalElem) {
       this.wizardModalElem.remove();
       this.wizardModalElem = null;
     }
   },
 
+  /** A small card near the top of the page, instead of a harsh alert. */
+  showWizardNotice(html) {
+    const shadow = this.ensureShadowHost();
+    shadow.querySelector('.sugam-wz-notice')?.remove();
+    const notice = document.createElement('div');
+    notice.className = 'sugam-wz-notice pointer-all';
+    notice.setAttribute('role', 'status');
+    notice.style.cssText =
+      'position:fixed; top:24px; left:50%; transform:translateX(-50%); width:min(440px, 92vw); padding:18px 20px;' +
+      'background:#FAF8F5; color:#29252D; border:2.5px solid #59366E; border-radius:14px; font-size:16px;' +
+      'line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,0.3); z-index:2147483646;';
+    notice.innerHTML = `
+      <strong style="color:#59366E;">📝 ${t('wzName')}</strong>
+      <div style="margin:6px 0 12px;">${html}</div>
+      <button class="sugam-badge-btn" id="sugam-notice-close" style="min-height:40px;">${t('close')}</button>
+    `;
+    shadow.appendChild(notice);
+    notice.querySelector('#sugam-notice-close').addEventListener('click', () => notice.remove());
+  },
+
   openFormWizard() {
-    const questions = this.detectFormQuestions();
+    let questions = this.detectFormQuestions();
 
     if (questions.length === 0) {
-      // Show friendly notification card instead of a harsh alert
-      const shadow = this.ensureShadowHost();
-      const notice = document.createElement('div');
-      notice.className = 'sugam-timer-banner pointer-all';
-      notice.style.top = '24px';
-      notice.style.left = '50%';
-      notice.style.right = 'auto';
-      notice.style.transform = 'translateX(-50%)';
-      notice.innerHTML = `
-        <div class="sugam-tb-title"><span>📝</span> ${t('wzName')}</div>
-        <div>${t('wzNoFields')}</div>
-        <button class="sugam-tb-btn" id="sugam-notice-close">${t('close')}</button>
-      `;
-      shadow.appendChild(notice);
-      notice.querySelector('#sugam-notice-close').addEventListener('click', () => notice.remove());
-      setTimeout(() => notice.remove(), 4000);
+      const foreign = SugamFormModel.hasForeignFrame(document);
+      this.showWizardNotice(t(foreign ? 'wzOtherFrame' : 'wzNoFields'));
       return;
     }
 
@@ -156,25 +244,47 @@ SugamFeatures.formWizard = {
 
     const shadow = this.ensureShadowHost();
     let currentStep = -1; // -1: "What you will need" start screen; 0..N-1: Questions; N: Review screen
-    const wizardData = {};
+    const answers = {}; // by question key, so an answer stays with its question when the page changes
 
-    // Restore saved draft for this page if available
-    const draftKey = 'sugam_wz_draft_' + window.location.pathname;
-    try {
-      chrome.storage.local.get([draftKey], (res) => {
-        if (res?.[draftKey]) {
-          Object.assign(wizardData, res[draftKey]);
-        }
+    // Start from what the page already holds, then add a saved draft for this page if there is one.
+    const readPage = () => {
+      questions.forEach((q) => {
+        const current = this.currentAnswer(q);
+        if (current !== undefined && answers[q.key] === undefined) answers[q.key] = current;
       });
+    };
+    readPage();
+    const draftKey = 'sugam_wz_answers_' + window.location.pathname;
+    try {
+      chrome.storage.local.get([draftKey], (res) => Object.assign(answers, res?.[draftKey]));
+      chrome.storage.local.remove('sugam_wz_draft_' + window.location.pathname); // older, less reliable format
     } catch {
       /* storage unavailable: start without a saved draft */
     }
 
-    // Pre-populate with any current values from the real inputs
-    questions.forEach((q, idx) => {
-      const current = this.currentAnswer(q);
-      if (current !== undefined && wizardData[idx] === undefined) wizardData[idx] = current;
-    });
+    const close = () => {
+      container.remove();
+      if (this.wizardModalElem === container) this.wizardModalElem = null;
+    };
+    const isOpen = () => this.wizardModalElem === container && container.isConnected;
+
+    /**
+     * Puts one chosen option on the page straight away, then looks at the form again. Choosing a state
+     * loads its districts, and choosing a form type shows or hides other questions.
+     */
+    const applyChoice = async (q) => {
+      const answer = answers[q.key];
+      if (!['select', 'choice', 'multi', 'check'].includes(q.kind) || answer === undefined) return;
+      if (this.answerWasKept(q, answer)) return;
+      this.applyAnswer(q, answer);
+      await this.pageSettled();
+      if (isOpen()) lookAgain();
+    };
+    const lookAgain = () => {
+      const found = this.detectFormQuestions();
+      if (found.length) questions = found;
+      readPage();
+    };
 
     const container = document.createElement('div');
     container.id = 'sugam-wizard-modal';
@@ -382,22 +492,49 @@ SugamFeatures.formWizard = {
     this.wizardModalElem = container;
 
     // Close handler
-    container.querySelector('#sugam-wz-close').addEventListener('click', () => {
-      container.remove();
-      this.wizardModalElem = null;
+    container.querySelector('#sugam-wz-close').addEventListener('click', close);
+
+    // Typing and focus in the wizard stay in the wizard. Some sites watch every key press, and pop-up
+    // libraries pull the cursor back to their own form.
+    ['keydown', 'keyup', 'keypress', 'input', 'change', 'focusin', 'focusout'].forEach((name) => {
+      container.addEventListener(name, (e) => {
+        if (!(e.altKey && e.shiftKey)) e.stopPropagation(); // SUGAM's own shortcuts still work
+      });
+    });
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('#sugam-curr-field:not(textarea), .sugam-wz-choice input')) {
+        e.preventDefault();
+        container.querySelector('#wz-act-next')?.click();
+      }
+      if (e.key !== 'Tab') return;
+      const stops = Array.from(container.querySelectorAll('button, input, select, textarea')).filter(
+        (el) => !el.disabled && el.offsetWidth
+      );
+      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (e.target === edge) {
+        e.preventDefault();
+        (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+      }
     });
 
     // Field validation helper
-    const validateCurrentField = (el, val) => {
+    const validateCurrentField = (q, val) => {
+      const el = q.elements[0];
+      const names = `${el.name} ${el.id} ${q.label}`;
       const type = (el.type || 'text').toLowerCase();
       const pattern = el.getAttribute('pattern') || '';
       const value = (val || '').trim();
 
-      if (el.required && !value) {
+      if (q.required && !value) {
         return { ok: false, msg: t('wzRequired') };
       }
 
-      if (type === 'tel' || pattern.includes('[0-9]{10}') || /phone|mobile/i.test(el.name + ' ' + el.id)) {
+      // An STD or country code, a landline or an extension is not a 10-digit mobile number.
+      const shortNumber =
+        /\b(std|isd|ext|extension|landline|area|country)\b|code/i.test(names) ||
+        (el.maxLength > 0 && el.maxLength < 10);
+      const isMobile = type === 'tel' || pattern.includes('[0-9]{10}') || /phone|mobile/i.test(`${el.name} ${el.id}`);
+      if (isMobile && !shortNumber) {
         const digits = value.replace(/\D/g, '');
         if (value && digits.length < 10) {
           const diff = 10 - digits.length;
@@ -408,13 +545,13 @@ SugamFeatures.formWizard = {
         }
       }
 
-      if (type === 'email' || /email/i.test(el.name + ' ' + el.id)) {
+      if (type === 'email' || /email/i.test(`${el.name} ${el.id}`)) {
         if (value && (!value.includes('@') || !value.includes('.'))) {
           return { ok: false, msg: t('wzEmail') };
         }
       }
 
-      if (/pincode|postal|zip/i.test(el.name + ' ' + el.id)) {
+      if (/pincode|postal|zip/i.test(`${el.name} ${el.id}`)) {
         const digits = value.replace(/\D/g, '');
         if (value && digits.length < 6) {
           return {
@@ -481,7 +618,7 @@ SugamFeatures.formWizard = {
         stepNum.textContent = t('wzStartStep');
         progressFill.style.width = '5%';
 
-        const requiredItems = questions.filter((q) => q.required || q.kind === 'private');
+        const requiredItems = questions.filter((q) => q.kind !== 'captcha' && (q.required || q.kind === 'private'));
         let reqListHtml = '';
         if (requiredItems.length > 0) {
           reqListHtml = `
@@ -514,10 +651,8 @@ SugamFeatures.formWizard = {
           currentStep = 0;
           renderCurrentScreen();
         });
-        container.querySelector('#wz-act-cancel').addEventListener('click', () => {
-          container.remove();
-          this.wizardModalElem = null;
-        });
+        container.querySelector('#wz-act-cancel').addEventListener('click', close);
+        setTimeout(() => container.querySelector('#wz-act-start')?.focus(), 50);
         return;
       }
 
@@ -528,14 +663,16 @@ SugamFeatures.formWizard = {
 
         let reviewItemsHtml = '';
         questions.forEach((q, idx) => {
-          const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
-          const answered = this.answerText(q, wizardData[idx]);
+          const isNotice = this.isNoticeQuestion(q);
+          const answered = this.answerText(q, answers[q.key]);
           const val = isNotice
             ? q.kind === 'file'
               ? t('wzFileEnter')
-              : q.kind === 'custom'
-                ? t('wzCustomEnter')
-                : t('wzPrivateEnter')
+              : q.kind === 'captcha'
+                ? t('wzCaptchaEnter')
+                : q.kind === 'custom'
+                  ? t('wzCustomEnter')
+                  : t('wzPrivateEnter')
             : answered
               ? esc(answered)
               : `<em>${t('wzNotAnswered')}</em>`;
@@ -578,26 +715,36 @@ SugamFeatures.formWizard = {
           renderCurrentScreen();
         });
 
-        container.querySelector('#wz-act-fill').addEventListener('click', () => {
-          // Write values to real page inputs using native setters
-          questions.forEach((q, idx) => this.applyAnswer(q, wizardData[idx]));
-
-          container.remove();
-          this.wizardModalElem = null;
-
-          // Highlight real form on page and scroll to submit
-          const realSubmit =
-            document.querySelector('button[type="submit"], input[type="submit"]') ||
-            questions[questions.length - 1].elements.slice(-1)[0];
-          if (realSubmit) {
-            realSubmit.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            realSubmit.style.outline = '4px solid #59366E';
-            realSubmit.style.outlineOffset = '4px';
-            realSubmit.focus();
+        container.querySelector('#wz-act-fill').addEventListener('click', async (e) => {
+          e.currentTarget.disabled = true;
+          // Choices first: they can add, refill or clear other boxes. Typed answers go in last.
+          for (let i = 0; i < questions.length && isOpen(); i++) await applyChoice(questions[i]);
+          if (!isOpen()) return;
+          questions.forEach((q) => this.applyAnswer(q, answers[q.key]));
+          close();
+          try {
+            chrome.storage.local.remove(draftKey); // finished: nothing needs to stay saved
+          } catch {
+            /* storage unavailable: nothing was saved */
           }
 
-          // Announcement
+          // Show the real form and its own submit button. The person presses it, never SUGAM.
+          const last = questions[questions.length - 1].elements.slice(-1)[0];
+          const submit = 'button[type="submit"], input[type="submit"], button:not([type])';
+          const target = last.closest('form')?.querySelector(submit) || last;
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.style.outline = '4px solid #59366E';
+          target.style.outlineOffset = '4px';
+          target.focus();
           this.announceToScreenReader(t('wizardDoneHandoff'));
+
+          // Be honest about anything the site did not keep.
+          await this.pageSettled(300, 1500);
+          const lost = this.detectFormQuestions().filter((q) => !this.answerWasKept(q, answers[q.key]));
+          if (lost.length) {
+            const items = lost.map((q) => `<li>${esc(q.label)}</li>`).join('');
+            this.showWizardNotice(`${t('wzPleaseCheck')}<ul style="padding-left:20px;">${items}</ul>`);
+          }
         });
         return;
       }
@@ -606,14 +753,13 @@ SugamFeatures.formWizard = {
       const q = questions[currentStep];
       const el = q.elements[0];
       const label = q.label;
-      const isNotice = q.kind === 'private' || q.kind === 'file' || q.kind === 'custom';
+      const isNotice = this.isNoticeQuestion(q);
       const isChoiceKind = q.kind === 'choice' || q.kind === 'multi' || q.kind === 'check';
       const tag = (el.tagName || '').toLowerCase();
       const type = (el.type || 'text').toLowerCase();
-      const placeholder =
-        el.placeholder || (el.getAttribute('autocomplete') ? `Example for ${el.getAttribute('autocomplete')}` : '');
-      const saved = wizardData[currentStep];
-      const val = isChoiceKind ? '' : (saved ?? el.value ?? '');
+      const placeholder = el.placeholder || '';
+      const saved = answers[q.key];
+      const val = isChoiceKind || isNotice ? '' : (saved ?? el.value ?? '');
 
       const pct = Math.round(((currentStep + 1) / questions.length) * 100);
       stepNum.textContent = t('wizardStepOf', { current: currentStep + 1, total: questions.length });
@@ -645,6 +791,8 @@ SugamFeatures.formWizard = {
         inputWidgetHtml = noticeCard(`🔒 ${t('wzPrivateTitle')}`, t('wzPrivateBody'));
       } else if (q.kind === 'file') {
         inputWidgetHtml = noticeCard(`📎 ${t('wzFileTitle')}`, t('wzFileBody'));
+      } else if (q.kind === 'captcha') {
+        inputWidgetHtml = noticeCard(`🔤 ${t('wzCaptchaTitle')}`, t('wzCaptchaBody'));
       } else if (q.kind === 'custom') {
         inputWidgetHtml = noticeCard(`👆 ${t('wzCustomTitle')}`, t('wzCustomBody'));
       } else if (q.kind === 'choice') {
@@ -664,14 +812,14 @@ SugamFeatures.formWizard = {
           choiceRow('radio', 'sugam-choice', 'no', t('wzNo'), saved === 'no');
         inputWidgetHtml = `<fieldset class="sugam-wz-choices" id="sugam-curr-choice">${rows}</fieldset>`;
       } else if (tag === 'select') {
-        // Replicate select options
-        const optionsHtml = Array.from(el.options)
-          .map(
-            (opt) => `
-          <option value="${esc(opt.value)}" ${opt.value === val ? 'selected' : ''}>${esc(opt.text)}</option>
-        `
-          )
-          .join('');
+        // The same list as the page, but its "Please select" line is never taken as an answer.
+        const optionsHtml =
+          `<option value="">${esc(t('wzChooseOne'))}</option>` +
+          SugamFormModel.selectOptions(el)
+            .map(
+              (o) => `<option value="${esc(o.label)}" ${o.label === saved ? 'selected' : ''}>${esc(o.label)}</option>`
+            )
+            .join('');
         inputWidgetHtml = `
           <select class="sugam-wz-select" id="sugam-curr-field">${optionsHtml}</select>
         `;
@@ -704,7 +852,7 @@ SugamFeatures.formWizard = {
       footerBtns.innerHTML = `
         <button class="sugam-wz-btn-link" id="wz-act-save-later">${esc(t('wzSaveLater'))}</button>
         <div style="display:flex; gap:10px;">
-          <button class="sugam-wz-btn sugam-wz-btn-secondary" id="wz-act-prev" ${currentStep === 0 ? 'style="display:none;"' : ''}>← Back</button>
+          <button class="sugam-wz-btn sugam-wz-btn-secondary" id="wz-act-prev" ${currentStep === 0 ? 'style="display:none;"' : ''}>← ${t('back')}</button>
           <button class="sugam-wz-btn sugam-wz-btn-primary" id="wz-act-next">
             ${currentStep === questions.length - 1 ? t('wzReviewAnswers') : t('wzNextQuestion')}
           </button>
@@ -728,6 +876,18 @@ SugamFeatures.formWizard = {
         return currentInput ? currentInput.value : undefined;
       };
 
+      if (q.kind === 'select' && SugamFormModel.selectOptions(el).length === 0) {
+        // The site is still loading this list (districts for a state): show it as soon as it arrives.
+        const waiting = new MutationObserver(() => {
+          if (!currentInput.isConnected) waiting.disconnect();
+          else if (SugamFormModel.selectOptions(el).length) {
+            waiting.disconnect();
+            renderCurrentScreen();
+          }
+        });
+        waiting.observe(el, { childList: true, subtree: true });
+      }
+
       if (micBtn && currentInput) {
         micBtn.addEventListener('click', () => startDictation(currentInput, micBtn));
       }
@@ -736,7 +896,7 @@ SugamFeatures.formWizard = {
         setTimeout(() => currentInput.focus(), 50);
 
         currentInput.addEventListener('input', () => {
-          const check = validateCurrentField(el, currentInput.value);
+          const check = validateCurrentField(q, currentInput.value);
           if (!check.ok) {
             hintEl.textContent = check.msg;
             hintEl.className = 'sugam-val-hint error';
@@ -749,41 +909,50 @@ SugamFeatures.formWizard = {
         setTimeout(() => (choiceBox.querySelector('input:checked') || choiceBox.querySelector('input'))?.focus(), 50);
       }
 
-      // Navigation actions
-      container.querySelector('#wz-act-next').addEventListener('click', () => {
-        if (choiceBox) {
-          const answer = readAnswer();
-          const nothing = answer === undefined || (Array.isArray(answer) && answer.length === 0);
-          if (q.required && nothing) {
-            hintEl.textContent = t('wzChooseRequired');
-            hintEl.className = 'sugam-val-hint error';
-            return;
-          }
-          wizardData[currentStep] = nothing ? undefined : answer;
-        } else if (currentInput && !isNotice) {
-          const check = validateCurrentField(el, currentInput.value);
-          if (!check.ok) {
-            hintEl.textContent = check.msg;
-            hintEl.className = 'sugam-val-hint error';
-            currentInput.focus();
-            return;
-          }
-          wizardData[currentStep] = currentInput.value;
-        }
-        currentStep++;
-        renderCurrentScreen();
-      });
+      const showError = (msg) => {
+        hintEl.textContent = msg;
+        hintEl.className = 'sugam-val-hint error';
+        (currentInput || choiceBox?.querySelector('input'))?.focus();
+      };
 
       const rememberAnswer = () => {
         if (isNotice) return;
         const answer = readAnswer();
-        if (choiceBox) {
-          const nothing = answer === undefined || (Array.isArray(answer) && answer.length === 0);
-          wizardData[currentStep] = nothing ? undefined : answer;
-        } else if (answer !== undefined) {
-          wizardData[currentStep] = answer;
-        }
+        const nothing = answer === undefined || answer.length === 0;
+        answers[q.key] = nothing && (choiceBox || q.kind === 'select') ? undefined : answer;
       };
+
+      // Navigation actions
+      container.querySelector('#wz-act-next').addEventListener('click', async (e) => {
+        const nextBtn = e.currentTarget;
+        if (nextBtn.disabled) return;
+        if (!isNotice) {
+          const answer = readAnswer();
+          if (q.required && (choiceBox || q.kind === 'select') && !answer?.length) {
+            showError(t('wzChooseRequired'));
+            return;
+          }
+          if (currentInput && q.kind !== 'select') {
+            const check = validateCurrentField(q, answer);
+            if (!check.ok) {
+              showError(check.msg);
+              return;
+            }
+          }
+        }
+        rememberAnswer();
+        const order = questions.map((item) => item.key);
+        nextBtn.disabled = true;
+        await applyChoice(q);
+        if (!isOpen()) return;
+        lookAgain(); // a slow site may have added questions since the last look
+        // Carry on after this question, or after the nearest earlier one if the site took it away.
+        const now = questions.map((item) => item.key);
+        const nearest = order.slice(0, order.indexOf(q.key) + 1).findLast((key) => now.includes(key));
+        const at = now.indexOf(nearest);
+        currentStep = at + 1;
+        renderCurrentScreen();
+      });
 
       container.querySelector('#wz-act-prev').addEventListener('click', () => {
         rememberAnswer();
@@ -797,12 +966,11 @@ SugamFeatures.formWizard = {
         rememberAnswer();
         // Save locally
         try {
-          chrome.storage.local.set({ [draftKey]: wizardData });
+          chrome.storage.local.set({ [draftKey]: answers });
         } catch {
           /* storage unavailable: the draft is simply not saved */
         }
-        container.remove();
-        this.wizardModalElem = null;
+        close();
         alert(t('wzSaved'));
       });
     };
@@ -828,7 +996,15 @@ SugamFeatures.formWizard = {
     } else {
       element.value = value;
     }
-    element.dispatchEvent(new Event('input', { bubbles: true }));
-    element.dispatchEvent(new Event('change', { bubbles: true }));
+    this.announceChange(element);
+  },
+
+  /** Tells the site a box has changed, as if a person had used it. Many sites check a box when it is left. */
+  announceChange(element) {
+    element.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    element.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    if (element.tagName === 'SELECT') element.dispatchEvent(new Event('chosen:updated', { bubbles: true }));
+    element.dispatchEvent(new FocusEvent('blur'));
+    element.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
   }
 };

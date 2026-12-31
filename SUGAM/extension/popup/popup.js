@@ -259,6 +259,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       let nextVal = !settings[feature].enabled;
+      // The Form Wizard tile always opens the wizard. Its button on pages is switched off under ⚙️.
+      if (feature === 'formWizard') nextVal = true;
       if (feature === 'translate' && nextVal) {
         nextVal = await prepareTranslation(settings.translate?.targetLanguage || 'hi');
       }
@@ -267,9 +269,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Special action triggers
       if (feature === 'readAloud' && nextVal) {
         notifyContentScript('TRIGGER_READ_ALOUD');
-      } else if (feature === 'formWizard' && nextVal) {
-        notifyContentScript('TRIGGER_FORM_WIZARD');
-        setTimeout(() => window.close(), 150);
       } else if (feature === 'summariser') {
         if (nextVal) {
           // Opening the panel must happen straight after the click, before anything slow.
@@ -284,7 +283,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       await SugamStorage.saveSettings(settings);
       updateTilesUI();
-      notifyContentScript('SETTINGS_UPDATED', { settings });
+      const updated = notifyContentScript('SETTINGS_UPDATED', { settings });
+
+      if (feature === 'formWizard') {
+        // Wait for the page to answer before closing: on a slow page SUGAM may still be starting.
+        await updated;
+        await openFormWizardOnPage();
+        return;
+      }
 
       const titleEl = tile.querySelector('.tile-title');
       const titleText = titleEl ? titleEl.textContent : feature;
@@ -292,6 +298,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       announce(`${titleText} is now ${stateWord}`);
     });
   });
+
+  async function openFormWizardOnPage() {
+    const reply = await notifyContentScript('TRIGGER_FORM_WIZARD');
+    if (reply) {
+      window.close();
+      return;
+    }
+    const status = document.getElementById('status-formwizard');
+    if (status) status.textContent = SugamI18n.get('wzCannotRun');
+    announce(SugamI18n.get('wzCannotRun'));
+  }
 
   // Modal helpers
   function showModal(id) {
@@ -899,6 +916,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         ${workHeaderHtml}
         <div class="form-group">
           <label class="checkbox-row">
+            <input type="checkbox" id="chk-wizard-button">
+            <span>Show the Form Wizard button on pages with a form</span>
+          </label>
+          <label class="checkbox-row">
             <input type="checkbox" id="chk-wizard-speak">
             <span>Read each question aloud automatically</span>
           </label>
@@ -918,6 +939,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const chkChunk = body.querySelector('#chk-wizard-chunk');
       const btnWz = body.querySelector('#btn-launch-wz-direct');
 
+      const chkButton = document.getElementById('chk-wizard-button');
+      if (chkButton) {
+        chkButton.checked = Boolean(settings.formWizard?.enabled);
+        chkButton.addEventListener('change', async (e) => {
+          settings.formWizard.enabled = e.target.checked;
+          await SugamStorage.saveSettings(settings);
+          updateTilesUI();
+          notifyContentScript('SETTINGS_UPDATED', { settings });
+        });
+      }
       if (chkSpeak) {
         chkSpeak.checked = Boolean(settings.formWizard?.speakQuestions);
         chkSpeak.addEventListener('change', async (e) => {
@@ -935,10 +966,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
       if (btnWz) {
-        btnWz.addEventListener('click', async () => {
-          await notifyContentScript('TRIGGER_FORM_WIZARD');
-          setTimeout(() => window.close(), 100);
-        });
+        btnWz.addEventListener('click', openFormWizardOnPage);
       }
     } else if (feature === 'translate') {
       body.innerHTML = `
