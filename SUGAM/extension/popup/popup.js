@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Feature to Settings Key Mapping
   const featureKeyMap = {
-    timerFreeze: 'timerFreeze',
+    stillPage: 'stillPage',
     dyslexiaFont: 'dyslexiaFont',
     readingRuler: 'readingRuler',
     bionicRead: 'bionicRead',
@@ -169,12 +169,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (elTagline) elTagline.textContent = SugamI18n.get('appSubtitle');
     if (elComfort) elComfort.textContent = SugamI18n.get('comfortSettings');
     if (elMaster) elMaster.textContent = SugamI18n.get('turnOffAll');
-    if (elCalm) elCalm.textContent = SugamI18n.get('iNeedAMoment');
+    if (elCalm) elCalm.textContent = SugamI18n.get('takeABreak');
     if (elHelp) elHelp.textContent = SugamI18n.get('help');
 
     // Tile labels
     const tileIds = [
-      ['txt-tile-timer', 'tileTimer'],
+      ['txt-tile-still', 'tileStill'],
       ['txt-tile-font', 'tileFont'],
       ['txt-tile-ruler', 'tileRuler'],
       ['txt-tile-bionic', 'tileBionic'],
@@ -285,6 +285,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateTilesUI();
       const updated = notifyContentScript('SETTINGS_UPDATED', { settings });
 
+      if (feature === 'stillPage' && nextVal) {
+        // Its note appears on the page, under this popup.
+        await updated;
+        window.close();
+        return;
+      }
+
       if (feature === 'formWizard') {
         // Wait for the page to answer before closing: on a slow page SUGAM may still be starting.
         await updated;
@@ -343,7 +350,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 6. Calm Moment Trigger ("I need a moment")
+  // 6. Calm Moment Trigger ("Take a break")
   function loadCalmMomentPopupUI() {
     const title = document.getElementById('modal-calm-title');
     const sub = document.getElementById('txt-calm-sub');
@@ -406,13 +413,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       lineSpacingVal.textContent = lineSpacingSlider.value;
     }
 
-    const chkPauseMedia = document.getElementById('chk-pause-media');
-    const chkStopAnimations = document.getElementById('chk-stop-animations');
     const chkHidePopups = document.getElementById('chk-hide-popups');
     const chkLeftAlign = document.getElementById('chk-left-align');
 
-    if (chkPauseMedia) chkPauseMedia.checked = vc.pauseMedia !== false;
-    if (chkStopAnimations) chkStopAnimations.checked = vc.stopAnimations !== false;
     if (chkHidePopups) chkHidePopups.checked = vc.hidePopups !== false;
     if (chkLeftAlign) chkLeftAlign.checked = vc.leftAlign !== false;
 
@@ -459,8 +462,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   const chkMap = {
-    'chk-pause-media': 'pauseMedia',
-    'chk-stop-animations': 'stopAnimations',
     'chk-hide-popups': 'hidePopups',
     'chk-left-align': 'leftAlign'
   };
@@ -590,9 +591,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Work summaries (plain 5th-grade explanation for cognitive accessibility)
     const workDescriptions = {
-      timerFreeze: {
-        title: '⏳ Take Your Time (Timer Freeze)',
-        work: 'Websites often use ticking countdown clocks to create urgency, causing panic and rushed mistakes. This helper detects visible countdowns, translates them into calm, clear words (e.g. "You have about 5 minutes"), and can save your form drafts automatically so you never lose your progress.'
+      stillPage: {
+        title: `✋ ${SugamI18n.get('tileStill')}`,
+        work: SugamI18n.get('stillAbout')
       },
       dyslexiaFont: {
         title: '🔤 Dyslexia-Friendly Font',
@@ -651,54 +652,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     `;
 
-    if (feature === 'timerFreeze') {
+    if (feature === 'stillPage') {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-timer-level" class="group-label">Timer Assistance Level</label>
-          <select id="sel-timer-level" class="form-control-select">
-            <option value="1">Level 1: Plain words countdown banner (Calm wording - Recommended)</option>
-            <option value="2">Level 2: Pause web countdown timers (Opt-in on non-financial forms)</option>
-          </select>
-        </div>
-        <div class="form-group">
           <label class="checkbox-row">
-            <input type="checkbox" id="chk-timer-alerts">
-            <span>Warn me gently before a page session expires</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-timer-autosave">
-            <span>Automatically save typed form answers to prevent work loss</span>
+            <input type="checkbox" id="chk-still-autosave">
+            <span>${SugamI18n.get('stillAutoSave')}</span>
           </label>
         </div>
-        <div class="info-callout privacy">
-          🔒 <b>Safety Guarantee:</b> Real banking timers and OTP countdowns are never paused for your security.
-        </div>
+        <div class="info-callout privacy">🔒 ${SugamI18n.get('stillSafety')}</div>
       `;
-      const selLevel = body.querySelector('#sel-timer-level');
-      const chkAlerts = body.querySelector('#chk-timer-alerts');
-      const chkAutosave = body.querySelector('#chk-timer-autosave');
-
-      if (selLevel) {
-        selLevel.value = settings.timerFreeze?.level || 1;
-        selLevel.addEventListener('change', async (e) => {
-          settings.timerFreeze.level = parseInt(e.target.value, 10);
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkAlerts) {
-        chkAlerts.checked = settings.timerFreeze?.sessionAlerts !== false;
-        chkAlerts.addEventListener('change', async (e) => {
-          settings.timerFreeze.sessionAlerts = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
+      const chkAutosave = body.querySelector('#chk-still-autosave');
       if (chkAutosave) {
-        chkAutosave.checked = settings.timerFreeze?.autoSaveForms !== false;
+        chkAutosave.checked = settings.stillPage.autoSaveForms !== false;
         chkAutosave.addEventListener('change', async (e) => {
-          settings.timerFreeze.autoSaveForms = e.target.checked;
+          settings.stillPage.autoSaveForms = e.target.checked;
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });

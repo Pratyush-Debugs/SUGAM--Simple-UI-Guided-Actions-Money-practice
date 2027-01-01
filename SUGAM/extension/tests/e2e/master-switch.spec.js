@@ -14,14 +14,12 @@ const ALL_HELPERS = {
     leftAlign: true,
     maxLineLength: 60,
     colorTheme: 'dark',
-    pauseMedia: true,
-    stopAnimations: true,
     hidePopups: true
   },
   dyslexiaFont: { enabled: true, fontFamily: 'OpenDyslexic', applySpacing: true },
   readingRuler: { enabled: true, height: 70, dimmingStrength: 0.45 },
   bionicRead: { enabled: true, strength: 'medium' },
-  timerFreeze: { enabled: true, level: 1 }
+  stillPage: { enabled: true }
 };
 
 test('turning SUGAM off leaves the page exactly as the site rendered it', async ({ page, server, sugam }) => {

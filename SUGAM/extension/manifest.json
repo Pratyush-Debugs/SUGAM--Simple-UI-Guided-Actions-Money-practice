@@ -29,7 +29,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["content/timer-pause-mainworld.js", "fonts/*.woff2"],
+      "resources": ["fonts/*.woff2"],
       "matches": ["<all_urls>"]
     }
   ],
@@ -47,7 +47,7 @@
         "default": "Alt+Shift+M",
         "mac": "Alt+Shift+M"
       },
-      "description": "I need a moment (Calm screen)"
+      "description": "Take a break (quiet screen)"
     }
   },
   "optional_host_permissions": ["<all_urls>"]

@@ -142,7 +142,7 @@ async function runTests() {
       assert(SugamI18n.get('turnOffAll'), 'Master switch label must be translated');
       assert(SugamI18n.get('disclaimerComputer'), 'Computer summary disclaimer must exist');
       assert(SugamI18n.get('disclaimerTranslation'), 'Translation disclaimer must exist');
-      assert(SugamI18n.get('disclaimerTimer'), 'Timer pause disclaimer must exist');
+      assert(SugamI18n.get('clockRealNote'), 'Time limit note must exist');
       assert(SugamI18n.get('upiRuleNeverPinToReceive'), 'Never PIN to receive rule must exist');
     }
   });
@@ -226,7 +226,7 @@ async function runTests() {
       textContent: '',
       setAttribute: () => {},
       classList: { add: () => {}, remove: () => {}, toggle: () => {} },
-      dataset: { feature: 'timerFreeze', lang: 'en', close: 'modal-comfort' },
+      dataset: { feature: 'stillPage', lang: 'en', close: 'modal-comfort' },
       addEventListener: (evt, fn) => {},
       querySelector: () => mockEl,
       closest: () => mockEl

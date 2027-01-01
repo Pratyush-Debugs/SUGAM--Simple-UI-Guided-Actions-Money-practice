@@ -22,15 +22,14 @@ const SUGAM_TRANSLATIONS = {
     disclaimerComputer:
       'This summary is made by a computer and may have mistakes. Check the original for money, health and legal information.',
     disclaimerTranslation: 'Computer translation. Check amounts and dates in the original.',
-    disclaimerTimer: "SUGAM paused the on-screen clock. The website's own clock may still run.",
     disclaimerBionic: 'Some people find this easier. Studies have not shown it makes reading faster for most people.',
     floatingTurnOff: 'SUGAM is on: Turn off',
     neverOnThisSite: 'Never run on this site',
     siteDisabled: 'SUGAM is turned off for this site.',
 
     // Tiles
-    tileTimer: 'Take your time',
-    tileTimerDesc: 'Pause panic timers and read countdowns in plain words.',
+    tileStill: 'Stop the movement',
+    tileStillDesc: 'Nothing on the page moves by itself, and ticking clocks are put in plain words.',
     tileFont: 'Dyslexia font',
     tileFontDesc: 'Clean letter shapes and friendly spacing.',
     tileRuler: 'Reading ruler',
@@ -55,7 +54,7 @@ const SUGAM_TRANSLATIONS = {
     tileWhereWasIDesc: 'Remembers your page and task when you take a break.',
 
     // Calm Moment
-    iNeedAMoment: 'I need a moment',
+    takeABreak: 'Take a break',
     calmTitle: 'You are safe.',
     calmSubtitle: 'Nothing has been sent. Take all the time you need.',
     breatheIn: 'Breathe in slowly...',
@@ -350,11 +349,44 @@ const SUGAM_TRANSLATIONS = {
 
     calmCallName: 'Call {name} ({phone})',
 
-    timerMinutesLeft: 'You have about <b>{minutes} minutes</b> left on this page. Take your time.',
-    timerOneMinuteLeft: 'You have about <b>1 minute</b> left on this page. Take your time.',
-    timerLessThanMinute: 'Less than a minute is left on this page. Take your time.',
-    timerEnded: 'The timer on this page has reached zero. Take a breath. You can ask for help if you need it.',
-    timerHoursLeft: 'You have about <b>{hours} h {minutes} min</b> left on this page. Take your time.',
+    timerMinutesLeft: 'About {minutes} minutes left.',
+    timerOneMinuteLeft: 'About 1 minute left.',
+    timerLessThanMinute: 'Less than a minute left.',
+    timerEnded: 'This clock has reached zero.',
+    timerHoursLeft: 'About {hours} h {minutes} min left.',
+
+    timerOneDayLeft: 'About 1 day left.',
+    timerDaysLeft: 'About {days} days left.',
+    dayToday: 'today',
+    dayTomorrow: 'tomorrow',
+    dayOn: 'on {date}',
+    clockEnds: 'Ends {day}',
+    clockCovered: 'Clock covered',
+    clockRealNote: 'The site may have set this limit, so its clock stays in view.',
+    clockRealCovered: 'The site may have set this limit. Its clock is covered, and comes back at 2 minutes.',
+    clockSaleNote: 'The shop says this offer ends {day}. You can take your time and compare.',
+    clockEventNote: 'This countdown ends {day}.',
+    clockUnreadNote: 'The site has a ticking clock here. It is covered.',
+    clockShow: "Show the site's clock",
+    clockCover: 'Cover the clock',
+    coverShow: 'Show',
+    coverAdvert: 'Moving advert covered.',
+    coverMoving: 'Moving part covered.',
+    stillWorking: 'Checking what moves on this page...',
+    stillNothing: 'Nothing is moving on this part of the page.',
+    stillOne: 'Stopped 1 moving thing.',
+    stillMany: 'Stopped {n} moving things.',
+    stillLeftOne: '1 is still moving.',
+    stillLeftMany: '{n} are still moving.',
+    stillCannotLook: 'SUGAM could not check the screen here, so something may still move.',
+    stillUndo: 'Let it move again',
+    stillRefreshNote:
+      'Some parts will move again only after the page is refreshed. Anything you typed on it may be lost.',
+    stillRefresh: 'Refresh the page',
+    stillAbout:
+      'Stops banners, adverts, videos and pictures that move by themselves. A ticking sale clock is covered and put in plain words. A real time limit stays in view.',
+    stillAutoSave: 'Save my typed form answers on this device',
+    stillSafety: 'On bank, payment and OTP pages, clocks are never touched.',
 
     wzName: 'Form Wizard',
 
@@ -484,7 +516,6 @@ const SUGAM_TRANSLATIONS = {
     disclaimerComputer:
       'यह सारांश कंप्यूटर द्वारा बनाया गया है और इसमें गलतियां हो सकती हैं। पैसे, स्वास्थ्य और कानूनी जानकारी के लिए मूल पेज अवश्य देखें।',
     disclaimerTranslation: 'कंप्यूटर अनुवाद। मूल पेज में राशि और तारीखों की जांच करें।',
-    disclaimerTimer: 'सुगम ने स्क्रीन की घड़ी रोकी है। वेबसाइट की अपनी घड़ी अभी भी चल सकती है।',
     disclaimerBionic:
       'कुछ लोगों को यह आसान लगता है। अध्ययनों में यह साबित नहीं हुआ है कि इससे सभी की पढ़ने की गति बढ़ती है।',
     floatingTurnOff: 'सुगम चालू है: बंद करें',
@@ -492,8 +523,8 @@ const SUGAM_TRANSLATIONS = {
     siteDisabled: 'इस वेबसाइट के लिए सुगम बंद है।',
 
     // Tiles
-    tileTimer: 'आराम से समय लें',
-    tileTimerDesc: 'उलटी गिनती का तनाव रोकें और आसान शब्दों में समय समझें।',
+    tileStill: 'हिलना बंद करें',
+    tileStillDesc: 'पेज पर कुछ भी अपने-आप नहीं हिलता, और उलटी गिनती आसान शब्दों में दिखती है।',
     tileFont: 'डिस्लेक्सिया अनुकूल फॉन्ट',
     tileFontDesc: 'स्पष्ट अक्षर और खुला-खुला स्पेस।',
     tileRuler: 'रीडिंग रूलर',
@@ -518,7 +549,7 @@ const SUGAM_TRANSLATIONS = {
     tileWhereWasIDesc: 'काम बीच में रुकने पर याद रखता है कि आप कहां थे।',
 
     // Calm Moment
-    iNeedAMoment: 'मुझे एक पल चाहिए',
+    takeABreak: 'थोड़ा रुकें',
     calmTitle: 'आप सुरक्षित हैं।',
     calmSubtitle: 'कुछ भी भेजा नहीं गया है। जितना समय चाहिए उतना लें।',
     breatheIn: 'धीरे से सांस अंदर लें...',
@@ -814,11 +845,43 @@ const SUGAM_TRANSLATIONS = {
 
     calmCallName: '{name} को कॉल करें ({phone})',
 
-    timerMinutesLeft: 'इस पेज पर आपके पास लगभग <b>{minutes} मिनट</b> बचे हैं। आराम से करें।',
-    timerOneMinuteLeft: 'इस पेज पर आपके पास लगभग <b>1 मिनट</b> बचा है। आराम से करें।',
-    timerLessThanMinute: 'इस पेज पर एक मिनट से कम समय बचा है। आराम से करें।',
-    timerEnded: 'इस पेज का टाइमर शून्य पर पहुँच गया है। गहरी साँस लें। ज़रूरत हो तो मदद माँगें।',
-    timerHoursLeft: 'इस पेज पर आपके पास लगभग <b>{hours} घंटे {minutes} मिनट</b> बचे हैं। आराम से करें।',
+    timerMinutesLeft: 'लगभग {minutes} मिनट बचे हैं।',
+    timerOneMinuteLeft: 'लगभग 1 मिनट बचा है।',
+    timerLessThanMinute: 'एक मिनट से कम बचा है।',
+    timerEnded: 'यह घड़ी शून्य पर पहुँच गई है।',
+    timerHoursLeft: 'लगभग {hours} घंटे {minutes} मिनट बचे हैं।',
+
+    timerOneDayLeft: 'लगभग 1 दिन बचा है।',
+    timerDaysLeft: 'लगभग {days} दिन बचे हैं।',
+    dayToday: 'आज',
+    dayTomorrow: 'कल',
+    dayOn: '{date} को',
+    clockEnds: '{day} खत्म',
+    clockCovered: 'घड़ी ढकी है',
+    clockRealNote: 'यह सीमा वेबसाइट की हो सकती है, इसलिए घड़ी दिखती रहेगी।',
+    clockRealCovered: 'यह सीमा वेबसाइट की हो सकती है। घड़ी ढकी है और 2 मिनट बचने पर फिर दिखेगी।',
+    clockSaleNote: 'दुकान के अनुसार यह ऑफर {day} खत्म होगा। आप आराम से तुलना कर सकते हैं।',
+    clockEventNote: 'यह गिनती {day} खत्म होगी।',
+    clockUnreadNote: 'यहाँ वेबसाइट की एक चलती घड़ी है। वह ढकी है।',
+    clockShow: 'वेबसाइट की घड़ी दिखाएँ',
+    clockCover: 'घड़ी ढकें',
+    coverShow: 'दिखाएँ',
+    coverAdvert: 'हिलता विज्ञापन ढका है।',
+    coverMoving: 'हिलता हिस्सा ढका है।',
+    stillWorking: 'देख रहे हैं कि इस पेज पर क्या हिल रहा है...',
+    stillNothing: 'पेज के इस हिस्से में कुछ नहीं हिल रहा।',
+    stillOne: '1 हिलती चीज़ रोकी गई।',
+    stillMany: '{n} हिलती चीज़ें रोकी गईं।',
+    stillLeftOne: '1 अभी भी हिल रही है।',
+    stillLeftMany: '{n} अभी भी हिल रही हैं।',
+    stillCannotLook: 'सुगम यहाँ स्क्रीन जाँच नहीं सका, इसलिए कुछ अभी भी हिल सकता है।',
+    stillUndo: 'फिर से हिलने दें',
+    stillRefreshNote: 'कुछ हिस्से पेज दोबारा खोलने पर ही हिलेंगे। पेज पर लिखी बातें मिट सकती हैं।',
+    stillRefresh: 'पेज दोबारा खोलें',
+    stillAbout:
+      'अपने-आप हिलने वाले बैनर, विज्ञापन, वीडियो और चित्र रोकता है। सेल की चलती घड़ी ढकी जाती है और आसान शब्दों में दिखती है। असली समय सीमा दिखती रहती है।',
+    stillAutoSave: 'मेरे लिखे फ़ॉर्म के जवाब इस डिवाइस पर सहेजें',
+    stillSafety: 'बैंक, भुगतान और OTP पेज की घड़ियों को कभी नहीं बदला जाता।',
 
     wzName: 'फ़ॉर्म विज़ार्ड',
 

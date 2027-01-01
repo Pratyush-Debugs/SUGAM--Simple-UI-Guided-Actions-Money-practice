@@ -94,30 +94,36 @@
   --sugam-link-color: #59366e;
 }
 
-/* 1. Master Active Class (Applied to <html> only when masterSwitch is ON and helpers are active) */
-html.sugam-active body {
-  /* Comfort spacing and font scaling */
+/* Each part applies only when the person chose it: SUGAM being on must not change how a page looks. */
+html.sugam-spacing body,
+html.sugam-spacing p,
+html.sugam-spacing li,
+html.sugam-spacing blockquote,
+html.sugam-spacing article,
+html.sugam-spacing main {
   line-height: var(--sugam-line-height) !important;
   letter-spacing: var(--sugam-letter-spacing) !important;
   word-spacing: var(--sugam-word-spacing) !important;
+}
+
+html.sugam-font body {
   font-family:
     var(--sugam-font-family),
     system-ui,
     -apple-system,
     sans-serif !important;
-  color: var(--sugam-text-color) !important;
+}
+
+html.sugam-colours body {
   background-color: var(--sugam-bg-color) !important;
 }
 
-/* Apply comfort to paragraph and content elements */
-html.sugam-active p,
-html.sugam-active li,
-html.sugam-active blockquote,
-html.sugam-active article,
-html.sugam-active main {
-  line-height: var(--sugam-line-height) !important;
-  letter-spacing: var(--sugam-letter-spacing) !important;
-  word-spacing: var(--sugam-word-spacing) !important;
+html.sugam-colours body,
+html.sugam-colours p,
+html.sugam-colours li,
+html.sugam-colours blockquote,
+html.sugam-colours article,
+html.sugam-colours main {
   color: var(--sugam-text-color) !important;
 }
 
@@ -153,16 +159,6 @@ html.sugam-active *:focus-visible {
   outline-offset: 3px !important;
 }
 
-/* Stop distracting animations & transitions */
-html.sugam-stop-animations *,
-html.sugam-stop-animations *::before,
-html.sugam-stop-animations *::after {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-  scroll-behavior: auto !important;
-}
-
 /* Hide annoying sticky ads / popups when calm is active */
 html.sugam-hide-popups .sugam-hidden-distraction {
   display: none !important;
@@ -187,28 +183,28 @@ html.sugam-hide-popups .sugam-hidden-distraction {
 }
 
 /* Theme presets */
-html.sugam-theme-cream body {
-  background-color: #fffdf7 !important;
-  color: #29252d !important;
+html.sugam-theme-cream {
+  --sugam-bg-color: #fffdf7;
+  --sugam-text-color: #29252d;
 }
-html.sugam-theme-blue body {
-  background-color: #f0f4f8 !important;
-  color: #1a202c !important;
+html.sugam-theme-blue {
+  --sugam-bg-color: #f0f4f8;
+  --sugam-text-color: #1a202c;
 }
-html.sugam-theme-grey body {
-  background-color: #f5f5f5 !important;
-  color: #222222 !important;
+html.sugam-theme-grey {
+  --sugam-bg-color: #f5f5f5;
+  --sugam-text-color: #222222;
 }
-html.sugam-theme-dark body {
-  background-color: #1f1d2b !important;
-  color: #faf8f5 !important;
+html.sugam-theme-dark {
+  --sugam-bg-color: #1f1d2b;
+  --sugam-text-color: #faf8f5;
 }
 html.sugam-theme-dark a {
   color: #e7ddf0 !important;
 }
-html.sugam-theme-high-contrast body {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+html.sugam-theme-high-contrast {
+  --sugam-bg-color: #000000;
+  --sugam-text-color: #ffffff;
 }
 html.sugam-theme-high-contrast a {
   color: #ffff00 !important;

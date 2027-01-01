@@ -3,7 +3,7 @@
  * Handles installation, commands, context menus, and sidePanel routing.
  */
 
-importScripts('../shared/storage.js', '../shared/injector.js', '../shared/offline-dict.js');
+importScripts('../shared/storage.js', '../shared/injector.js', '../shared/offline-dict.js', 'still-page.js');
 
 const sugamDictCache = new Map();
 
@@ -54,7 +54,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
     chrome.contextMenus.create({
       id: 'sugam-calm-moment',
-      title: '🌿 I need a moment (Calm screen)',
+      title: '🌿 Take a break (quiet screen)',
       contexts: ['page']
     });
   });
@@ -108,6 +108,20 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .then(() => sendResponse({ success: true }))
       .catch(() => sendResponse({ success: false }));
     return true; // keep the channel open for the async response
+  }
+
+  // "Stop the movement" on the sender's own tab.
+  if (request.action === 'STILL_RUN' && sender.tab?.id) {
+    SugamStillWorker.run(sender.tab.id, request.step)
+      .then(sendResponse)
+      .catch(() => sendResponse(null));
+    return true;
+  }
+  if (request.action === 'STILL_LOOK' && sender.tab?.id) {
+    SugamStillWorker.look(sender.tab, request)
+      .then((boxes) => sendResponse({ boxes }))
+      .catch(() => sendResponse({ boxes: null }));
+    return true;
   }
 
   if (request.action === 'OPEN_UPI_PRACTICE') {

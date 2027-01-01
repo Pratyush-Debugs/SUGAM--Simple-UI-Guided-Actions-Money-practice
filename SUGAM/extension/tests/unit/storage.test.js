@@ -73,6 +73,18 @@ test('a quick preset saved by an older version is removed', async () => {
   assert.equal(settings.language, 'hi');
 });
 
+test('"Take your time" saved by an older version becomes "Stop the movement"', async () => {
+  const fake = installFakeChrome();
+  const old = JSON.parse(JSON.stringify(SUGAM_DEFAULT_SETTINGS));
+  delete old.stillPage;
+  old.timerFreeze = { enabled: true, level: 2, sessionAlerts: true, autoSaveForms: false };
+  fake.storage.sync.data.sugamSettings = old;
+
+  const settings = await SugamStorage.getSettings();
+  assert.deepEqual(settings.stillPage, { enabled: true, autoSaveForms: false });
+  assert.equal('timerFreeze' in fake.storage.sync.data.sugamSettings, false);
+});
+
 test('deep merge replaces arrays and merges objects without mutating inputs', () => {
   const base = { a: { b: 1, c: [1, 2] }, d: 1 };
   const out = sugamDeepMerge(base, { a: { c: [3] } });

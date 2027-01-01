@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghar Bazaar (demo) - Home shopping</title>
+  <link rel="stylesheet" href="showcase.css">
+  <style>
+    .strip { overflow: hidden; background: #b42318; color: #fff; white-space: nowrap; }
+    .strip span { display: inline-block; padding: 10px 0; animation: strip 12s linear infinite; }
+    @keyframes strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .carousel { position: relative; height: 240px; overflow: hidden; border-radius: 10px; }
+    .track { display: flex; height: 100%; transition: transform 0.5s; }
+    .track div { flex: 0 0 100%; display: grid; place-items: center; font-size: 38px; font-weight: bold; }
+    .carousel button { position: absolute; right: 16px; bottom: 16px; padding: 8px 16px; font-size: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .row img, .row iframe { width: 100%; height: 170px; border: 0; border-radius: 10px; display: block; }
+    .sale { display: flex; align-items: center; gap: 20px; }
+    .sale-clock { font-size: 34px; font-weight: bold; color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="demo-ribbon"><strong>Demo website for SUGAM.</strong> Fictional shop, fictional prices. Nothing here is real or collects any data. Turn "Stop the movement" on and off to compare.</div>
+  <header class="site">
+    <h1>Ghar Bazaar</h1>
+    <nav><a href="index.html">Pension guide</a><a href="apply.html">Apply online</a><a href="notice.html">Notices</a><a href="shop.html">Shop</a></nav>
+  </header>
+  <div class="strip"><span id="strip"></span></div>
+
+  <main>
+    <div class="carousel" aria-label="Offers">
+      <div class="track" id="track">
+        <div style="background: #ffd56b">Study table ₹2,499</div>
+        <div style="background: #8fd3c8">Cotton bedsheet ₹599</div>
+        <div style="background: #f3a6b8">Desk lamp ₹449</div>
+      </div>
+      <button id="next" type="button">Next offer</button>
+    </div>
+
+    <section class="card sale">
+      <strong>Sale ends in</strong>
+      <div class="sale-clock" id="sale-clock">05:00:00</div>
+    </section>
+
+    <div class="row">
+      <img src="sale.gif" alt="Sale">
+      <iframe title="Advertisement" srcdoc="<style>body{margin:0;background:#e8ecff;font:bold 24px Arial;overflow:hidden}p{position:absolute;top:45px;animation:a 1.5s ease-in-out infinite alternate}@keyframes a{from{left:10px}to{left:170px}}</style><p>Buy 1 get 1 free</p>"></iframe>
+    </div>
+
+    <section class="card">
+      <h2>Study table</h2>
+      <p>A plain wooden table, 90 cm wide and 75 cm high. It comes in two parts and takes about twenty minutes to put together. Price: ₹2,499. Delivery takes five days. You can return it within ten days.</p>
+    </section>
+  </main>
+  <footer>Demo site made for showing SUGAM. Not a real shop.</footer>
+
+  <script>
+    document.getElementById('strip').textContent = 'Flat 40% off on lamps  ★  Free delivery above ₹499  ★  New bedsheets are here  ★  '.repeat(4);
+    let slide = 0;
+    const next = () => {
+      slide = (slide + 1) % 3;
+      document.getElementById('track').style.transform = 'translateX(-' + slide * 100 + '%)';
+    };
+    setInterval(next, 2500);
+    document.getElementById('next').addEventListener('click', next);
+
+    const ends = Date.now() + 5 * 3600 * 1000;
+    setInterval(() => {
+      const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
+      document.getElementById('sale-clock').textContent = [left / 3600, (left / 60) % 60, left % 60]
+        .map((n) => String(Math.floor(n)).padStart(2, '0'))
+        .join(':');
+    }, 1000);
+  </script>
+</body>
+</html>

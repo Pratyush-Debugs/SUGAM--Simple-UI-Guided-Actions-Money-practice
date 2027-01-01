@@ -45,16 +45,16 @@
   <!-- Grid of Helper Tiles (2 per row, 48px+ touch targets) -->
   <main class="grid-container" id="tiles-grid" role="region" aria-label="Helpers grid">
 
-    <!-- Tile 1: Take your time (Freeze panic timer) -->
-    <div class="helper-tile" data-feature="timerFreeze" role="region" aria-label="Take your time">
-      <button class="tile-main-btn" id="btn-tile-timer" aria-pressed="false">
-        <div class="tile-icon-wrap" aria-hidden="true">⏳</div>
+    <!-- Tile 1: Stop the movement -->
+    <div class="helper-tile" data-feature="stillPage" role="region" aria-label="Stop the movement">
+      <button class="tile-main-btn" id="btn-tile-still" aria-pressed="false">
+        <div class="tile-icon-wrap" aria-hidden="true">✋</div>
         <div class="tile-info">
-          <span class="tile-title" id="txt-tile-timer">Freeze panic timer</span>
-          <span class="tile-status-badge status-off" id="status-timer">Off</span>
+          <span class="tile-title" id="txt-tile-still">Stop the movement</span>
+          <span class="tile-status-badge status-off" id="status-still">Off</span>
         </div>
       </button>
-      <button class="tile-gear-btn" data-modal="modal-timer" aria-label="Options for Freeze panic timer">⚙️</button>
+      <button class="tile-gear-btn" data-modal="modal-still" aria-label="Options for Stop the movement">⚙️</button>
     </div>
 
     <!-- Tile 2: Dyslexia-friendly font -->
@@ -181,9 +181,9 @@
 
   <!-- Sticky Bottom Bar: Calm Moment & Consistent Help Button -->
   <footer class="sticky-bottom-bar">
-    <button class="btn-calm-moment" id="btn-calm-moment" aria-label="I need a moment (dim page and breathe)">
+    <button class="btn-calm-moment" id="btn-calm-moment" aria-label="Take a break (quiet screen)">
       <span aria-hidden="true">🌿</span>
-      <span id="txt-calm-moment">I need a moment</span>
+      <span id="txt-calm-moment">Take a break</span>
     </button>
 
     <div class="footer-right">
@@ -250,15 +250,7 @@
 
         <!-- Calm switches -->
         <fieldset class="form-group">
-          <legend class="group-label">Calm Web Page Switches</legend>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-pause-media" checked>
-            <span>Pause carousels, videos, and autoplay audio</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-stop-animations" checked>
-            <span>Stop moving animations and flashing</span>
-          </label>
+          <legend class="group-label">Page clutter</legend>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-hide-popups" checked>
             <span>Hide pop-up banners and chat bubbles</span>
