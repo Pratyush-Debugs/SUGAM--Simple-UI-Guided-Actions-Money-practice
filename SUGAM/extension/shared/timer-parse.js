@@ -107,7 +107,9 @@ const SugamTimerParse = {
   /** True when the text holds nothing except numbers, unit words and separators. */
   isOnlyClock(text) {
     const units = SugamTimerParse.UNIT_WORDS.map(([words]) => words).join('|');
-    return new RegExp(`^(?:\\d+|${units}|[\\s:|,.\\-–•])+$`, 'i').test(SugamTimerParse.plainDigits(text).trim());
+    // Two plain steps. One combined pattern would take practically forever on a long row of digits.
+    const rest = SugamTimerParse.plainDigits(text).replace(new RegExp(units, 'gi'), ' ');
+    return /^[\d\s:|,.\-–•]+$/.test(rest);
   },
 
   /**

@@ -95,3 +95,15 @@ test('a single labelled number is not a clock', () => {
   assert.equal(SugamTimerParse.parse('Delivery in 10 mins'), null);
   assert.equal(SugamTimerParse.parse('2 days 3 hours'), null, 'needs minutes or seconds');
 });
+
+test('long rows of digits or units never slow the page down', () => {
+  const began = Date.now();
+  for (const piece of ['1', '12 ', '1,', '1.', 'm', 's ', 'days', '12:', '₹1', 'मि']) {
+    const text = piece.repeat(120) + 'x';
+    SugamTimerParse.isOnlyClock(text);
+    SugamTimerParse.parseClock(text);
+    SugamTimerParse.numbers(text);
+    SugamTimerParse.isFigure(text);
+  }
+  assert.ok(Date.now() - began < 200, `took ${Date.now() - began} ms`);
+});
