@@ -11,6 +11,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 (() => {
   const NOTE = 'data-sugam-number';
   const ROW = 'data-sugam-number-row';
+  const CLEARS = 'data-sugam-number-clears';
   const SKIP =
     'nav, script, style, noscript, template, textarea, input, select, option, code, pre, svg, math, ' +
     '[contenteditable=""], [contenteditable="true"], #sugam-root, #sugam-covers, #sugam-notes';
@@ -27,7 +28,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       display: block !important;
       position: static !important;
       float: none !important;
-      clear: both !important;
+      clear: none !important;
       flex: 0 0 auto !important;
       grid-column: 1 / -1 !important;
       width: auto !important;
@@ -51,6 +52,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       opacity: 1 !important;
       visibility: inherit !important;
     }
+    [${CLEARS}]::after { clear: both !important; }
     [${ROW}] { flex-wrap: wrap !important; }
     [${ROW}]::after { flex: 0 0 100% !important; }
   `;
@@ -92,6 +94,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     removeNote(el) {
       el.removeAttribute(NOTE);
       el.removeAttribute(ROW);
+      el.removeAttribute(CLEARS);
       if (this.titled.delete(el)) el.removeAttribute('title');
       this.hosts.delete(el);
     }
@@ -275,6 +278,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       for (const [host, amounts] of notes) {
         const isPriceOnly = amounts.length === 1 && plain(host.textContent).length <= SHORT;
         const note = amounts.map(({ label, words }) => (isPriceOnly ? words : `${label} = ${words}`)).join(' · ');
+        // The page's own empty ::after held its floats; ours must go on doing that.
+        if (!this.hosts.has(host) && getComputedStyle(host, '::after').clear === 'both') host.setAttribute(CLEARS, '');
         host.setAttribute(NOTE, note);
         if (isFlexRow(this.style(host))) host.setAttribute(ROW, '');
         this.hosts.set(host, host.textContent);
@@ -302,7 +307,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     fits(boxes) {
       return boxes.every(({ el, over, wide }) => {
         const { overflowY } = this.style(el);
-        if (isInline(this.style(el)) || /auto|scroll/.test(overflowY)) return true;
+        if (isInline(this.style(el)) || this.style(el).display.startsWith('table') || /auto|scroll/.test(overflowY))
+          return true;
         // A "read more" box cuts its text by design, and grows when it is opened.
         if (over > 2 && /hidden|clip/.test(overflowY)) return true;
         return (

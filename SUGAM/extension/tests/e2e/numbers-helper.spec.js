@@ -29,6 +29,11 @@ test('Numbers helper says correct amounts and stays silent when unsure', async (
   // Prices in pieces, and a hidden copy for screen readers.
   expect(await note(page, '#split')).toBe('9 thousand 456 rupees');
   expect(await note(page, '#twice')).toBe('62 thousand 990 rupees');
+  // Beside a floating box, as on Wikipedia, the words stay next to their paragraph.
+  expect(await note(page, '#beside')).toContain('1 lakh rupees');
+  expect((await page.locator('#beside').boundingBox()).height).toBeLessThan(120);
+  // A table row grows, so every row has room.
+  expect(await page.locator('.gross[data-sugam-number]').count()).toBe(3);
   // No room in a fixed box: the words would be cut or cover something. Pointing shows them.
   expect(await page.locator('#fixed [data-sugam-number], #fixed[data-sugam-number]').count()).toBe(0);
   await expect(page.locator('#fixed > div')).toHaveAttribute('title', '1 thousand 999 rupees');

@@ -4,11 +4,27 @@
     <meta charset="utf-8" />
     <title>Numbers test page</title>
     <style>
-      .row { display: flex; gap: 8px; }
-      .card { width: 220px; }
-      .fixed { height: 20px; line-height: 20px; overflow: hidden; }
-      .offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-      .struck { text-decoration: line-through; }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      .card {
+        width: 220px;
+      }
+      .fixed {
+        height: 20px;
+        line-height: 20px;
+        overflow: hidden;
+      }
+      .offscreen {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .struck {
+        text-decoration: line-through;
+      }
     </style>
   </head>
   <body>
@@ -19,10 +35,31 @@
       </p>
       <p id="crore">UPI handled ₹1,457 crore last year.</p>
       <p id="range"><i>Rs.</i> 6.46 - 10.10 Lakh</p>
-      <div id="joined"><span>Exter</span><strong><i>Rs.</i>6.64 - 12.71 Lakh</strong></div>
+      <div id="joined">
+        <span>Exter</span><strong><i>Rs.</i>6.64 - 12.71 Lakh</strong>
+      </div>
       <p id="small">Snacks from ₹99</p>
       <p id="phone">Helpline 9876543210</p>
       <p id="hash">Commit 3f2a9c1d0e and file report-1234567890-final.pdf</p>
+
+      <div style="float: right; width: 200px; height: 400px">Information box</div>
+      <p id="beside">
+        The car had a launch price of ₹1,00,000 when it was first sold, and was made for riders of scooters.
+      </p>
+      <table border="1" style="border-collapse: collapse; width: 300px">
+        <tr>
+          <td class="gross">₹400.61–460 crore</td>
+          <td rowspan="3">Hindi</td>
+          <td>2009</td>
+        </tr>
+        <tr>
+          <td class="gross">₹395.92–424.54 crore</td>
+          <td rowspan="2">2013</td>
+        </tr>
+        <tr>
+          <td class="gross">₹393.37 crore</td>
+        </tr>
+      </table>
 
       <a class="card" id="card" href="#card">
         <div id="name">Pressure cooker, 5 litres</div>
@@ -31,7 +68,9 @@
       </a>
       <div id="struck"><span>₹3,549</span> <span class="struck">₹6,999</span></div>
       <div class="row" id="split"><span>₹</span><span id="split-num">9,456</span><span>/Month</span></div>
-      <div id="twice"><span class="offscreen">₹62,990.00</span><span aria-hidden="true">₹<b>62,990</b></span></div>
+      <div id="twice">
+        <span class="offscreen">₹62,990.00</span><span aria-hidden="true">₹<b>62,990</b></span>
+      </div>
       <div class="fixed" id="fixed"><div>Free delivery above ₹1,999</div></div>
       <button id="pay">Pay ₹12,000</button>
       <div id="late"></div>
