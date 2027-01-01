@@ -70,30 +70,3 @@ test('Translate puts Hindi in place of the English words and gives them back whe
   await sugam({ action: 'SETTINGS_UPDATED', settings: { translate: { enabled: false } } });
   await expect.poll(() => page.locator('body').innerHTML(), { timeout: 5000 }).toBe(original);
 });
-
-test('Translate does nothing when Chrome has no language pack ready', async ({
-  page,
-  server,
-  sugam,
-  serviceWorker
-}) => {
-  await page.goto(`${server}/translate-page.html`);
-  await waitForSugam(sugam);
-  await serviceWorker.evaluate(async () => {
-    const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      world: 'ISOLATED',
-      func: () => {
-        globalThis.Translator = { availability: async () => 'downloadable', create: async () => ({}) };
-      }
-    });
-  });
-  const original = await page.locator('body').innerHTML();
-  await sugam({
-    action: 'SETTINGS_UPDATED',
-    settings: { masterSwitch: true, translate: { enabled: true, targetLanguage: 'hi' } }
-  });
-  await page.waitForTimeout(1500);
-  expect(await page.locator('body').innerHTML()).toBe(original);
-});

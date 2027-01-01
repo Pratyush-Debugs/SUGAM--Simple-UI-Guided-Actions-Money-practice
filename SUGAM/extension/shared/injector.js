@@ -110,6 +110,14 @@ const SugamInjector = {
     return chrome.permissions.remove({ origins: SUGAM_ALL_SITES });
   },
 
+  /** Chrome starts registered scripts only when a page loads, so pages that are already open are started here. */
+  async startInOpenTabs() {
+    const { origins = [] } = await chrome.permissions.getAll();
+    if (!origins.length) return;
+    const tabs = await chrome.tabs.query({ url: origins, discarded: false });
+    await Promise.all(tabs.filter(({ url }) => this.canRunOn(url)).map(({ id }) => this.ensure(id)));
+  },
+
   /** Registers automatic injection for exactly the sites the user has granted (service worker). */
   async syncRegistration() {
     const { origins = [] } = await chrome.permissions.getAll();

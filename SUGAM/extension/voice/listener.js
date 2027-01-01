@@ -11,6 +11,7 @@ const NOTHING_HEARD = 10000; // ms without any word
 const PAUSE = 4000; // ms of silence after the last word: people may need time in the middle
 const COMPLETE = 900; // ms of silence after a whole command
 const LONGEST = 30000;
+const SURE = 0.7; // how sure the engine must be of every word before a helper starts by itself
 const IDLE = 10 * 60 * 1000; // then the page closes and gives its memory back
 
 let loading = null;
@@ -34,6 +35,7 @@ class Session {
   constructor(send) {
     this.send = (message) => !this.isOver && send(message);
     this.parts = [];
+    this.isSure = true;
     this.partial = '';
     this.lastWord = 0;
     this.began = 0;
@@ -54,8 +56,9 @@ class Session {
     if (this.isOver) return;
 
     this.recognizer = new model.KaldiRecognizer(RATE, JSON.stringify([...SugamVoiceCommands.grammar, '[unk]']));
+    this.recognizer.setWords(true); // gives a score for each word
     this.recognizer.on('partialresult', ({ result }) => this.onPartial(result.partial || ''));
-    this.recognizer.on('result', ({ result }) => this.onResult(result.text || ''));
+    this.recognizer.on('result', ({ result }) => this.onResult(result));
 
     const microphone = new AudioWorkletNode(this.sound, 'mic');
     microphone.port.onmessage = ({ data }) => this.onSound(data);
@@ -80,16 +83,17 @@ class Session {
     if (words) this.lastWord = performance.now();
   }
 
-  onResult(text) {
+  onResult({ text = '', result: scores = [] }) {
     const words = text.replaceAll('[unk]', ' ').replace(/\s+/g, ' ').trim();
     this.partial = '';
     if (words) this.parts.push(words);
-    // People may start again, so the last part alone may also be a whole command.
+    if (scores.some(({ conf }) => conf < SURE)) this.isSure = false;
+    // People may start again, and a noise may come first, so the last part alone may also be a whole command.
     const action = this.wholeCommand(words);
     if (action || this.isFinal) this.answer(action);
   }
 
-  wholeCommand(last) {
+  wholeCommand(last = '') {
     return SugamVoiceCommands.actionFor([...this.parts, this.partial].join(' ')) ?? SugamVoiceCommands.actionFor(last);
   }
 
@@ -105,12 +109,14 @@ class Session {
     if (this.isFinal || this.isOver || !this.recognizer) return;
     this.isFinal = true;
     this.recognizer.retrieveFinalResult();
-    setTimeout(() => this.answer(this.wholeCommand('')), 3000); // if the engine gives no answer
+    setTimeout(() => this.answer(this.wholeCommand()), 3000); // if the engine gives no answer
   }
 
   answer(action) {
     const text = this.parts.join(' ');
-    this.close({ type: 'heard', text, action, near: action ? [] : SugamVoiceCommands.near(text) });
+    // When the engine is not sure, the person is asked with pictures.
+    if (action && this.isSure) this.close({ type: 'heard', text, action, near: [] });
+    else this.close({ type: 'heard', text, action: null, near: SugamVoiceCommands.near(text) });
   }
 
   close(message) {

@@ -19,6 +19,7 @@ const sharedGlobals = {
   SugamWordGlossary: 'readonly',
   SugamOfflineDict: 'readonly',
   SUGAM_DEFAULT_SETTINGS: 'readonly',
+  sugamDeepMerge: 'readonly',
   SugamFeatures: 'readonly',
   SugamInjector: 'readonly',
   SugamStill: 'readonly',

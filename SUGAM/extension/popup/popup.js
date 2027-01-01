@@ -51,6 +51,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  /** Saves only what changed (another tab may have changed the rest) and tells the page. */
+  async function save(patch) {
+    settings = await SugamStorage.updateSettings(patch);
+    return notifyContentScript('SETTINGS_UPDATED', { settings });
+  }
+
+  // Chrome accepts 120 saves a minute. A slider shows its value at once, but saves only when it is let go,
+  // and at most once a second while an arrow key is held down.
+  const SAVE_EVERY = 1000;
+  let waiting = null;
+  let lastSave = 0;
+  function saveSlider(patch) {
+    const isFirst = !waiting;
+    waiting = sugamDeepMerge(waiting || {}, patch);
+    if (isFirst) setTimeout(saveWaiting, Math.max(0, lastSave + SAVE_EVERY - Date.now()));
+  }
+  function saveWaiting() {
+    if (!waiting) return;
+    const patch = waiting;
+    waiting = null;
+    lastSave = Date.now();
+    save(patch);
+  }
+  // The popup is closing: there is no time to read the newest settings first.
+  window.addEventListener('pagehide', () => waiting && SugamStorage.saveSettings(sugamDeepMerge(settings, waiting)));
+
+  /** @param {(value: string) => object} patchOf the change to save for a slider value */
+  function bindSlider(slider, label, unit, patchOf) {
+    slider?.addEventListener('input', () => {
+      if (label) label.textContent = `${slider.value}${unit}`;
+      settings = sugamDeepMerge(settings, patchOf(slider.value));
+      notifyContentScript('SETTINGS_UPDATED', { settings });
+    });
+    slider?.addEventListener('change', () => saveSlider(patchOf(slider.value)));
+  }
+
   // Message SUGAM in the active tab. Opening the popup grants access to this tab only (activeTab),
   // so SUGAM is injected here on demand.
   function notifyContentScript(action, payload = {}) {
@@ -59,7 +95,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // The user opened SUGAM on this page: start it here so their helpers apply.
-  if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
+  const canRun =
+    currentTab?.id && SugamInjector.canRunOn(currentTab.url)
+      ? SugamInjector.ensure(currentTab.id)
+      : Promise.resolve(false);
+
+  /** One line that says why the helpers do nothing on this page, or nothing at all. */
+  async function updatePageNote() {
+    const isHere = await canRun;
+    const note = document.getElementById('page-note');
+    let why = '';
+    if (!isHere) why = 'pageCannotRun';
+    else if (isSiteDisabled()) why = 'siteDisabled';
+    else if (settings.masterSwitch === false) why = 'voSugamOff';
+    note.textContent = why && SugamI18n.get(why);
+    note.hidden = !why;
+  }
+
+  function isSiteDisabled() {
+    return !!currentTab?.url && settings.disabledSites.includes(new URL(currentTab.url).hostname);
+  }
 
   async function updateReading() {
     isReading = !!(await notifyContentScript('READ_ALOUD_STATUS'))?.reading;
@@ -135,8 +190,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  /** Bionic read waits while Translate is on: together they give broken words. */
+  function isOn(feature) {
+    if (feature === 'readAloud') return isReading;
+    if (feature === 'bionicRead' && settings.translate?.enabled) return false;
+    return Boolean(settings[feature]?.enabled);
+  }
+
   // UI Update Functions
   function updateMasterSwitchUI() {
+    updatePageNote();
     if (!masterToggle || !masterStatusText) return;
     const isOn = settings.masterSwitch !== false;
     masterToggle.setAttribute('aria-checked', isOn.toString());
@@ -165,8 +228,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      const isFeatureEnabled = key === 'readAloud' ? isReading : Boolean(settings[key]?.enabled);
-      if (isFeatureEnabled) {
+      if (isOn(key)) {
         tile.classList.add('tile-active');
         if (mainBtn) mainBtn.setAttribute('aria-pressed', 'true');
         if (badge) {
@@ -237,11 +299,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.setAttribute('aria-pressed', 'true');
 
       const lang = btn.dataset.lang;
-      settings.language = lang;
       SugamI18n.setLanguage(lang);
-      await SugamStorage.saveSettings(settings);
+      await save({ language: lang });
       applyTranslations();
-      notifyContentScript('SETTINGS_UPDATED', { settings });
       announce(`Language set to ${lang.toUpperCase()}`);
     });
   });
@@ -257,8 +317,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (masterToggle) {
     masterToggle.addEventListener('click', async () => {
       const nextState = !(settings.masterSwitch !== false);
-      settings.masterSwitch = nextState;
-      await SugamStorage.saveSettings(settings);
+      settings = await SugamStorage.updateSettings({ masterSwitch: nextState });
       updateMasterSwitchUI();
       notifyContentScript('TOGGLE_MASTER_SWITCH', { value: nextState });
 
@@ -286,11 +345,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return updateReading();
       }
 
-      if (!settings[feature]) {
-        settings[feature] = { enabled: false };
-      }
-
-      let nextVal = !settings[feature].enabled;
+      let nextVal = !isOn(feature);
       // The Form Wizard tile always opens the wizard. Its button on pages is switched off under ⚙️.
       if (feature === 'formWizard') nextVal = true;
       if (feature === 'translate' && nextVal) {
@@ -305,7 +360,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           return;
         }
       }
-      settings[feature].enabled = nextVal;
+      const patch = { [feature]: { enabled: nextVal } };
+      if (feature === 'bionicRead' && nextVal) patch.translate = { enabled: false };
 
       // Special action triggers
       if (feature === 'summariser') {
@@ -320,7 +376,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
 
-      await SugamStorage.saveSettings(settings);
+      settings = await SugamStorage.updateSettings(patch);
       updateTilesUI();
       const updated = notifyContentScript('SETTINGS_UPDATED', { settings });
 
@@ -329,6 +385,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         await updated;
         window.close();
         return;
+      }
+
+      if (feature === 'translate' && nextVal) {
+        // Chrome may want a press on the website too. That button is on the page, under this popup.
+        await updated;
+        if ((await notifyContentScript('TRANSLATE_STATUS'))?.needsPress) return window.close();
       }
 
       if (feature === 'formWizard') {
@@ -419,16 +481,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (btnCalmMoment) {
     btnCalmMoment.addEventListener('click', async () => {
-      if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) {
-        try {
-          await notifyContentScript('TRIGGER_CALM_MOMENT');
-          setTimeout(() => window.close(), 100);
-          return;
-        } catch (err) {
-          console.warn('Could not trigger calm moment in page, displaying popup modal fallback:', err);
-        }
+      if (await notifyContentScript('TRIGGER_CALM_MOMENT')) {
+        setTimeout(() => window.close(), 100);
+        return;
       }
-      // Fallback for internal browser pages or injection issues
+      // SUGAM cannot run on this page (for example a browser page): show the quiet screen here
       loadCalmMomentPopupUI();
       showModal('modal-calm');
     });
@@ -459,45 +516,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (chkLeftAlign) chkLeftAlign.checked = vc.leftAlign !== false;
 
     // Theme Radio
+    showSiteButton();
     const theme = vc.colorTheme || 'cream';
     const radio = document.querySelector(`input[name="colorTheme"][value="${theme}"]`);
     if (radio) radio.checked = true;
   }
 
-  const rangeTextSize = document.getElementById('range-text-size');
-  if (rangeTextSize) {
-    rangeTextSize.addEventListener('input', async (e) => {
-      const valTextSize = document.getElementById('val-text-size');
-      if (valTextSize) valTextSize.textContent = `${e.target.value}%`;
-      if (!settings.visualComfort) settings.visualComfort = {};
-      settings.visualComfort.textSize = parseInt(e.target.value, 10);
-      settings.visualComfort.enabled = true;
-      await SugamStorage.saveSettings(settings);
-      notifyContentScript('SETTINGS_UPDATED', { settings });
-    });
-  }
-
-  const rangeLineSpacing = document.getElementById('range-line-spacing');
-  if (rangeLineSpacing) {
-    rangeLineSpacing.addEventListener('input', async (e) => {
-      const valLineSpacing = document.getElementById('val-line-spacing');
-      if (valLineSpacing) valLineSpacing.textContent = e.target.value;
-      if (!settings.visualComfort) settings.visualComfort = {};
-      settings.visualComfort.lineSpacing = parseFloat(e.target.value);
-      settings.visualComfort.enabled = true;
-      await SugamStorage.saveSettings(settings);
-      notifyContentScript('SETTINGS_UPDATED', { settings });
-    });
-  }
+  bindSlider(document.getElementById('range-text-size'), document.getElementById('val-text-size'), '%', (value) => ({
+    visualComfort: { enabled: true, textSize: parseInt(value, 10) }
+  }));
+  bindSlider(
+    document.getElementById('range-line-spacing'),
+    document.getElementById('val-line-spacing'),
+    '',
+    (value) => ({
+      visualComfort: { enabled: true, lineSpacing: parseFloat(value) }
+    })
+  );
 
   document.querySelectorAll('input[name="colorTheme"]').forEach((radio) => {
-    radio.addEventListener('change', async (e) => {
-      if (!settings.visualComfort) settings.visualComfort = {};
-      settings.visualComfort.colorTheme = e.target.value;
-      settings.visualComfort.enabled = true;
-      await SugamStorage.saveSettings(settings);
-      notifyContentScript('SETTINGS_UPDATED', { settings });
-    });
+    radio.addEventListener('change', (e) => save({ visualComfort: { enabled: true, colorTheme: e.target.value } }));
   });
 
   const chkMap = {
@@ -508,27 +546,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   Object.entries(chkMap).forEach(([id, prop]) => {
     const el = document.getElementById(id);
     if (el) {
-      el.addEventListener('change', async (e) => {
-        if (!settings.visualComfort) settings.visualComfort = {};
-        settings.visualComfort[prop] = e.target.checked;
-        settings.visualComfort.enabled = true;
-        await SugamStorage.saveSettings(settings);
-        notifyContentScript('SETTINGS_UPDATED', { settings });
-      });
+      el.addEventListener('change', (e) => save({ visualComfort: { enabled: true, [prop]: e.target.checked } }));
     }
   });
 
   // Never Run on this Website Toggle
   const btnToggleSite = document.getElementById('btn-toggle-site');
+  function showSiteButton() {
+    btnToggleSite.textContent = SugamI18n.get(isSiteDisabled() ? 'againOnThisSite' : 'neverOnThisSite');
+  }
   if (btnToggleSite) {
     btnToggleSite.addEventListener('click', async () => {
-      if (currentTab?.url) {
-        const isDisabled = await SugamStorage.toggleSiteDisabled(currentTab.url);
-        settings = await SugamStorage.getSettings();
-        notifyContentScript('TOGGLE_SITE_DISABLED');
-        btnToggleSite.textContent = isDisabled ? 'Re-enable on this website' : 'Never run on this website';
-        announce(isDisabled ? 'SUGAM disabled on this site' : 'SUGAM enabled on this site');
-      }
+      if (!currentTab?.url) return;
+      const isDisabled = await SugamStorage.toggleSiteDisabled(currentTab.url);
+      settings = await SugamStorage.getSettings();
+      notifyContentScript('TOGGLE_SITE_DISABLED', { isDisabled });
+      showSiteButton();
+      updatePageNote();
+      announce(isDisabled ? 'SUGAM disabled on this site' : 'SUGAM enabled on this site');
     });
   }
 
@@ -548,9 +583,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnSavePhone.addEventListener('click', async () => {
       const input = document.getElementById('input-trusted-phone');
       const val = input ? input.value.trim() : '';
-      if (!settings.trustedPerson) settings.trustedPerson = {};
-      settings.trustedPerson.phone = val;
-      await SugamStorage.saveSettings(settings);
+      settings = await SugamStorage.updateSettings({ trustedPerson: { phone: val } });
       loadHelpUI();
       announce('Caregiver phone number saved');
     });
@@ -706,9 +739,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (chkAutosave) {
         chkAutosave.checked = settings.stillPage.autoSaveForms !== false;
         chkAutosave.addEventListener('change', async (e) => {
-          settings.stillPage.autoSaveForms = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ stillPage: { autoSaveForms: e.target.checked } });
         });
       }
     } else if (feature === 'dyslexiaFont') {
@@ -738,17 +769,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (sel) {
         sel.value = settings.dyslexiaFont?.fontFamily || 'Lexend';
         sel.addEventListener('change', async (e) => {
-          settings.dyslexiaFont.fontFamily = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ dyslexiaFont: { fontFamily: e.target.value } });
         });
       }
       if (chkSpacing) {
         chkSpacing.checked = settings.dyslexiaFont?.applySpacing !== false;
         chkSpacing.addEventListener('change', async (e) => {
-          settings.dyslexiaFont.applySpacing = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ dyslexiaFont: { applySpacing: e.target.checked } });
         });
       }
     } else if (feature === 'readingRuler') {
@@ -776,30 +803,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const rangeDim = body.querySelector('#range-ruler-dim');
       const selTint = body.querySelector('#sel-ruler-tint');
 
-      if (rangeH) {
-        rangeH.addEventListener('input', async (e) => {
-          const valH = body.querySelector('#val-ruler-h');
-          if (valH) valH.textContent = `${e.target.value}px`;
-          settings.readingRuler.height = parseInt(e.target.value, 10);
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (rangeDim) {
-        rangeDim.addEventListener('input', async (e) => {
-          const valDim = body.querySelector('#val-ruler-dim');
-          if (valDim) valDim.textContent = `${e.target.value}%`;
-          settings.readingRuler.dimmingStrength = parseInt(e.target.value, 10) / 100;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
+      bindSlider(rangeH, body.querySelector('#val-ruler-h'), 'px', (value) => ({
+        readingRuler: { height: parseInt(value, 10) }
+      }));
+      bindSlider(rangeDim, body.querySelector('#val-ruler-dim'), '%', (value) => ({
+        readingRuler: { dimmingStrength: parseInt(value, 10) / 100 }
+      }));
       if (selTint) {
         selTint.value = settings.readingRuler?.tintColor || 'rgba(231, 221, 240, 0.45)';
         selTint.addEventListener('change', async (e) => {
-          settings.readingRuler.tintColor = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ readingRuler: { tintColor: e.target.value } });
         });
       }
     } else if (feature === 'bionicRead') {
@@ -821,9 +834,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (selStrength) {
         selStrength.value = settings.bionicRead?.strength || 'medium';
         selStrength.addEventListener('change', async (e) => {
-          settings.bionicRead.strength = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ bionicRead: { strength: e.target.value } });
         });
       }
     } else if (feature === 'summariser') {
@@ -843,8 +854,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
           }
           // The panel is open, so Summarise shows as on (and its tile can turn it off).
-          settings.summariser.enabled = true;
-          await SugamStorage.saveSettings(settings);
+          await SugamStorage.updateSettings({ summariser: { enabled: true } });
           window.close();
         });
       }
@@ -882,26 +892,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const rate = settings.readAloud?.rate || 0.9;
         selectRate.value = rate < 0.8 ? '0.6' : rate > 1.25 ? '1.6' : '0.9';
         selectRate.addEventListener('change', async (e) => {
-          settings.readAloud.rate = parseFloat(e.target.value);
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ readAloud: { rate: parseFloat(e.target.value) } });
         });
       }
-      if (rangePitch) {
-        rangePitch.addEventListener('input', async (e) => {
-          const valEl = body.querySelector('#val-read-pitch');
-          if (valEl) valEl.textContent = e.target.value;
-          settings.readAloud.pitch = parseFloat(e.target.value);
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
+      bindSlider(rangePitch, body.querySelector('#val-read-pitch'), '', (value) => ({
+        readAloud: { pitch: parseFloat(value) }
+      }));
       if (chkRupees) {
         chkRupees.checked = settings.readAloud?.readAmountsInWords !== false;
         chkRupees.addEventListener('change', async (e) => {
-          settings.readAloud.readAmountsInWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ readAloud: { readAmountsInWords: e.target.checked } });
         });
       }
       if (btnSpeech) {
@@ -942,26 +942,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (chkButton) {
         chkButton.checked = Boolean(settings.formWizard?.enabled);
         chkButton.addEventListener('change', async (e) => {
-          settings.formWizard.enabled = e.target.checked;
-          await SugamStorage.saveSettings(settings);
+          await save({ formWizard: { enabled: e.target.checked } });
           updateTilesUI();
-          notifyContentScript('SETTINGS_UPDATED', { settings });
         });
       }
       if (chkSpeak) {
         chkSpeak.checked = Boolean(settings.formWizard?.speakQuestions);
         chkSpeak.addEventListener('change', async (e) => {
-          settings.formWizard.speakQuestions = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ formWizard: { speakQuestions: e.target.checked } });
         });
       }
       if (chkChunk) {
         chkChunk.checked = settings.formWizard?.chunkNumbers !== false;
         chkChunk.addEventListener('change', async (e) => {
-          settings.formWizard.chunkNumbers = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ formWizard: { chunkNumbers: e.target.checked } });
         });
       }
       if (btnWz) {
@@ -986,13 +980,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (selTarget) {
         selTarget.value = settings.translate?.targetLanguage || 'hi';
         selTarget.addEventListener('change', async (e) => {
-          settings.translate.targetLanguage = e.target.value;
-          if (settings.translate.enabled && !(await prepareTranslation(e.target.value))) {
-            settings.translate.enabled = false;
-            updateTilesUI();
-          }
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          const change = { targetLanguage: e.target.value };
+          if (settings.translate.enabled && !(await prepareTranslation(e.target.value))) change.enabled = false;
+          await save({ translate: change });
+          updateTilesUI();
         });
       }
     } else if (feature === 'moneyPractice') {
@@ -1031,10 +1022,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (selExplainLang) {
         selExplainLang.value = settings.explainWord?.lang || 'match';
         selExplainLang.addEventListener('change', async (e) => {
-          if (!settings.explainWord) settings.explainWord = { enabled: false };
-          settings.explainWord.lang = e.target.value;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ explainWord: { lang: e.target.value } });
         });
       }
     } else if (feature === 'numbersHelper') {
@@ -1060,17 +1048,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (chkWords) {
         chkWords.checked = settings.numbersHelper?.showWords !== false;
         chkWords.addEventListener('change', async (e) => {
-          settings.numbersHelper.showWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ numbersHelper: { showWords: e.target.checked } });
         });
       }
       if (chkChunks) {
         chkChunks.checked = settings.numbersHelper?.chunkDigits !== false;
         chkChunks.addEventListener('change', async (e) => {
-          settings.numbersHelper.chunkDigits = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
+          await save({ numbersHelper: { chunkDigits: e.target.checked } });
         });
       }
     } else {

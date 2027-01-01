@@ -24,6 +24,8 @@
     $('problem').textContent = problem && SugamI18n.get(problem);
     $('btn-sites').hidden = isEverywhere;
     $('sites-done').hidden = !isEverywhere;
+    // Without the microphone there is no button yet.
+    $('sites-done').textContent = SugamI18n.get(isAllowed ? 'vsSitesDone' : 'vsSitesNoMicrophone');
     $('ready').textContent = isAllowed ? SugamI18n.get(isEverywhere ? 'vsReady' : 'vsReadyHere') : '';
   }
 

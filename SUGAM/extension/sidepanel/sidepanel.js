@@ -4,7 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const settings = await SugamStorage.getSettings();
+  let settings = await SugamStorage.getSettings();
   SugamI18n.setLanguage(settings.language || 'en');
   SugamI18n.translatePage();
   const t = (key, values) => SugamI18n.get(key, values);
@@ -21,8 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // A panel that is open means Summarise is on, however it was opened (popup, shortcut, menu).
   if (settings.summariser && !settings.summariser.enabled) {
-    settings.summariser.enabled = true;
-    SugamStorage.saveSettings(settings).catch(() => {});
+    SugamStorage.updateSettings({ summariser: { enabled: true } }).catch(() => {});
   }
   // Turning Summarise off anywhere (the popup tile) closes the panel.
   chrome.storage?.onChanged?.addListener((changes, area) => {
@@ -246,15 +245,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!safeUrl) return;
     const parsed = new URL(safeUrl);
     url = parsed.origin + parsed.pathname;
-    const memory = settings.whereWasI?.lastVisited || [];
+    const memory = (await SugamStorage.getSettings()).whereWasI?.lastVisited || [];
     const filtered = memory.filter((item) => item.url !== url);
     filtered.unshift({
       title,
       url,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     });
-    settings.whereWasI = { enabled: true, lastVisited: filtered.slice(0, 8) };
-    await SugamStorage.saveSettings(settings);
+    settings = await SugamStorage.updateSettings({ whereWasI: { enabled: true, lastVisited: filtered.slice(0, 8) } });
     renderWhereWasI();
   }
 

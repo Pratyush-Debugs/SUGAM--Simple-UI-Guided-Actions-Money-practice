@@ -233,7 +233,23 @@ const SugamSpeech = {
       }
       return false;
     }
-    await this.takeVoice(`say-${Date.now()}`);
+    const id = `say-${Date.now()}-${Math.random()}`;
+    // Something else has begun to speak, or Speak is listening, here or in another tab: this must stop.
+    const changed = globalThis.chrome?.storage?.onChanged;
+    const onTaken = (changes, area) => {
+      const taken = area === 'local' && changes.sugamReading?.newValue;
+      if (taken && taken !== id && run === this._run) this._run += 1;
+    };
+    changed?.addListener(onTaken);
+    try {
+      await this.takeVoice(id);
+      return await this._sayParts(run, text, language, voice, options);
+    } finally {
+      changed?.removeListener(onTaken);
+    }
+  },
+
+  async _sayParts(run, text, language, voice, options) {
     for (const { start, end } of this.split(text)) {
       if (run !== this._run) return false;
       const utterance = this.utterance(text.slice(start, end), language, voice, options);
@@ -246,8 +262,11 @@ const SugamSpeech = {
     return run === this._run;
   },
 
+  /** Windows can add a Hindi voice itself, so there the message also says how. */
   noVoiceMessage(lang) {
-    return SugamI18n.get('readNoVoice', { language: this.languageName(lang, SugamI18n.currentLang) });
+    const message = SugamI18n.get('readNoVoice', { language: this.languageName(lang, SugamI18n.currentLang) });
+    const canAdd = this.base(lang) === 'hi' && /Windows/.test(globalThis.navigator?.userAgent);
+    return canAdd ? `${message} ${SugamI18n.get('readAddVoice')}` : message;
   }
 };
 
