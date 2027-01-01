@@ -119,6 +119,30 @@ test.describe('with access to the whole page', () => {
     await expect.poll(left, { timeout: 8000 }).not.toBe(held);
   });
 
+  test('live prices keep updating, and are never taken for a clock', async ({ page, server, setSettings }) => {
+    await setSettings(ON);
+    await page.goto(`${server}/live-prices-page.html`);
+    await expect(note(page)).toContainText('Live numbers keep updating', { timeout: 30000 });
+    const read = () =>
+      page.evaluate(() => ({
+        price: document.getElementById('price').textContent,
+        hint: document.getElementById('search').placeholder,
+        slide: document.querySelector('.track').style.transform
+      }));
+    const before = await read();
+    await page.waitForTimeout(8000);
+    const after = await read();
+    expect(after.price).not.toBe(before.price);
+    expect(after.hint).toBe('Search by company name');
+    expect(after.slide).toBe(before.slide);
+    await expect(page.locator('#sugam-root .sugam-timer-banner')).toHaveCount(0);
+    await expect(page.locator('#sugam-covers .cover')).toHaveCount(0);
+
+    await page.locator('#sugam-root #sugam-still-undo').click();
+    await expect(page.locator('#sugam-refresh')).toHaveCount(0);
+    await expect.poll(async () => (await read()).slide).not.toBe(before.slide);
+  });
+
   test('a real time limit stays in view and keeps running, and nothing touches the page’s timers', async ({
     page,
     server,

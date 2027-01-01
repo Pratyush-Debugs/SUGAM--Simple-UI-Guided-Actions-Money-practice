@@ -52,6 +52,17 @@ if (!window.__sugamStill) {
             };
           })
         );
+        // The React version of Slick keeps its slider in React's own notes on the element.
+        document.querySelectorAll('.slick-slider.slick-initialized').forEach((el) =>
+          attempt(el, () => {
+            let fiber = el[Object.keys(el).find((key) => /^__react(Fiber|InternalInstance)\$/.test(key))];
+            for (let n = 0; fiber && n < 4 && !fiber.stateNode?.autoPlay; n++) fiber = fiber.return;
+            const slider = fiber?.stateNode;
+            if (!slider?.autoPlay || !slider.pause || !slider.props?.autoplay) return null;
+            slider.pause('paused');
+            return () => slider.autoPlay('play');
+          })
+        );
         // The slideshow that comes with Shopify's own shop themes.
         document.querySelectorAll('slideshow-component').forEach((el) =>
           attempt(el, () => {

@@ -58,6 +58,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - Stops animations, sliders, autoplay videos, GIFs and scrolling strips. Then it compares pictures of the visible page (kept in memory only, never saved or sent) to find what still moves, and holds or covers that.
 - **Movement inside adverts:** an advert from another website can only be stopped after "Use SUGAM on every website" is allowed. Otherwise it is covered, with a **Show** link.
 - **Sale clocks** are covered with the day the offer ends. **Real time limits** (exams, bookings, payments) stay in view and are never touched. When SUGAM is not sure, it treats the clock as real.
+- **Live numbers** (share prices, scores) keep updating and are never frozen, because an old price that looks live could mislead someone.
 - Two visible buttons undo everything: **Let it move again** and **Show the site's clock**.
 - Saves non-sensitive form drafts on this device.
 - **Not every movement can be found.** The note says how many parts are still moving.
@@ -137,7 +138,7 @@ Sample test pages for testing extension behavior:
 - `tests/sample-article.html`: Article with English and Hindi content.
 - `tests/form-page.html`: 10-field application form for testing Form Wizard and sensitive field protection.
 - `tests/countdown-page.html`, `tests/real-limit-page.html`: Pages with a sale clock and a real time limit.
-- `tests/moving-page.html`, `tests/slow-banner-page.html`, `tests/home-made-banner-page.html`: Pages where things move by themselves.
+- `tests/moving-page.html`, `tests/slow-banner-page.html`, `tests/home-made-banner-page.html`, `tests/live-prices-page.html`: Pages where things move by themselves.
 - `sandbox/showcase/shop.html`: Demo shop (slider, scrolling strip, GIF, advert, sale clock) that works without internet.
 
 ### Coding rules for this project

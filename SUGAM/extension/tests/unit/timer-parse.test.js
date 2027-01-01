@@ -49,6 +49,12 @@ test('a clock is recognised by numbers that fall, not by its name', () => {
   assert.equal(down('2', '1', '0', '59'), true); // the seconds box alone
   assert.equal(down('10:01', '10:02', '10:03'), false); // counts up
   assert.equal(down('10:00 AM', '10:00 AM', '10:00 AM'), false);
+  assert.equal(down('-26.20 (-0.46%)', '-26.15 (-0.46%)', '-26.10 (-0.45%)'), false); // a share price
+  assert.equal(down('12.45', '12.44', '12.43'), false);
+  assert.equal(SugamTimerParse.parseClock('12.45'), null);
+  assert.equal(SugamTimerParse.parseClock('05.12.33').totalSeconds, 5 * 3600 + 12 * 60 + 33);
+  assert.equal(SugamTimerParse.isFigure('25,300.85'), true);
+  assert.equal(SugamTimerParse.isFigure('02:10:33'), false);
   assert.equal(down('₹ 950', '₹ 720', '₹ 410'), false); // a price that changes
 });
 

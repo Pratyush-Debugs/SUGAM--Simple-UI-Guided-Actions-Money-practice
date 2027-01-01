@@ -200,16 +200,19 @@ SugamFeatures.stillPage = {
     return null;
   },
 
-  /** Places where a change is no surprise: SUGAM's own notes and covers, and clocks (a real limit stays in view). */
+  /** Places where a change is no surprise: SUGAM's own notes and covers, clocks in view, and live numbers. */
   placesToIgnore() {
     return [
       ...(this.shadowRoot?.querySelectorAll('#sugam-notes, #sugam-float-pill, .sugam-floating-wizard-pill') || []),
       ...(SugamCovers.host?.shadowRoot.querySelectorAll('.cover:not([hidden])') || []),
-      ...(this.clocks || []).map((clock) => clock.element)
-    ].map((el) => {
-      const { left, top, right, bottom } = el.getBoundingClientRect();
-      return { left, top, right, bottom };
-    });
+      ...(this.clocks || []).map((clock) => clock.element),
+      ...this.liveFigures()
+    ]
+      .map((el) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return { left, top, right, bottom };
+      })
+      .filter((r) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth);
   },
 
   isExpectedMovement(box) {
@@ -221,7 +224,9 @@ SugamFeatures.stillPage = {
     }
     const hits = this.elementsUnder(box);
     // A clock that is in view, also one that is not recognised yet.
-    if (hits.some((el) => el.textContent.length < 40 && !!SugamTimerParse.parseClock(el.textContent))) return true;
+    const isClock = (text) =>
+      text.length < 40 && SugamTimerParse.isOnlyClock(text) && !!SugamTimerParse.parseClock(text);
+    if (hits.some((el) => isClock(el.textContent))) return true;
     return hits.some(
       (el) => SugamStill.allowed.has(el) || SugamStill.userVideos.has(el) || SugamStill.isLoadingSign(el)
     );
@@ -269,7 +274,9 @@ SugamFeatures.stillPage = {
         if (now.x !== first[i].x || now.y !== first[i].y) changes[i].scroll = true;
       });
     }
+    const live = this.liveFigures();
     elements.forEach((el, i) => {
+      if (live.some((figure) => figure.contains(el))) return; // red or green means something there
       if (SugamStill.allowed.has(el) || SugamStill.isLoadingSign(el)) return;
       if (changes[i].scroll && !SugamStill.stopped.has(el)) SugamStill.holdScroll(el);
       // Size can follow from the content, so it is held only together with a real movement.
@@ -283,6 +290,8 @@ SugamFeatures.stillPage = {
     for (const box of boxes) {
       const hits = this.elementsUnder(box);
       const picture = hits.find((el) => el.matches('img, canvas'));
+      // A chart of live numbers must not be frozen.
+      if (picture?.tagName === 'CANVAS' && this.mayShowLiveFigures()) continue;
       if (picture && hits.indexOf(picture) < 3) SugamStill.stillPicture(picture);
       hits.filter((el) => el.tagName === 'VIDEO').forEach((el) => SugamStill.calmVideo(el, false));
     }
@@ -294,7 +303,8 @@ SugamFeatures.stillPage = {
     await this.clocksReady();
     if (this.still !== still || still.timersCleared) return false;
     const limit = (this.clocks || []).some((clock) => clock.kind === 'real');
-    if (limit || isPageSensitive() || this.wizardModalElem || this.isReadingAloud) return false;
+    if (limit || this.mayShowLiveFigures() || isPageSensitive() || this.wizardModalElem || this.isReadingAloud)
+      return false;
     const reply = await this.askBackground({ action: 'STILL_RUN', step: 'timers' });
     if (this.still !== still) return false;
     still.timersCleared = !!reply?.cleared;
@@ -326,7 +336,9 @@ SugamFeatures.stillPage = {
       const r = el.getBoundingClientRect();
       // Too much of the page to hide: say that it still moves instead.
       if (r.width * r.height > innerWidth * innerHeight * 0.5) return false;
-      if (el.querySelector('input, textarea, select')) return false;
+      if (el.matches('input, textarea, select') || el.querySelector('input, textarea, select')) return false;
+      if (this.liveFigures().some((figure) => el.contains(figure) || figure.contains(el))) return false;
+      if ((el.closest('svg, canvas') || el.querySelector('svg, canvas')) && this.mayShowLiveFigures()) return false;
       // Clocks are handled in take-your-time.js. Never hide one here, even one that is not recognised yet.
       if (SugamTimerParse.parseClock(el.innerText)) return false;
       if ((this.clocks || []).some((clock) => el.contains(clock.element) || clock.element.contains(el))) return false;
@@ -363,6 +375,7 @@ SugamFeatures.stillPage = {
     else if (still.remaining === 1) parts.push(t('stillLeftOne'));
     else if (still.remaining > 1) parts.push(t('stillLeftMany', { n: still.remaining }));
     if (count === 0 && still.remaining) parts.shift();
+    if (this.liveFigures().length) parts.push(t('stillLive'));
     const words = parts.join(' ');
     this.showStillNote(words, { done: count > 0 || still.timersCleared });
     return words;

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Live market page</title>
+    <style>
+      body { font-family: sans-serif; }
+      #bar { overflow: hidden; width: 400px; height: 80px; }
+      .track { display: flex; }
+      .track div { flex: 0 0 400px; height: 80px; font-size: 40px; }
+    </style>
+  </head>
+  <body>
+    <input id="search" type="search" placeholder="" style="width: 320px; height: 36px" />
+    <p>Index <b id="price">25,300.90</b> <span id="change">-26.20 (-0.46%)</span> <small>01-Jan-2027 13:02 IST</small></p>
+    <p id="digits"></p>
+    <p>Small share <b id="small">12.45</b></p>
+    <div id="bar" class="slick-slider slick-initialized"><div class="track">
+      <div style="background: #fc0">One</div><div style="background: #0cf">Two</div><div style="background: #f6c">Three</div>
+    </div></div>
+    <script>
+      const put = (id, text) => (document.getElementById(id).textContent = text);
+      let n = 0;
+      setInterval(() => {
+        n++;
+        put('price', '25,' + (300.9 - n * 0.15).toFixed(2));
+        put('change', (-26.2 - n * 0.05).toFixed(2) + ' (-0.46%)');
+        // Each digit in its own box
+        document.getElementById('digits').innerHTML = [...'25,' + (388.88 - n * 0.01).toFixed(2)]
+          .map((c) => `<span style="display: inline-block">${c}</span>`)
+          .join('');
+        put('small', (12.45 - n * 0.01).toFixed(2));
+      }, 1000);
+      const hint = 'Search by company name';
+      let typed = 0;
+      setInterval(() => (document.getElementById('search').placeholder = hint.slice(0, (typed = (typed + 1) % (hint.length + 1)))), 120);
+
+      // The same shape as the React version of the Slick slider.
+      let slide = 0;
+      const slider = {
+        props: { autoplay: true },
+        autoPlay() {
+          this.timer = setInterval(() => (document.querySelector('.track').style.transform = `translateX(-${(++slide % 3) * 400}px)`), 900);
+        },
+        pause() {
+          clearInterval(this.timer);
+        }
+      };
+      slider.autoPlay();
+      document.getElementById('bar').__reactFiber$test = { return: { stateNode: slider } };
+    </script>
+  </body>
+</html>

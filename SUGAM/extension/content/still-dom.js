@@ -16,6 +16,7 @@ if (!globalThis.SugamStill) {
     allowed: new WeakSet(), // things the person asked to see moving again
     sweepInterval: null,
     holds: [],
+    hints: new Map(), // search boxes whose grey hint keeps changing
     heldScrolls: new WeakSet(),
     holdCount: 0,
 
@@ -36,6 +37,7 @@ if (!globalThis.SugamStill) {
         this.onPressed = (e) => this.onPress(e);
         document.addEventListener('pointerdown', this.onPressed, true);
         document.addEventListener('keydown', this.onPressed, true);
+        this.holdHints();
       }
       this.sweep();
       this.keepSweeping();
@@ -58,6 +60,8 @@ if (!globalThis.SugamStill) {
       document.removeEventListener('pointerdown', this.onPressed, true);
       document.removeEventListener('keydown', this.onPressed, true);
       clearTimeout(this.pressTimer);
+      this.hintWatch.disconnect();
+      this.hints.clear();
       this.undoList.reverse().forEach((undo) => {
         try {
           undo();
@@ -325,6 +329,22 @@ if (!globalThis.SugamStill) {
         level = level.flatMap((el) => [...el.children]);
       }
       this.hold(parts.slice(0, 300), banner);
+    },
+
+    /** Some search boxes type their own hint letter by letter. The fullest hint seen so far is kept in place. */
+    holdHints() {
+      this.hintWatch = new MutationObserver((changes) => {
+        for (const el of new Set(changes.map((change) => change.target))) {
+          const hint = this.hints.get(el) || { changes: 0, text: '' };
+          this.hints.set(el, hint);
+          const now = el.getAttribute('placeholder') || '';
+          if (now.length > hint.text.length) hint.text = now;
+          if (++hint.changes < 3) continue;
+          this.note(el);
+          if (now !== hint.text) el.setAttribute('placeholder', hint.text);
+        }
+      });
+      this.hintWatch.observe(document, { subtree: true, attributes: true, attributeFilter: ['placeholder'] });
     },
 
     /** Stops a strip that a script scrolls sideways. The person can still scroll it. */

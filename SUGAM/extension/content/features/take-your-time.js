@@ -19,6 +19,7 @@ SugamFeatures.takeYourTime = {
     if (this.countdownInterval) return; // already watching
     this.clocks = [];
     this.clockReadings = new Map();
+    this.figures = new Map(); // prices and the like -> { text, changes }
     this.clockScans = 0;
     this.startClockScan();
     this.scanForTimers();
@@ -86,6 +87,7 @@ SugamFeatures.takeYourTime = {
    */
   findNewClocks() {
     const readings = new Map();
+    const figures = new Map();
     let visited = 0;
     for (const root of SugamStill.roots()) {
       const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
@@ -96,6 +98,10 @@ SugamFeatures.takeYourTime = {
           if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(el.tagName)) break;
           const text = el.textContent;
           if (text.length > 120) break;
+          if (text.length < 40 && !figures.has(el) && SugamTimerParse.isFigure(text)) {
+            const old = this.figures.get(el);
+            figures.set(el, { text, changes: (old?.changes || 0) + (old && old.text !== text ? 1 : 0) });
+          }
           const numbers = SugamTimerParse.numbers(text);
           if (!numbers.length || numbers.length > 16) break;
           const before = this.clockReadings.get(el) || [];
@@ -104,6 +110,7 @@ SugamFeatures.takeYourTime = {
       }
     }
     this.clockReadings = readings;
+    this.figures = figures;
 
     // Keep the smallest elements that count down, then grow each one to its whole clock.
     const falling = [...readings].filter(([, history]) => SugamTimerParse.isCountingDown(history)).map(([el]) => el);
@@ -117,6 +124,9 @@ SugamFeatures.takeYourTime = {
     for (const el of found) {
       if ([...found].some((other) => other !== el && other.contains(el))) continue;
       const read = SugamTimerParse.parseClock(el.innerText) || SugamTimerParse.parseClock(el.textContent);
+      // A price drawn with one box per digit looks like a clock box by box, but not as a whole.
+      const whole = el.textContent;
+      if (SugamTimerParse.isFigure(whole) && (!read || SugamTimerParse.isOnlyClock(whole))) continue;
       // One falling number alone ("3 left in stock", "resend in 20") is not a clock.
       if (!read && SugamTimerParse.numbers(el.textContent).length < 4) continue;
       this.clocks.push({
@@ -126,6 +136,19 @@ SugamFeatures.takeYourTime = {
         choice: null // what the person asked for: 'show' or 'cover'
       });
     }
+  },
+
+  /** Numbers such as prices that the page keeps up to date. These are news, not movement. */
+  liveFigures() {
+    return [...(this.figures || [])].filter(([, figure]) => figure.changes >= 2).map(([el]) => el);
+  },
+
+  /** An old price that looks live could mislead someone, so on such a page no timer is ever cleared. */
+  mayShowLiveFigures() {
+    return (
+      [...(this.figures || [])].some(([, figure]) => figure.changes > 0) ||
+      /\b(sensex|nifty|live (market|prices?|rates?|scores?))\b/i.test(`${document.title} ${document.body.innerText}`)
+    );
   },
 
   /** Grows from one falling number to the box that holds the clock and nothing else. */

@@ -81,8 +81,20 @@ const SugamTimerParse = {
     return String(text || '').replace(/[\u0966-\u096f]/g, (c) => String(c.charCodeAt(0) - 0x966));
   },
 
+  // Prices and percentages: "25,300.85", "-0.46%", "₹ 499". They also fall, but they are not clocks.
+  FIGURE:
+    /[₹$€£]\s?\d[\d,.]*|(?<![\d.])\d[\d,]*\.\d+(?![\d.])\s*%?|\d+\s?%|(?<![\d,])\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,])/g,
+
+  withoutFigures(text) {
+    return SugamTimerParse.plainDigits(text).replace(SugamTimerParse.FIGURE, ' ');
+  },
+
+  isFigure(text) {
+    return SugamTimerParse.withoutFigures(text) !== SugamTimerParse.plainDigits(text);
+  },
+
   numbers(text) {
-    return (SugamTimerParse.plainDigits(text).match(/\d+/g) || []).map(Number);
+    return (SugamTimerParse.withoutFigures(text).match(/\d+/g) || []).map(Number);
   },
 
   UNIT_WORDS: [
@@ -103,7 +115,7 @@ const SugamTimerParse = {
    * "Days 02 Hours 10". Returns null rather than guess.
    */
   parseClock(text) {
-    const plain = SugamTimerParse.plainDigits(text).replace(/\s+/g, ' ').trim();
+    const plain = SugamTimerParse.withoutFigures(text).replace(/\s+/g, ' ').trim();
     if (!SugamTimerParse.isOnlyClock(plain)) return SugamTimerParse.parse(plain);
     let parts = plain.match(/\d+/g) || [];
     if (parts.length >= 4 && parts.length % 2 === 0 && parts.every((p) => p.length === 1)) {

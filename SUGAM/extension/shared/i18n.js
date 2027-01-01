@@ -378,6 +378,7 @@ const SUGAM_TRANSLATIONS = {
     stillMany: 'Stopped {n} moving things.',
     stillLeftOne: '1 is still moving.',
     stillLeftMany: '{n} are still moving.',
+    stillLive: 'Live numbers keep updating.',
     stillCannotLook: 'SUGAM could not check the screen here, so something may still move.',
     stillUndo: 'Let it move again',
     stillRefreshNote:
@@ -874,6 +875,7 @@ const SUGAM_TRANSLATIONS = {
     stillMany: '{n} हिलती चीज़ें रोकी गईं।',
     stillLeftOne: '1 अभी भी हिल रही है।',
     stillLeftMany: '{n} अभी भी हिल रही हैं।',
+    stillLive: 'लाइव आँकड़े अपडेट होते रहेंगे।',
     stillCannotLook: 'सुगम यहाँ स्क्रीन जाँच नहीं सका, इसलिए कुछ अभी भी हिल सकता है।',
     stillUndo: 'फिर से हिलने दें',
     stillRefreshNote: 'कुछ हिस्से पेज दोबारा खोलने पर ही हिलेंगे। पेज पर लिखी बातें मिट सकती हैं।',
