@@ -25,7 +25,6 @@
     shadowHost: null,
     shadowRoot: null,
     bionicRecords: [], // { wrapper, original } pairs so Bionic Read can be undone losslessly
-    numbersRecords: [], // { wrapper, original } pairs for Numbers Helper
     speechSynthesisUtterance: null,
     isReadingAloud: false,
     readingRulerElem: null,
@@ -424,7 +423,7 @@
       // Teardown Form Wizard & launcher
       this.teardownFormWizard({ keepWizard });
 
-      // Teardown Numbers Helper (restore original DOM text)
+      // Teardown Numbers Helper
       this.teardownNumbersHelper();
 
       // Teardown Translate (puts the original words back)

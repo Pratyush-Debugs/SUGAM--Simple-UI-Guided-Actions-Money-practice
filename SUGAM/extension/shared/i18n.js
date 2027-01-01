@@ -49,7 +49,7 @@ const SUGAM_TRANSLATIONS = {
     tileExplainWord: 'Explain this word',
     tileExplainWordDesc: 'Tap any word to see what it means.',
     tileNumbersHelper: 'Numbers helper',
-    tileNumbersHelperDesc: 'Shows amounts in words and reads digits slowly.',
+    tileNumbersHelperDesc: 'Shows rupee amounts in words, under the price.',
     tileWhereWasI: 'Where was I?',
     tileWhereWasIDesc: 'Remembers your page and task when you take a break.',
 
@@ -552,7 +552,7 @@ const SUGAM_TRANSLATIONS = {
     tileExplainWord: 'इस शब्द का अर्थ',
     tileExplainWordDesc: 'किसी भी शब्द को दबाकर उसका सरल अर्थ देखें।',
     tileNumbersHelper: 'संख्या सहायक',
-    tileNumbersHelperDesc: 'रुपयों को शब्दों में देखें और अंकों को धीरे सुनें।',
+    tileNumbersHelperDesc: 'रुपये की रकम शब्दों में, कीमत के नीचे।',
     tileWhereWasI: 'मैं कहां था?',
     tileWhereWasIDesc: 'काम बीच में रुकने पर याद रखता है कि आप कहां थे।',
 

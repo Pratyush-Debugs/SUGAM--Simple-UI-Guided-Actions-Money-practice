@@ -633,7 +633,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       numbersHelper: {
         title: '🔢 Numbers Helper',
-        work: 'Long strings of digits and large financial figures (like ₹12,50,000) can cause disorientation or dyscalculia fatigue. This helper spells out numbers in plain Indian words (lakhs & crores) and splits long numbers into readable chunks.'
+        work: 'Large amounts such as ₹12,50,000 are hard to read at a glance. This helper shows rupee amounts of ₹1,000 or more in plain words under the price, and long phone or account numbers in small groups. The page’s own numbers stay as they are.'
       }
     };
 
@@ -1041,11 +1041,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-num-chunks">
-            <span>Add spaces to long phone and account numbers (e.g. 98765 43210)</span>
+            <span>Show long phone and account numbers in small groups (e.g. 98765 43210)</span>
           </label>
         </div>
         <div class="info-callout">
-          🇮🇳 <b>Numbering Standard:</b> Uses familiar Indian numbering (Lakhs and Crores) to reduce dyscalculia fatigue.
+          🇮🇳 <b>Numbering Standard:</b> Uses lakh and crore, as people in India say them.
         </div>
       `;
       const chkWords = body.querySelector('#chk-num-words');

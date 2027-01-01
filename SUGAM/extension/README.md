@@ -64,6 +64,13 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - Saves non-sensitive form drafts on this device.
 - **Not every movement can be found.** The note says how many parts are still moving.
 
+### Numbers Helper (`5.6`)
+- Shows rupee amounts of ₹1,000 or more in plain words in a small line under the price: "₹49,999" gets "49 thousand 999 rupees", and "₹7.57 - 8.96 Lakh" gets "7 lakh 57 thousand to 8 lakh 96 thousand rupees".
+- Only the price to pay gets words, never a crossed-out old price. Long phone and account numbers are shown in small groups.
+- **The page's own text is never changed.** SUGAM keeps watching, so prices that load late or change get the right words.
+- **Silent when unsure.** A number is called rupees only when a money mark is beside it, so counts of people or ratings are left alone.
+- Where a small box has no room, the words appear when the person points at the price.
+
 ### Take a break
 - Full-page calm screen with a breathing guide, and one-tap contact to a trusted helper or the 1930 Cyber Helpline.
 
