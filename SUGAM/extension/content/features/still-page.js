@@ -337,6 +337,8 @@ SugamFeatures.stillPage = {
       // Too much of the page to hide: say that it still moves instead.
       if (r.width * r.height > innerWidth * innerHeight * 0.5) return false;
       if (el.matches('input, textarea, select') || el.querySelector('input, textarea, select')) return false;
+      // Among live prices a plain changing number ("40" shares) is news as well.
+      if (this.liveFigures().length && /^[\d\s,.]+$/.test(el.textContent)) return true;
       if (this.liveFigures().some((figure) => el.contains(figure) || figure.contains(el))) return false;
       if ((el.closest('svg, canvas') || el.querySelector('svg, canvas')) && this.mayShowLiveFigures()) return false;
       // Clocks are handled in take-your-time.js. Never hide one here, even one that is not recognised yet.

@@ -14,6 +14,7 @@
     <input id="search" type="search" placeholder="" style="width: 320px; height: 36px" />
     <p>Index <b id="price">25,300.90</b> <span id="change">-26.20 (-0.46%)</span> <small>01-Jan-2027 13:02 IST</small></p>
     <p id="digits"></p>
+    <div><span id="lot">40</span> <span>01-Jan-2027 13:02 IST</span></div>
     <p>Small share <b id="small">12.45</b></p>
     <div id="bar" class="slick-slider slick-initialized"><div class="track">
       <div style="background: #fc0">One</div><div style="background: #0cf">Two</div><div style="background: #f6c">Three</div>
@@ -29,6 +30,7 @@
         document.getElementById('digits').innerHTML = [...'25,' + (388.88 - n * 0.01).toFixed(2)]
           .map((c) => `<span style="display: inline-block">${c}</span>`)
           .join('');
+        put('lot', 40 - n); // a plain falling number beside a time of day
         put('small', (12.45 - n * 0.01).toFixed(2));
       }, 1000);
       const hint = 'Search by company name';

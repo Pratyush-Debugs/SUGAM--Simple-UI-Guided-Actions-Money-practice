@@ -105,6 +105,7 @@ SugamFeatures.takeYourTime = {
           const numbers = SugamTimerParse.numbers(text);
           if (!numbers.length || numbers.length > 16) break;
           const before = this.clockReadings.get(el) || [];
+          numbers.seconds = SugamTimerParse.parseClock(text)?.totalSeconds;
           readings.set(el, [...before.slice(-4), numbers]);
         }
       }
@@ -127,6 +128,9 @@ SugamFeatures.takeYourTime = {
       // A price drawn with one box per digit looks like a clock box by box, but not as a whole.
       const whole = el.textContent;
       if (SugamTimerParse.isFigure(whole) && (!read || SugamTimerParse.isOnlyClock(whole))) continue;
+      // A time of day ("13:02 IST") beside a falling price: the time itself must fall too.
+      const seconds = (readings.get(el) || []).map((numbers) => numbers.seconds);
+      if (read && seconds.length > 2 && seconds.every((value) => value >= seconds[0])) continue;
       // One falling number alone ("3 left in stock", "resend in 20") is not a clock.
       if (!read && SugamTimerParse.numbers(el.textContent).length < 4) continue;
       this.clocks.push({
