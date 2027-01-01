@@ -37,16 +37,12 @@ const SUGAM_DEFAULT_SETTINGS = {
     leftAlign: true, // override justify
     maxLineLength: 65, // 50 to 75 ch
     colorTheme: 'cream', // 'default', 'cream', 'blue', 'grey', 'dark', 'high-contrast'
-    pauseMedia: true, // pause carousels, videos, audio
-    stopAnimations: true, // pause CSS animations & transitions
     hidePopups: true // hide sticky overlays & floating banners
   },
 
-  // 4.3 Take your time (Timer freeze & Calm button)
-  timerFreeze: {
+  // 4.3 Stop the movement (banners, adverts, videos and ticking clocks)
+  stillPage: {
     enabled: false,
-    level: 1, // Level 1: Plain words detector. Level 2: Pause client-side timer (opt-in, non-financial).
-    sessionAlerts: true,
     autoSaveForms: true
   },
 
@@ -252,6 +248,14 @@ const SugamStorage = {
     const stored = await sugamStorageGet('sync', SUGAM_SETTINGS_KEY);
     const merged = sugamDeepMerge(SUGAM_DEFAULT_SETTINGS, stored);
     let changed = false;
+
+    // "Take your time" became "Stop the movement".
+    if (merged.timerFreeze) {
+      merged.stillPage.enabled = merged.stillPage.enabled || !!merged.timerFreeze.enabled;
+      merged.stillPage.autoSaveForms = merged.timerFreeze.autoSaveForms !== false;
+      delete merged.timerFreeze;
+      changed = true;
+    }
 
     // Older versions had an optional cloud AI. Remove its settings and key from this device.
     for (const [section, key] of [

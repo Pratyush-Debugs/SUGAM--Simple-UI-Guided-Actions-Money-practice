@@ -20,6 +20,9 @@ const sharedGlobals = {
   SUGAM_DEFAULT_SETTINGS: 'readonly',
   SugamFeatures: 'readonly',
   SugamInjector: 'readonly',
+  SugamStill: 'readonly',
+  SugamCovers: 'readonly',
+  SugamStillWorker: 'readonly',
   // content/page-safety.js
   isPageSensitive: 'readonly',
   isFieldSensitive: 'readonly',
@@ -53,7 +56,12 @@ module.exports = [
   },
   {
     // page-safety.js defines the helpers that the other content scripts use as globals.
-    files: ['SUGAM/extension/content/page-safety.js'],
+    files: ['page-safety', 'covers'].map((name) => `SUGAM/extension/content/${name}.js`),
+    rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
+  },
+  {
+    files: ['SUGAM/extension/background/still-page.js'],
+    languageOptions: { globals: { ...globals.node } },
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },
   {

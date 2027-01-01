@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Seats</title>
+  </head>
+  <body>
+    <h1>Your seats</h1>
+    <p>Your seats are held for <b id="clock">14:59</b></p>
+    <div id="slider" style="position: relative; height: 60px"><i id="dot" style="position: absolute; width: 40px; height: 40px; background: #c00"></i></div>
+    <script>
+      let left = 899;
+      const two = (n) => String(n).padStart(2, '0');
+      const draw = () => (document.getElementById('clock').textContent = two(Math.floor(left / 60)) + ':' + two(left % 60));
+      setInterval(() => { left -= 1; draw(); }, 1000);
+      window.setLeft = (n) => { left = n; draw(); };
+      let n = 0;
+      setInterval(() => (document.getElementById('dot').style.left = (n = (n + 90) % 270) + 'px'), 400);
+    </script>
+  </body>
+</html>

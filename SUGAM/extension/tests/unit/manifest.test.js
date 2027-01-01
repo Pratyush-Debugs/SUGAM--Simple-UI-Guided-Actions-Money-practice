@@ -50,11 +50,11 @@ test('popup, side panel and service worker all inject through the shared injecto
   }
 });
 
-test('only the main-world timer script and bundled fonts are web accessible', () => {
+test('only bundled fonts are web accessible', () => {
   const resources = manifest.web_accessible_resources.flatMap((entry) => entry.resources);
   assert.deepEqual(
     resources.filter((r) => !r.startsWith('fonts/')),
-    ['content/timer-pause-mainworld.js']
+    []
   );
 });
 

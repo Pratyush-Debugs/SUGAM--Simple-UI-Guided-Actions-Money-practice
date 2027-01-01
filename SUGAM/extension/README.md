@@ -33,7 +33,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
    - The Form Wizard populates values using native setters, dispatches standard `input` and `change` events, and lets the user review and click submit on the website themselves.
 3. **Sensitive Field & Privacy Protection:**
    - SUGAM **never** reads aloud, stores, logs, or sends PINs, OTPs, passwords, card numbers, or CVVs.
-   - Sensitive domains (SBI, HDFC, ICICI, Paytm, PhonePe, BHIM, Razorpay, Income Tax, UIDAI, etc.) automatically disable summaries and client-side timer freezing.
+   - Sensitive domains (SBI, HDFC, ICICI, Paytm, PhonePe, BHIM, Razorpay, Income Tax, UIDAI, etc.) automatically disable summaries, and their clocks and timers are left alone.
    - On encountering sensitive fields, the Form Wizard notifies the user with a calm note: *"This is a private password or PIN. SUGAM never touches private details. Please type directly into the website's own secure box."*
 4. **On-Device Summaries:**
    - An on-device summariser picks the most useful sentences (the first one, those with numbers, ₹ amounts and words like *date*, *fee*, *apply*) and shows at most 8 as easy-read cards with Indian context pictograms (Rupee, UPI, QR, OTP, Bank, Bill).
@@ -42,7 +42,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 5. **Machine Output Labels:**
    - Each summary says where it was made: *"Made on this device. Nothing was sent to the internet."*
    - *"Computer translation. Check amounts and dates in the original."*
-   - *"SUGAM paused the on-screen clock. The website's own clock may still run."*
+   - A page's clock is only covered, never changed: the website's own time limit still runs, and the note never says otherwise.
 
 ---
 
@@ -51,12 +51,20 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ### 1. Visual Comfort Mode (`4.1`)
 - **Controls:** Text size (100% to 200%), Line spacing (1.5 to 2.0), Letter & word spacing up to WCAG 1.4.12 values, Left-align text override, Max line length (50-75ch).
 - **Themes:** Cream, Soft Blue, Soft Grey, Dark, High Contrast.
-- **Calm switches:** Pause carousels/videos, stop animations, hide popups.
+- **Hide popups.** Stopping movement is its own helper (see below).
 
-### 2. Take Your Time / Freeze Panic Timer (`4.3`)
-- **Level 1 (Safe):** Detects countdowns (`role="timer"`, `04:59`) and restates them in plain words: *"You have 4 minutes. Take your time."* Auto-saves non-sensitive form drafts locally.
-- **Level 2 (Opt-in, non-financial):** Injects main-world wrapper to pause client countdowns with honest disclaimer.
-- **Calm Button ("I need a moment"):** Full-page calming dim, breathing guide, and one-tap contact to trusted helper or 1930 Cyber helpline.
+### 2. Stop the movement (`4.3`)
+- **What calm means here:** a calm page is a page where nothing moves by itself.
+- Stops animations, sliders, autoplay videos, GIFs and scrolling strips. Then it compares pictures of the visible page (kept in memory only, never saved or sent) to find what still moves, and holds or covers that.
+- **Movement inside adverts:** an advert from another website can only be stopped after "Use SUGAM on every website" is allowed. Otherwise it is covered, with a **Show** link.
+- **Ticking clocks** are covered without being asked: a sale clock with the day the offer ends, a clock SUGAM is not sure about with the time left in plain words (it comes back at 2 minutes). A clear **exam, booking or payment limit** stays in view and is never touched.
+- **Live numbers** (share prices, scores) keep updating and are never frozen, because an old price that looks live could mislead someone.
+- Two visible buttons undo everything: **Let it move again** and **Show the site's clock**.
+- Saves non-sensitive form drafts on this device.
+- **Not every movement can be found.** The note says how many parts are still moving.
+
+### Take a break
+- Full-page calm screen with a breathing guide, and one-tap contact to a trusted helper or the 1930 Cyber Helpline.
 
 ### 3. Dyslexia-Friendly Font (`4.4`)
 - Choose between **Lexend**, **Atkinson Hyperlegible**, **OpenDyslexic**, and System Sans-Serif.
@@ -129,7 +137,9 @@ Sample test pages for testing extension behavior:
 
 - `tests/sample-article.html`: Article with English and Hindi content.
 - `tests/form-page.html`: 10-field application form for testing Form Wizard and sensitive field protection.
-- `tests/countdown-page.html`: Page with client-side countdown timer for testing Level 1 & Level 2 timer freeze.
+- `tests/countdown-page.html`, `tests/real-limit-page.html`: Pages with a sale clock and a real time limit.
+- `tests/moving-page.html`, `tests/slow-banner-page.html`, `tests/home-made-banner-page.html`, `tests/live-prices-page.html`: Pages where things move by themselves.
+- `sandbox/showcase/shop.html`: Demo shop (slider, scrolling strip, GIF, advert, sale clock) that works without internet.
 
 ### Coding rules for this project
 

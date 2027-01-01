@@ -63,7 +63,7 @@
           e.preventDefault();
           this.toggleMasterSwitch();
         }
-        // Alt+Shift+M: I need a moment (Calm screen)
+        // Alt+Shift+M: Take a break (quiet screen)
         if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
           e.preventDefault();
           this.triggerCalmMoment();
@@ -118,7 +118,9 @@
             const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
             // Nor may it close a Form Wizard the person is using and lose their place in it.
             const keepWizard = !!this.wizardModalElem;
-            this.teardownAllHelpers({ keepSpeech, keepWizard });
+            // Nor may it set the page moving again.
+            const keepStill = !!this.still && !!this.settings.stillPage?.enabled;
+            this.teardownAllHelpers({ keepSpeech, keepWizard, keepStill });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -335,9 +337,9 @@
         this.applyBionicRead(this.settings.bionicRead.strength);
       }
 
-      // 4.3 Take Your Time (Countdowns & Form auto-draft)
-      if (this.settings.timerFreeze?.enabled) {
-        this.setupTimerDetection(this.settings.timerFreeze);
+      // 4.3 Stop the movement (also explains ticking clocks and keeps form drafts)
+      if (this.settings.stillPage?.enabled) {
+        this.setupStillPage();
       }
 
       // 5.5 Explain this word (selection listener)
@@ -367,15 +369,17 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers({ keepSpeech = false, keepWizard = false } = {}) {
+    teardownAllHelpers({ keepSpeech = false, keepWizard = false, keepStill = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
+        'sugam-spacing',
+        'sugam-font',
+        'sugam-colours',
         'sugam-text-scaled',
         'sugam-left-align',
         'sugam-limit-width',
         'sugam-enhanced-links',
-        'sugam-stop-animations',
         'sugam-hide-popups',
         'sugam-theme-cream',
         'sugam-theme-blue',
@@ -405,8 +409,11 @@
       // Teardown Speech synthesis (unless the reading is still wanted)
       if (!keepSpeech) this.teardownReadAloud();
 
-      // Teardown Timer detection & unpause main world
-      this.teardownTimerDetection();
+      // Let the page move again and uncover its clocks
+      if (!keepStill) {
+        this.teardownStillPage();
+        this.teardownTimerDetection();
+      }
 
       // Restore hidden distractions
       this.restoreHiddenDistractions();
@@ -426,8 +433,8 @@
       // Remove Calm overlay if open
       this.dismissCalmMoment();
 
-      // Completely remove shadow root container from page (unless the open wizard lives in it)
-      if (this.shadowHost && !keepWizard) {
+      // Completely remove shadow root container from page (unless the open wizard or the still-page notes live in it)
+      if (this.shadowHost && !keepWizard && !keepStill) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;

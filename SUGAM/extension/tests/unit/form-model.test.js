@@ -187,3 +187,23 @@ test('a hidden "leave blank" trap for robots is never offered as a question', ()
     ['What went wrong?', 'What were you doing?']
   );
 });
+
+test('an unlabelled tick box is named by the sentence after it, not by a heading above the row', () => {
+  const [q] = questionsOf(
+    dom(
+      '<form><p>Note about something else</p><div><input type="checkbox" name="c"><div>I give my consent</div></div></form>'
+    )
+  );
+  assert.equal(q.label, 'I give my consent');
+});
+
+test('fields inside a hidden section are not asked, and a starred label means required', () => {
+  const questions = questionsOf(
+    dom(`<form><div style="display:none"><label>Old number <input name="old"></label></div>
+      <label for="n">Name <b>*</b></label><input id="n" name="n"></form>`)
+  );
+  assert.deepEqual(
+    questions.map((q) => [q.label, q.required]),
+    [['Name', true]]
+  );
+});

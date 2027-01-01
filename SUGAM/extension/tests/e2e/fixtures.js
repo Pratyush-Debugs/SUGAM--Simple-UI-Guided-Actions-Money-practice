@@ -16,12 +16,12 @@ const EXTENSION = path.resolve(__dirname, '../..');
  * that is granted the local test server, which exercises the same path as "Use SUGAM on every
  * website" (SugamInjector.syncRegistration) without needing a click on Chrome's permission prompt.
  */
-function grantedCopy() {
+function grantedCopy(site) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sugam-ext-'));
   fs.cpSync(EXTENSION, dir, { recursive: true, filter: (src) => !src.includes(`${path.sep}tests${path.sep}`) });
   const manifestPath = path.join(dir, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.host_permissions = [...(manifest.host_permissions || []), 'http://127.0.0.1/*'];
+  manifest.host_permissions = [...(manifest.host_permissions || []), site];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   return dir;
 }
@@ -49,8 +49,11 @@ const test = base.extend({
   // Set to false (test.use({ grantTestSite: false })) to load SUGAM exactly as shipped, with no site access.
   grantTestSite: [true, { option: true }],
 
-  context: async ({ grantTestSite }, use) => {
-    const extension = grantTestSite ? grantedCopy() : EXTENSION;
+  // Looking at the screen needs the same access as "Use SUGAM on every website": set to '<all_urls>'.
+  grantedSite: ['http://127.0.0.1/*', { option: true }],
+
+  context: async ({ grantTestSite, grantedSite }, use) => {
+    const extension = grantTestSite ? grantedCopy(grantedSite) : EXTENSION;
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]

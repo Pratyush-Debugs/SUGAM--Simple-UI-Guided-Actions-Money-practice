@@ -76,20 +76,121 @@ const SugamTimerParse = {
     return { hours: allHours, minutes, seconds, totalSeconds: allHours * 3600 + minutes * 60 + seconds };
   },
 
+  /** Hindi digits become ordinary digits. */
+  plainDigits(text) {
+    return String(text || '').replace(/[\u0966-\u096f]/g, (c) => String(c.charCodeAt(0) - 0x966));
+  },
+
+  // Prices and percentages: "25,300.85", "-0.46%", "₹ 499". They also fall, but they are not clocks.
+  FIGURE:
+    /[₹$€£]\s?\d[\d,.]*|(?<![\d.])\d[\d,]*\.\d+(?![\d.])\s*%?|\d+\s?%|(?<![\d,])\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,])/g,
+
+  withoutFigures(text) {
+    return SugamTimerParse.plainDigits(text).replace(SugamTimerParse.FIGURE, ' ');
+  },
+
+  isFigure(text) {
+    return SugamTimerParse.withoutFigures(text) !== SugamTimerParse.plainDigits(text);
+  },
+
+  numbers(text) {
+    return (SugamTimerParse.withoutFigures(text).match(/\d+/g) || []).map(Number);
+  },
+
+  UNIT_WORDS: [
+    ['days?|d|दिन', 86400],
+    ['hours?|hrs?|h|घंटे|घंटा|घण्टे', 3600],
+    ['minutes?|mins?|m|मिनट|मि', 60],
+    ['seconds?|secs?|s|सेकंड|सेकेंड|से', 1]
+  ],
+
+  /** True when the text holds nothing except numbers, unit words and separators. */
+  isOnlyClock(text) {
+    const units = SugamTimerParse.UNIT_WORDS.map(([words]) => words).join('|');
+    // Two plain steps. One combined pattern would take practically forever on a long row of digits.
+    const rest = SugamTimerParse.plainDigits(text).replace(new RegExp(units, 'gi'), ' ');
+    return /^[\d\s:|,.\-–•]+$/.test(rest);
+  },
+
   /**
-   * Picks the sentence to show: seconds only, one minute, several minutes, or hours and minutes.
+   * Reads a clock whose numbers may be spread over boxes: "0 2 : 1 5 : 0 9", "02 Days 10 Hrs",
+   * "Days 02 Hours 10". Returns null rather than guess.
+   */
+  parseClock(text) {
+    const plain = SugamTimerParse.withoutFigures(text).replace(/\s+/g, ' ').trim();
+    if (!SugamTimerParse.isOnlyClock(plain)) return SugamTimerParse.parse(plain);
+    let parts = plain.match(/\d+/g) || [];
+    if (parts.length >= 4 && parts.length % 2 === 0 && parts.every((p) => p.length === 1)) {
+      parts = parts.filter((_, i) => i % 2 === 0).map((p, i) => p + parts[i * 2 + 1]); // one box per digit
+    }
+    const sizes = [];
+    for (const word of plain.match(/[^\d\s:|,.\-–•]+/g) || []) {
+      const unit = SugamTimerParse.UNIT_WORDS.find(([words]) => new RegExp(`^(?:${words})$`, 'i').test(word));
+      if (unit && !sizes.includes(unit[1])) sizes.push(unit[1]); // a label may be printed twice
+    }
+    const usual = { 2: [60, 1], 3: [3600, 60, 1], 4: [86400, 3600, 60, 1] }[parts.length];
+    const units = sizes.length === parts.length ? sizes : sizes.length === 0 ? usual : null;
+    if (!units || parts.length < 2) return null;
+    const values = parts.map(Number);
+    if (units.some((size, i) => i > 0 && values[i] >= (size === 3600 ? 24 : 60))) return null;
+    const total = values.reduce((sum, value, i) => sum + value * units[i], 0);
+    return SugamTimerParse._result(0, Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60);
+  },
+
+  /** True when the numbers fell at least twice and never rose over the last few readings. */
+  isCountingDown(history) {
+    let falls = 0;
+    for (let n = 1; n < history.length; n++) {
+      const a = history[n - 1];
+      const b = history[n];
+      if (a.length !== b.length) return false;
+      const at = a.findIndex((value, i) => value !== b[i]);
+      if (at < 0) continue;
+      const wraps = a.length === 1 && a[0] <= 2 && (b[0] === 59 || b[0] === 58 || b[0] === 9);
+      if (b[at] > a[at] && !wraps) return false;
+      // The last number of a clock falls by a second or so, unless a larger number changed too.
+      if (at === a.length - 1 && !wraps && a[at] - b[at] > 5) return false;
+      falls++;
+    }
+    return falls >= 2;
+  },
+
+  /** Sorts a clock by the words near it. Real signs win, and without any sign it is "unsure". */
+  kindOf({ nearby = '', page = '', host = '', longForm = false, secondsLeft = 0 }) {
+    const REAL =
+      /\bseats?\b|session|\bexam|\bquiz|\bquestions?\b|booking|(?<!rights )reserv|\bhold(ing)?\b|\bheld\b|checkout|(complete|finish|make) (the |your )?payment|payment (window|session|time|expires)|pay (within|before)|auction|\bbids?\b|log(ged)? ?out|परीक्षा|सत्र|भुगतान/i;
+    const SALE =
+      /\bsales?\b|\boffers?\b|\bdeals?\b|discount|% ?off|coupon|hurry|[₹$€£] ?\d|₹|\brs\.? ?\d|\bprices?\b|\bbundles?\b|\bshipping\b|limited time|\border\b|\bsave\b|shop now|\bbuy\b|सेल|ऑफर|छूट/i;
+    const EVENT =
+      /launch|festival|olympi|new year|\bmatch\b|(starts?|begins?|opens?) in|ceremony|opening|\bgames\b|until|countdown to|नव वर्ष/i;
+    if (/(^|\.)(gov|nic)\.in$|(^|\.)gov$/.test(host)) return 'real';
+    // Something that is days away is no reason to hurry on this page, unless it is a deadline to apply.
+    if (secondsLeft > 2 * 86400 && !/\bexam|regist|admission|appl(y|ication)|last date|परीक्षा|आवेदन/i.test(nearby)) {
+      return SALE.test(nearby) ? 'sale' : 'event';
+    }
+    if (REAL.test(nearby) || /\bexam\b|\bquiz\b|online[ -]test|mock[ -]?test|checkout|payment/i.test(page))
+      return 'real';
+    if (SALE.test(nearby)) return 'sale';
+    if (longForm) return 'real'; // someone may be filling in an application
+    if (EVENT.test(`${nearby} ${page}`)) return 'event';
+    return 'unsure';
+  },
+
+  /**
+   * Picks the sentence for the time left. Always rounded down, so that SUGAM never promises time
+   * that the person does not have.
    * @returns {{key:string, values:object}}
    */
-  describe(parsed) {
-    const totalMinutes = Math.ceil(parsed.totalSeconds / 60);
-    if (parsed.totalSeconds === 0) return { key: 'timerEnded', values: {} };
-    if (parsed.totalSeconds < 60) return { key: 'timerLessThanMinute', values: {} };
-    if (parsed.totalSeconds > 3600) {
-      // Rounded up to the minute like the minutes case, so 1:29:59 reads "1 h 30 min".
-      return { key: 'timerHoursLeft', values: { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 } };
-    }
-    if (totalMinutes === 1) return { key: 'timerOneMinuteLeft', values: {} };
-    return { key: 'timerMinutesLeft', values: { minutes: totalMinutes } };
+  describe(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    if (totalSeconds <= 0) return { key: 'timerEnded', values: {} };
+    if (minutes < 1) return { key: 'timerLessThanMinute', values: {} };
+    if (minutes === 1) return { key: 'timerOneMinuteLeft', values: {} };
+    if (minutes < 60) return { key: 'timerMinutesLeft', values: { minutes } };
+    if (minutes < 1440)
+      return { key: 'timerHoursLeft', values: { hours: Math.floor(minutes / 60), minutes: minutes % 60 } };
+    const days = Math.floor(minutes / 1440);
+    return { key: days === 1 ? 'timerOneDayLeft' : 'timerDaysLeft', values: { days } };
   }
 };
 

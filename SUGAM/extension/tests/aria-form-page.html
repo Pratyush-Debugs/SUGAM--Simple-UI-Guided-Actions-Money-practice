@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+  <head><title>Custom controls</title></head>
+  <body>
+    <iframe id="f" title="Form" style="width: 700px; height: 260px" srcdoc='<form><label for=a>Village</label><input id=a><label for=b>Password</label><input id=b type=password>
+      <div id=q>Do you own land?</div><div role=radiogroup aria-labelledby=q aria-required=true>
+      <div role=radio aria-checked=false aria-label=Yes tabindex=0>Yes</div><div role=radio aria-checked=false aria-label=No tabindex=0>No</div></div></form>
+      <script>document.querySelectorAll("[role=radio]").forEach(r=>r.onclick=()=>{document.querySelectorAll("[role=radio]").forEach(o=>o.setAttribute("aria-checked",o===r))})</script>'></iframe>
+  </body>
+</html>

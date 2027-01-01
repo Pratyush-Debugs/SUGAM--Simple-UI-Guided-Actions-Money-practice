@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A slow banner</title>
+  </head>
+  <body>
+    <h1>News</h1>
+    <div id="slow" style="width: 100%; height: 300px; background: #fc0">A banner that changes every 3 seconds</div>
+    <script>
+      let n = 0;
+      setInterval(() => (document.getElementById('slow').style.background = ['#0cf', '#f6c', '#fc0'][n++ % 3]), 3000);
+    </script>
+  </body>
+</html>
