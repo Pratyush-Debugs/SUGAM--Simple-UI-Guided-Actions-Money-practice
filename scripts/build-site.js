@@ -166,6 +166,13 @@ const sandboxSrc = path.join(EXT_DIR, 'sandbox');
 const sandboxDest = path.join(DIST_DIR, 'sandbox');
 copyRecursive(sandboxSrc, sandboxDest);
 
+// The site shows this page at /sandbox, without a slash at the end. There, "app.js" would mean /app.js,
+// so the page is told which folder its files are in. Only the website needs this.
+const sandboxPage = path.join(sandboxDest, 'index.html');
+const sandboxHtml = fs.readFileSync(sandboxPage, 'utf8');
+if (!sandboxHtml.includes('<head>')) throw new Error('sandbox/index.html has no <head>');
+fs.writeFileSync(sandboxPage, sandboxHtml.replace('<head>', '<head>\n  <base href="/sandbox/">'));
+
 // Sandbox relative dependencies: ../shared/ (dom-safe.js, storage.js, i18n.js) and ../icons/*
 const sharedSrc = path.join(EXT_DIR, 'shared');
 const sharedDest = path.join(DIST_DIR, 'shared');
