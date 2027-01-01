@@ -57,9 +57,10 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - **What calm means here:** a calm page is a page where nothing moves by itself.
 - Stops animations, sliders, autoplay videos, GIFs and scrolling strips. Then it compares pictures of the visible page (kept in memory only, never saved or sent) to find what still moves, and holds or covers that.
 - **Movement inside adverts:** an advert from another website can only be stopped after "Use SUGAM on every website" is allowed. Otherwise it is covered, with a **Show** link.
-- **Ticking clocks** are covered without being asked: a sale clock with the day the offer ends, a clock SUGAM is not sure about with the time left in plain words (it comes back at 2 minutes). A clear **exam, booking or payment limit** stays in view and is never touched.
+- **Ticking clocks** are covered without being asked: with the time left in plain words. A clock SUGAM is not sure about comes back at 2 minutes. A clear **exam, booking or payment limit** stays in view and is never touched.
 - **Live numbers** (share prices, scores) keep updating and are never frozen, because an old price that looks live could mislead someone.
-- Two visible buttons undo everything: **Let it move again** and **Show the site's clock**.
+- The messages work like notifications: one for the movement, one for the countdown. After a few seconds each shrinks to a small **✕**. One click on a cross puts that part back. If that needs a page refresh, SUGAM does it, and asks first only when something typed could be lost.
+- **The time is never hidden.** The label in the clock's place always tells the time left in plain words. Only the ticking is hidden.
 - Saves non-sensitive form drafts on this device.
 - **Not every movement can be found.** The note says how many parts are still moving.
 

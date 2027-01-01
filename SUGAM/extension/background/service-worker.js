@@ -92,6 +92,13 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
+// Without access to every website, a refresh would leave the page without SUGAM's other helpers.
+chrome.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (change.status !== 'complete') return;
+  const key = `putBack${tabId}`;
+  if ((await chrome.storage.session.get(key))[key]) SugamInjector.ensure(tabId);
+});
+
 // Message Relay
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // Only accept messages from SUGAM's own pages and content scripts.
@@ -114,6 +121,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'STILL_RUN' && sender.tab?.id) {
     SugamStillWorker.run(sender.tab.id, request.step)
       .then(sendResponse)
+      .catch(() => sendResponse(null));
+    return true;
+  }
+  // A cross needs a page refresh: remember what the person put back, and start SUGAM again afterwards.
+  if (request.action === 'STILL_KEEP' && sender.tab?.id) {
+    chrome.storage.session
+      .set({ [`putBack${sender.tab.id}`]: { page: sender.url.split('#')[0], putBack: request.putBack } })
+      .then(() => sendResponse(true))
+      .catch(() => sendResponse(false));
+    return true;
+  }
+  if (request.action === 'STILL_TAKE' && sender.tab?.id) {
+    const key = `putBack${sender.tab.id}`;
+    chrome.storage.session
+      .get(key)
+      .then(async ({ [key]: kept }) => {
+        if (kept) await chrome.storage.session.remove(key);
+        sendResponse(kept?.page === sender.url.split('#')[0] ? kept.putBack : null);
+      })
       .catch(() => sendResponse(null));
     return true;
   }

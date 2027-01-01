@@ -19,7 +19,7 @@ test('a clock SUGAM is not sure about is covered by itself, and the note follows
 
   // 04:5x on the page: rounded down, so the person is never promised time they do not have.
   await expect(clockNote(page)).toContainText('About 4 minutes left', { timeout: 10000 });
-  await expect(covers(page)).toContainText('About 4 minutes left');
+  await expect(covers(page)).toContainText('4 min left');
   expect(await visibility(page, '#clock')).toBe('hidden');
 
   await page.click('#to-hours');
@@ -41,7 +41,6 @@ test('a clear booking limit stays in view and asks for no click', async ({ page,
   await page.goto(`${server}/real-limit-page.html`);
   await expect(clockNote(page)).toContainText('About 14 minutes left', { timeout: 10000 });
   await expect(clockNote(page)).toContainText('stays in view');
-  await expect(page.locator('#sugam-clock-toggle')).toHaveCount(0);
   await expect(covers(page)).toHaveCount(0);
   expect(await visibility(page, '#clock')).toBe('visible');
 });
@@ -52,8 +51,13 @@ test('a sale clock is covered on a product page with many choice boxes', async (
   await page.evaluate(() =>
     document.body.insertAdjacentHTML('beforeend', '<select><option>Queen</option></select>'.repeat(6))
   );
-  await expect(covers(page)).toContainText('Ends', { timeout: 10000 });
+  await expect(covers(page)).toContainText('15 h 7 min left', { timeout: 10000 });
   await expect(clockNote(page)).toContainText('The shop says this offer ends');
+
+  // The person can always see the site's clock.
+  await covers(page).click();
+  await expect(covers(page)).toHaveCount(0);
+  expect(await visibility(page, '#boxes')).toBe('visible');
 });
 
 test('a sale clock is covered while the site’s own clock keeps running', async ({ page, server, setSettings }) => {
@@ -63,7 +67,10 @@ test('a sale clock is covered while the site’s own clock keeps running', async
   // "0 DAYS : 15 HRS : 7 MIN : 56 SEC" in boxes that are drawn again every second.
   await expect(clockNote(page)).toContainText('The shop says this offer ends', { timeout: 10000 });
   await expect(covers(page)).toHaveCount(1);
-  await expect(covers(page)).toContainText('Ends');
+  // The time itself is never hidden: it is in the note and in the clock's own place.
+  await expect(clockNote(page)).toContainText('About 15 h 7 min left');
+  await expect(clockNote(page)).toContainText('Only the ticking is hidden, not the time');
+  await expect(covers(page)).toContainText('15 h 7 min left');
   const size = await page.locator('#boxes').boundingBox();
   const cover = await covers(page).boundingBox();
   expect(Math.abs(cover.y - size.y)).toBeLessThan(3);
@@ -77,15 +84,10 @@ test('a sale clock is covered while the site’s own clock keeps running', async
       .evaluate((el) => getComputedStyle(el).visibility)
   ).toBe('hidden');
 
-  // The person can always see the site's clock.
-  await page.locator('#sugam-clock-toggle').click();
-  await expect(covers(page)).toHaveCount(0);
-  expect(await visibility(page, '#boxes')).toBe('visible');
-
   // A clock with an unrelated name is found once it is seen counting down.
   await page.evaluate(() => window.showPlainClock());
   await expect(covers(page)).toHaveCount(1, { timeout: 10000 });
-  expect(await visibility(page, '#lbl-time')).toBe('hidden');
+  await expect.poll(() => visibility(page, '#lbl-time'), { timeout: 10000 }).toBe('hidden');
 
   // Only fixed times ("10:00 AM", "5:00 PM") and a video ad's countdown are left.
   await page.evaluate(() => window.onlyFixedTimes());
@@ -100,4 +102,45 @@ test('with a password or card box showing, clocks are never touched', async ({ p
   await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<input type="password" name="pw">'));
   await expect(covers(page)).toHaveCount(0, { timeout: 5000 });
   await expect(clockNote(page)).toHaveCount(0);
+});
+
+test('two notifications, two crosses: each puts back only its own part', async ({ page, server, setSettings }) => {
+  await setSettings(ON);
+  await page.goto(`${server}/countdown-shop-page.html`);
+  const crosses = page.locator('#sugam-notes button');
+  await expect(covers(page)).toHaveCount(1, { timeout: 10000 });
+  await expect(clockNote(page)).toBeVisible();
+  await expect(clockNote(page)).toBeHidden({ timeout: 15000 });
+  await expect(page.locator('.sugam-still-note')).toBeHidden({ timeout: 25000 });
+  await expect(crosses).toHaveCount(2);
+  await expect(covers(page)).toContainText('min left'); // the time stays on the page
+
+  await page.locator('#sugam-note-clocks button').click();
+  await expect(covers(page)).toHaveCount(0);
+  await expect.poll(() => visibility(page, '#boxes')).toBe('visible');
+  await expect(page.locator('#sugam-note-movement button')).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(covers(page)).toHaveCount(0); // and it stays back
+  await page.locator('#sugam-note-movement button').click();
+  await expect(crosses).toHaveCount(0);
+});
+
+test.describe('when the page needs a refresh', () => {
+  test.use({ grantedSite: '<all_urls>' });
+  test('the movement comes back and the clock stays covered', async ({ page, server, setSettings }) => {
+    test.setTimeout(60000);
+    await setSettings(ON);
+    await page.goto(`${server}/sale-moving-page.html`);
+    await expect(page.locator('.sugam-still-note')).toContainText('Stopped', { timeout: 20000 });
+    const place = () => page.locator('#dot').evaluate((el) => el.textContent);
+    const held = await place();
+    await page.waitForTimeout(1500);
+    expect(await place()).toBe(held);
+    await page.locator('#sugam-note-movement button').click();
+    await page.waitForFunction(() => performance.getEntriesByType('navigation')[0].type === 'reload');
+    await expect(covers(page)).toContainText('min left', { timeout: 15000 });
+    await expect(page.locator('#sugam-note-movement')).toHaveCount(0);
+    const before = await place();
+    await expect.poll(place).not.toBe(before);
+  });
 });

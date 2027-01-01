@@ -13,7 +13,16 @@ SugamFeatures.stillPage = {
   /** Never covered: hiding these could stop someone signing in, paying or finding their way. */
   FRAMES_TO_LEAVE: /captcha|challenges\.cloudflare|pay|checkout|stripe|login|signin|sign-in|auth|accounts\.|maps?[./]/i,
 
+  STILL_INPUTS: ['scroll', 'keydown', 'pointerdown', 'wheel', 'touchmove', 'input', 'change', 'blur'],
+
+  /** What the person put back on this page with a cross: { movement, clocks }. */
+  putBack: {},
+
   async setupStillPage() {
+    if (this.putBack.movement) {
+      this.setupTimerDetection(this.settings.stillPage);
+      return;
+    }
     if (this.still) {
       // Already running: a settings change must not start it again. The language may have changed.
       this.still.covered.forEach((key, el) => SugamCovers.setText(el, t(key)));
@@ -25,7 +34,7 @@ SugamFeatures.stillPage = {
       heldBanners: new Set(),
       sliders: 0,
       inFrames: 0,
-      held: 0,
+      missed: 0,
       remaining: 0,
       timersCleared: false
     };
@@ -34,10 +43,11 @@ SugamFeatures.stillPage = {
     // A strip that the page scrolls by itself also sends "scroll", so only scrolling of the whole page counts.
     still.onInput = (e) => {
       if (e.type !== 'scroll' || e.target === document) still.lastInput = Date.now();
+      // A refresh could lose an answer, also one typed inside a frame that SUGAM cannot read.
+      if (/^(input|change)$/.test(e.type) && e.isTrusted) this.hasAnswers = true;
+      if (e.type === 'blur' && document.activeElement?.tagName === 'IFRAME') this.hasAnswers = true;
     };
-    ['scroll', 'keydown', 'pointerdown', 'wheel', 'touchmove'].forEach((name) =>
-      window.addEventListener(name, still.onInput, { capture: true, passive: true })
-    );
+    this.STILL_INPUTS.forEach((name) => window.addEventListener(name, still.onInput, { capture: true, passive: true }));
     // New things can come into view or load later, so look again then.
     still.onLater = (e) => {
       if (e.type === 'load' && e.target.tagName !== 'IFRAME') return;
@@ -48,6 +58,14 @@ SugamFeatures.stillPage = {
     window.addEventListener('scroll', still.onLater, { capture: true, passive: true });
     document.addEventListener('load', still.onLater, true);
 
+    // After a refresh that a cross asked for, the part that was put back stays back.
+    this.putBack = (await this.askBackground({ action: 'STILL_TAKE' })) || {};
+    if (this.still !== still) return;
+    if (this.putBack.movement) {
+      this.teardownStillPage();
+      this.setupTimerDetection(this.settings.stillPage);
+      return;
+    }
     this.showStillNote(t('stillWorking'));
     this.setupTimerDetection(this.settings.stillPage);
     SugamStill.start();
@@ -171,6 +189,13 @@ SugamFeatures.stillPage = {
         await new Promise((resolve) => setTimeout(resolve, 300));
         const boxes = await this.lookForMovement(method === 'count' ? [560, 740, 620] : [560, 740]);
         if (this.still !== still) return;
+        // The person was scrolling, or one picture failed: look again soon instead of giving up.
+        if (boxes === undefined || (boxes === null && still.couldLook && ++still.missed < 3)) {
+          clearTimeout(still.laterTimer);
+          still.laterTimer = setTimeout(() => this.stillAgain(), 1000);
+          return;
+        }
+        still.missed = 0;
         still.couldLook = boxes !== null;
         still.remaining = boxes?.length || 0;
         if (!boxes?.length) return;
@@ -183,7 +208,7 @@ SugamFeatures.stillPage = {
     }
   },
 
-  /** Boxes on the screen that changed by themselves. Returns null when SUGAM cannot look. */
+  /** Boxes that changed by themselves. null: no picture of the page. undefined: the person kept scrolling. */
   async lookForMovement(gaps) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const began = Date.now();
@@ -197,19 +222,21 @@ SugamFeatures.stillPage = {
       // The person scrolled or typed meanwhile: that is not the page moving by itself.
       if ((this.still?.lastInput || 0) < began) return reply.boxes.filter((box) => !this.isExpectedMovement(box));
     }
-    return null;
+    return undefined;
   },
 
   /** Places where a change is no surprise: SUGAM's own notes and covers, clocks in view, and live numbers. */
   placesToIgnore() {
+    this.noteMarks = (this.noteMarks || []).filter((mark) => mark.until > Date.now());
     return [
+      ...this.noteMarks,
       ...(this.shadowRoot?.querySelectorAll('#sugam-notes, #sugam-float-pill, .sugam-floating-wizard-pill') || []),
       ...(SugamCovers.host?.shadowRoot.querySelectorAll('.cover:not([hidden])') || []),
       ...(this.clocks || []).map((clock) => clock.element),
       ...this.liveFigures()
     ]
       .map((el) => {
-        const { left, top, right, bottom } = el.getBoundingClientRect();
+        const { left, top, right, bottom } = el.until ? el : el.getBoundingClientRect();
         return { left, top, right, bottom };
       })
       .filter((r) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth);
@@ -302,17 +329,22 @@ SugamFeatures.stillPage = {
     const still = this.still;
     await this.clocksReady();
     if (this.still !== still || still.timersCleared) return false;
-    const limit = (this.clocks || []).some((clock) => clock.kind === 'real' || clock.kind === 'unsure');
+    // Any clock that the person can see, or that may be a real limit, must go on running.
+    const limit = (this.clocks || []).some(
+      (clock) => this.putBack.clocks || clock.kind === 'real' || clock.kind === 'unsure'
+    );
     if (limit || this.mayShowLiveFigures() || isPageSensitive() || this.wizardModalElem || this.isReadingAloud)
       return false;
     const reply = await this.askBackground({ action: 'STILL_RUN', step: 'timers' });
     if (this.still !== still) return false;
     still.timersCleared = !!reply?.cleared;
-    still.needsRefresh = still.needsRefresh || !!reply?.anywhere;
+    this.pageTimersCleared = this.pageTimersCleared || still.timersCleared;
+    this.needsRefresh = this.needsRefresh || !!reply?.anywhere;
     // Clearing the page's timers clears SUGAM's own as well: start those again.
     if (this.countdownInterval) this.startClockScan();
     SugamCovers.keepPlacing();
     SugamStill.keepSweeping();
+    this.shrinkTimers?.forEach((_, card) => this.shrinkSoon(card));
     return still.timersCleared;
   },
 
@@ -372,72 +404,173 @@ SugamFeatures.stillPage = {
     const clocksCovered = (this.clocks || []).filter((c) => SugamCovers.has(c.element)).length;
     const count =
       SugamStill.stopped.size + still.sliders + still.inFrames + still.covered.size + clocksCovered + endedWithTimers;
-    const parts = [count === 0 ? t('stillNothing') : count === 1 ? t('stillOne') : t('stillMany', { n: count })];
-    if (!still.couldLook) parts.push(t('stillCannotLook'));
-    else if (still.remaining === 1) parts.push(t('stillLeftOne'));
+    if (count === 0 && still.couldLook === undefined) return ''; // still checking
+    const unseen = still.couldLook === false; // Chrome gave no picture of the page to check
+    const parts = [
+      count === 0
+        ? t(unseen ? 'stillNoneFound' : 'stillNothing')
+        : count === 1
+          ? t('stillOne')
+          : t('stillMany', { n: count })
+    ];
+    if (still.remaining === 1) parts.push(t('stillLeftOne'));
     else if (still.remaining > 1) parts.push(t('stillLeftMany', { n: still.remaining }));
     if (count === 0 && still.remaining) parts.shift();
     if (this.liveFigures().length) parts.push(t('stillLive'));
     const words = parts.join(' ');
-    this.showStillNote(words, { done: count > 0 || still.timersCleared });
+    this.showStillNote(words, { finished: true });
     return words;
   },
 
-  /** One card, top right, for everything SUGAM has to say about the page. */
-  ensureNotes() {
+  /**
+   * SUGAM's messages work like notifications, top right: one for the movement, one for the countdown.
+   * Each has one cross. After a few seconds only the cross stays, and one click on it puts that part back.
+   */
+  ensureNote(name) {
     const shadow = this.ensureShadowHost();
-    let card = shadow.querySelector('#sugam-notes');
-    if (card) return card;
-    card = document.createElement('div');
-    card.id = 'sugam-notes';
-    card.className = 'pointer-all';
-    card.innerHTML = `
+    let notes = shadow.querySelector('#sugam-notes');
+    if (!notes) {
+      notes = document.createElement('div');
+      notes.id = 'sugam-notes';
+      notes.innerHTML = `
       <style>
         #sugam-notes {
-          position: fixed; top: 16px; right: 16px; width: min(330px, 90vw); z-index: 2147483645;
-          background: #FAF8F5; color: #29252D; border: 2px solid #59366E; border-radius: 12px;
-          padding: 12px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); font-size: 15px; line-height: 1.5;
+          position: fixed; top: 16px; right: 16px; z-index: 2147483645;
+          display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
         }
-        .sugam-card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #59366E; }
-        .sugam-timer-banner { margin-bottom: 10px; }
-        #sugam-notes button {
-          background: #E7DDF0; color: #59366E; border: none; border-radius: 8px; padding: 6px 14px; margin-top: 6px;
-          font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px;
+        .sugam-note {
+          position: relative; width: min(330px, 90vw); background: #FAF8F5; color: #29252D; border: 2px solid #59366E;
+          border-radius: 12px; padding: 8px 12px 12px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); font-size: 15px; line-height: 1.5;
         }
-        #sugam-notes #sugam-notes-close { min-width: 36px; padding: 0; margin: 0; background: none; font-size: 18px; }
-        #sugam-notes button:focus-visible { outline: 3px solid #59366E; outline-offset: 2px; }
-      </style>
-      <div class="sugam-card-head"><span></span><button id="sugam-notes-close">✕</button></div>`;
-    card.querySelector('#sugam-notes-close').addEventListener('click', () => {
-      this.notesClosed = true;
-      card.style.display = 'none';
+        .sugam-note-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #59366E; }
+        .sugam-note strong { display: block; font-size: 18px; }
+        .sugam-note button {
+          width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; background: none; color: #59366E;
+          font-size: 18px; font-weight: 600; cursor: pointer;
+        }
+        .sugam-note button:hover { background: #E7DDF0; }
+        .sugam-note button:focus-visible { outline: 3px solid #59366E; outline-offset: 2px; }
+        .sugam-note.small { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+        .sugam-note.small .sugam-note-head span, .sugam-note.small .sugam-note-words { display: none; }
+        .sugam-note.small.nothing-to-put-back { display: none; }
+        .sugam-note.small button:is(:hover, :focus-visible)::after {
+          content: attr(aria-label); position: absolute; right: 46px; top: 2px; padding: 4px 12px; white-space: nowrap;
+          background: #FAF8F5; color: #29252D; border: 2px solid #59366E; border-radius: 8px; font-size: 14px;
+        }
+      </style>`;
+      shadow.appendChild(notes);
+    }
+    let card = notes.querySelector(`#sugam-note-${name}`);
+    if (card) return card;
+    card = document.createElement('div');
+    card.id = `sugam-note-${name}`;
+    card.className = 'sugam-note pointer-all';
+    card.innerHTML = `
+      <div class="sugam-note-head"><span></span><button type="button">✕</button></div>
+      <div class="sugam-note-words"></div>`;
+    // detail > 1: the second half of a double click must not reach the cross that moved up into this place.
+    card.querySelector('button').addEventListener('click', (e) => {
+      if (e.detail <= 1) this.putBackPart(name);
     });
-    if (this.notesClosed) card.style.display = 'none';
-    shadow.appendChild(card);
+    // The words beside a cross appear and go: that is not the page moving.
+    ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach((type) =>
+      card.addEventListener(type, () => this.markNotePlace(card))
+    );
+    if (name === 'movement') notes.querySelector('style').after(card);
+    else notes.append(card);
     return card;
   },
 
-  showStillNote(words, { done = false } = {}) {
-    const card = this.ensureNotes();
-    card.querySelector('.sugam-card-head span').textContent = t('tileStill');
-    card.querySelector('#sugam-notes-close').setAttribute('aria-label', t('close'));
-    let note = card.querySelector('.sugam-still-note');
-    if (!note) {
-      note = document.createElement('div');
-      note.className = 'sugam-still-note';
-      card.append(note);
+  removeNote(name) {
+    const notes = this.shadowRoot?.querySelector('#sugam-notes');
+    const card = notes?.querySelector(`#sugam-note-${name}`);
+    if (!card) return;
+    clearTimeout(this.shrinkTimers?.get(card));
+    this.shrinkTimers?.delete(card);
+    card.remove();
+    if (!notes.querySelector('.sugam-note')) notes.remove();
+  },
+
+  /** A note that shrinks changes the picture of the page. That place is left out of the next look. */
+  markNotePlace(card) {
+    const { top, right, bottom } = card.parentElement.getBoundingClientRect();
+    (this.noteMarks = this.noteMarks || []).push({ left: right - 350, top, right, bottom, until: Date.now() + 4000 });
+  },
+
+  /** Waits while the person is pointing at the note, or is not looking at this tab. */
+  shrinkSoon(card) {
+    this.shrinkTimers = this.shrinkTimers || new Map();
+    clearTimeout(this.shrinkTimers.get(card));
+    const shrink = () => {
+      if (!card.isConnected) return;
+      if (document.hidden || card.matches(':hover, :focus-within')) {
+        this.shrinkSoon(card);
+        return;
+      }
+      this.shrinkTimers.delete(card);
+      this.markNotePlace(card);
+      card.classList.add('small');
+    };
+    this.shrinkTimers.set(card, setTimeout(shrink, 7000));
+  },
+
+  showStillNote(words, { finished = false } = {}) {
+    const card = this.ensureNote('movement');
+    card.querySelector('.sugam-note-head span').textContent = t('tileStill');
+    card.querySelector('button').setAttribute('aria-label', t('stillUndo'));
+    const note = card.querySelector('.sugam-note-words');
+    note.classList.add('sugam-still-note');
+    if (note.textContent !== words) note.textContent = words;
+    if (finished && !card.classList.contains('small') && !this.shrinkTimers?.has(card)) this.shrinkSoon(card);
+  },
+
+  /**
+   * A cross was clicked: 'movement' lets the page move again, 'clocks' shows the site's own clocks.
+   * The other part stays as it is. When nothing is left for SUGAM to do here, the helper is turned off.
+   */
+  async putBackPart(name) {
+    const clocksCovered = (this.clocks || []).some((clock) => SugamCovers.has(clock.element));
+    if (name === 'clocks' && !clocksCovered) {
+      this.shadowRoot.querySelector('#sugam-note-clocks')?.classList.add('small'); // only a message: close it
+      return;
     }
-    const key = `${SugamI18n.currentLang}|${words}`;
-    if (note.dataset.key === key) return;
-    note.dataset.key = key;
-    note.innerHTML = `
-      <div>${words}</div>
-      ${done ? `<button id="sugam-still-undo">${t('stillUndo')}</button>` : ''}`;
-    note.querySelector('#sugam-still-undo')?.addEventListener('click', () => {
-      this.settings.stillPage = { ...this.settings.stillPage, enabled: false };
-      this.saveStorageSettings(this.settings);
+    const refresh = name === 'movement' ? this.needsRefresh : this.pageTimersCleared;
+    const putBack = { ...this.putBack, [name]: true };
+    const otherStays = name === 'movement' ? clocksCovered : !!this.still;
+    if (!otherStays) this.settings.stillPage = { ...this.settings.stillPage, enabled: false };
+    const saved = otherStays ? null : this.saveStorageSettings(this.settings);
+    // Cleared timers start again only with a refresh. SUGAM does that itself when nothing typed can be lost.
+    if (refresh) {
+      const mustAsk = this.hasAnswers || this.hasAnswersOnPage();
+      await saved;
+      await this.askBackground({ action: 'STILL_KEEP', putBack });
+      if (!mustAsk) {
+        window.location.reload();
+        return;
+      }
+    }
+    if (name === 'movement') {
+      this.putBack = putBack;
       this.teardownStillPage();
+    } else if (!refresh) {
+      this.putBack = putBack; // after cleared timers the site's clock is wrong until the refresh, so it stays covered
+      this.scanForTimers();
+    }
+    if (!otherStays && !(refresh && name === 'clocks')) {
       this.teardownTimerDetection();
+      this.putBack = {};
+    }
+    if (refresh) this.offerRefresh();
+  },
+
+  hasAnswersOnPage() {
+    return [...document.querySelectorAll('input, textarea, select')].some((el) => {
+      if (el.tagName === 'SELECT') {
+        const original = [...el.options].findIndex((option) => option.defaultSelected);
+        return !el.multiple && el.selectedIndex > 0 && el.selectedIndex !== original;
+      }
+      if (/^(checkbox|radio)$/.test(el.type)) return el.checked !== el.defaultChecked;
+      return !/^(hidden|submit|button|reset|image|range)$/.test(el.type) && el.value !== el.defaultValue;
     });
   },
 
@@ -446,17 +579,13 @@ SugamFeatures.stillPage = {
     if (!still) return;
     this.still = null;
     clearTimeout(still.laterTimer);
-    ['scroll', 'keydown', 'pointerdown', 'wheel', 'touchmove'].forEach((name) =>
-      window.removeEventListener(name, still.onInput, { capture: true })
-    );
+    this.STILL_INPUTS.forEach((name) => window.removeEventListener(name, still.onInput, { capture: true }));
     window.removeEventListener('scroll', still.onLater, { capture: true });
     document.removeEventListener('load', still.onLater, true);
     still.covered.forEach((_, el) => SugamCovers.remove(el));
     SugamStill.stop();
     this.askBackground({ action: 'STILL_RUN', step: 'undo' });
-    this.notesClosed = false;
-    this.shadowRoot?.querySelector('#sugam-notes')?.remove();
-    if (still.needsRefresh) this.offerRefresh();
+    this.removeNote('movement');
   },
 
   /** Cleared timers cannot be started again, so movement comes back with a refresh. The person decides. */

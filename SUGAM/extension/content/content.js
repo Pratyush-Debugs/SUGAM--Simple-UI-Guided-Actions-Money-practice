@@ -94,7 +94,7 @@
 
     saveStorageSettings(updated) {
       try {
-        chrome.storage.sync.set({ sugamSettings: updated });
+        return chrome.storage.sync.set({ sugamSettings: updated });
       } catch (e) {
         console.warn('Storage sync failed', e);
       }
@@ -119,7 +119,7 @@
             // Nor may it close a Form Wizard the person is using and lose their place in it.
             const keepWizard = !!this.wizardModalElem;
             // Nor may it set the page moving again.
-            const keepStill = !!this.still && !!this.settings.stillPage?.enabled;
+            const keepStill = !!(this.still || this.countdownInterval) && !!this.settings.stillPage?.enabled;
             this.teardownAllHelpers({ keepSpeech, keepWizard, keepStill });
             this.applyAllHelpers();
           }
@@ -411,8 +411,11 @@
 
       // Let the page move again and uncover its clocks
       if (!keepStill) {
+        const wasOn = !!(this.still || this.countdownInterval);
         this.teardownStillPage();
         this.teardownTimerDetection();
+        this.putBack = {};
+        if (wasOn && this.needsRefresh) this.offerRefresh();
       }
 
       // Restore hidden distractions

@@ -49,7 +49,7 @@ SugamFeatures.takeYourTime = {
       this.renderClockNote();
       return;
     }
-    if (!this.still?.timersCleared) {
+    if (!this.pageTimersCleared) {
       this.rereadClocks();
       this.findNewClocks();
     }
@@ -136,8 +136,7 @@ SugamFeatures.takeYourTime = {
       this.clocks.push({
         element: el,
         deadline: read ? Date.now() + read.totalSeconds * 1000 : null,
-        kind: this.kindOfClock(el, read?.totalSeconds),
-        choice: null // what the person asked for: 'show' or 'cover'
+        kind: this.kindOfClock(el, read?.totalSeconds)
       });
     }
   },
@@ -200,11 +199,11 @@ SugamFeatures.takeYourTime = {
     });
   },
 
-  /** Covers or uncovers one clock, as its kind and the person's choice say. */
+  /** Covers or uncovers one clock, as its kind says. */
   showClock(clock) {
     const left = this.secondsLeft(clock);
     let cover = clock.kind !== 'real' && left !== 0;
-    if (clock.choice) cover = clock.choice === 'cover';
+    if (this.putBack.clocks) cover = false; // the person asked to see the site's own clocks
     // It may be a real limit after all, so near its end the person must see the site's own clock.
     if (clock.kind === 'unsure' && (left === null || left <= 120)) cover = false;
     if (!cover) {
@@ -214,14 +213,15 @@ SugamFeatures.takeYourTime = {
     const size = clock.element.getBoundingClientRect();
     SugamCovers.add(clock.element, this.clockLabel(clock), {
       small: size.height < 48 || size.width < 150,
-      onShow: () => this.chooseClock('show')
+      onShow: () => this.putBackPart('clocks')
     });
   },
 
+  /** The label in the clock's place always tells the time left: SUGAM hides the ticking, never the time. */
   clockLabel(clock) {
-    if (clock.kind === 'unsure') return this.timeLeftWords(clock);
     if (clock.deadline === null) return t('clockCovered');
-    return t('clockEnds', { day: this.dayWords(clock.deadline) });
+    const { key, values } = SugamTimerParse.describe(this.secondsLeft(clock));
+    return t(`${key}Short`, values);
   },
 
   dayWords(time) {
@@ -243,58 +243,45 @@ SugamFeatures.takeYourTime = {
     return t(key, values);
   },
 
-  /** The person's choice applies to every clock on the page. */
-  chooseClock(choice) {
-    if (choice === 'show' && this.still?.timersCleared) {
-      this.offerRefresh(); // the clock underneath stopped with the page's timers: only a refresh shows the true time
-      return;
-    }
-    this.clocks.forEach((clock) => (clock.choice = choice));
-    this.scanForTimers();
-  },
-
   /** One note for the page. A real limit matters most. It changes only when its words change. */
   renderClockNote() {
     const order = ['real', 'unsure', 'sale', 'event'];
     const clock = [...this.clocks].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
-    const shown = this.timerBannerElem?.isConnected ? this.timerBannerElem : null;
-    if (!clock) {
-      shown?.remove();
-      this.timerBannerElem = null;
-      this.timerBannerKey = null;
+    if (!clock || this.putBack.clocks) {
+      this.removeNote('clocks');
       return;
     }
     const left = this.secondsLeft(clock);
     const covered = SugamCovers.has(clock.element);
-    let words;
-    if (left === 0) words = t('timerEnded');
-    else if (clock.kind === 'real' || clock.kind === 'unsure')
-      words = `${left === null ? '' : this.timeLeftWords(clock)} ${t(covered ? 'clockUnsureNote' : 'clockRealNote')}`;
-    else if (left === null) words = t('clockUnreadNote');
-    else if (clock.kind === 'sale') words = t('clockSaleNote', { day: this.dayWords(clock.deadline) });
-    else words = t('clockEventNote', { day: this.dayWords(clock.deadline) });
-    const canCover =
-      left !== 0 && clock.kind !== 'real' && !(clock.kind === 'unsure' && (left === null || left <= 120));
-    const key = `${SugamI18n.currentLang}|${words}|${covered}|${canCover}`;
-    if (shown && key === this.timerBannerKey) return;
+    const time = left === null ? '' : left === 0 ? t('timerEnded') : this.timeLeftWords(clock);
+    const words = [];
+    if (left === null && covered) words.push(t('clockUnreadNote'));
+    if (left && clock.kind === 'sale') words.push(t('clockSaleNote', { day: this.dayWords(clock.deadline) }));
+    if (left && clock.kind === 'event') words.push(t('clockEventNote', { day: this.dayWords(clock.deadline) }));
+    if (left && covered) words.push(t('clockOnlyTicking'));
+    if (left && covered && clock.kind === 'unsure') words.push(t('clockUnsureNote'));
+    if (left !== 0 && (clock.kind === 'real' || (clock.kind === 'unsure' && !covered))) words.push(t('clockRealNote'));
 
-    const note = shown || document.createElement('div');
-    note.className = 'sugam-timer-banner';
-    note.innerHTML = `
-      <div id="sugam-timer-text">${words.trim()}</div>
-      ${canCover ? `<button id="sugam-clock-toggle">${t(covered ? 'clockShow' : 'clockCover')}</button>` : ''}`;
-    note
-      .querySelector('#sugam-clock-toggle')
-      ?.addEventListener('click', () => this.chooseClock(covered ? 'show' : 'cover'));
-    if (!shown) this.ensureNotes().querySelector('.sugam-card-head').after(note);
-    this.timerBannerElem = note;
-    this.timerBannerKey = key;
+    const isNew = !this.shadowRoot?.querySelector('#sugam-note-clocks');
+    const card = this.ensureNote('clocks');
+    card.classList.toggle('nothing-to-put-back', !this.clocks.some((one) => SugamCovers.has(one.element)));
+    const key = `${SugamI18n.currentLang}|${time}|${words.join(' ')}|${covered}`;
+    if (card.dataset.key === key) return;
+    card.dataset.key = key;
+    card.querySelector('.sugam-note-head span').textContent = t('clockTitle');
+    card.querySelector('button').setAttribute('aria-label', t(covered ? 'clockShow' : 'close'));
+    const note = card.querySelector('.sugam-note-words');
+    note.className = 'sugam-note-words sugam-timer-banner';
+    note.innerHTML = '<strong></strong> <span></span>';
+    note.querySelector('strong').textContent = time;
+    note.querySelector('span').textContent = words.join(' ');
+    if (isNew) this.shrinkSoon(card);
 
     // A screen reader is told when the clock is found, and then only at a few useful moments.
     const moment = left === null ? 'found' : [60, 120, 300, 600, 900, 1800, 3600].find((s) => left <= s) || 'found';
     if (moment !== this.clockMoment) {
       this.clockMoment = moment;
-      this.announceToScreenReader(note.querySelector('#sugam-timer-text').textContent);
+      this.announceToScreenReader(note.textContent.trim());
     }
   },
 
@@ -303,9 +290,7 @@ SugamFeatures.takeYourTime = {
     this.countdownInterval = null;
     (this.clocks || []).forEach((clock) => SugamCovers.remove(clock.element));
     this.clocks = [];
-    this.timerBannerElem?.remove();
-    this.timerBannerElem = null;
-    this.timerBannerKey = null;
+    this.removeNote('clocks');
     this.clockMoment = null;
   },
 

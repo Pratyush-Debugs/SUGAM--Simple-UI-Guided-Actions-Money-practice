@@ -43,7 +43,8 @@ test.describe('with access to the whole page', () => {
     const all = [...BOXES, 'advert'];
     await setSettings({ masterSwitch: false });
     await page.goto(`${server}/moving-page.html`);
-    expect(await moving(page, all)).toEqual(all); // the test page really moves
+    // The test page really moves. On a busy computer the first look can be too early.
+    await expect(async () => expect(await moving(page, all)).toEqual(all)).toPass({ timeout: 20000 });
 
     await setSettings(ON);
     await page.reload();
@@ -57,11 +58,61 @@ test.describe('with access to the whole page', () => {
     await page.locator('#menu').click();
     await expect(page.locator('#menu-list')).toBeVisible();
 
-    // The page's timers were cleared, so moving again needs a refresh, which the person decides.
-    await page.locator('#sugam-root #sugam-still-undo').click();
-    await expect(page.locator('#sugam-refresh #refresh')).toBeVisible();
+    // The page's timers were cleared, so moving again needs a refresh. One click does it all.
+    await page.locator('#sugam-root #sugam-note-movement button').click();
+    await page.waitForFunction(() => performance.getEntriesByType('navigation')[0].type === 'reload');
+    await page.waitForTimeout(1500);
     await expect(note(page)).toHaveCount(0);
-    expect(await moving(page, ['css', 'waapi', 'shadow', 'svg', 'gif'])).toHaveLength(5);
+    expect(await moving(page, all)).toEqual(all);
+  });
+
+  test('the note shrinks to a cross by itself, and the cross never throws typed text away', async ({
+    page,
+    server,
+    setSettings
+  }) => {
+    await setSettings(ON);
+    await page.goto(`${server}/moving-page.html`);
+    await expect(note(page)).toContainText('Stopped', { timeout: 20000 });
+    await expect(note(page)).toBeVisible();
+    const card = page.locator('#sugam-root #sugam-note-movement');
+    const cross = page.locator('#sugam-root #sugam-note-movement button');
+    await expect(card.locator('button')).toHaveCount(1); // nothing else to click
+    await expect(note(page)).toBeHidden({ timeout: 12000 });
+    await expect(cross).toBeVisible();
+    await expect(cross).toHaveAttribute('aria-label', 'Let the page move again');
+    const size = await card.boundingBox();
+    expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(44);
+
+    await page.evaluate(() => {
+      window.stayed = true;
+      document.body.insertAdjacentHTML('beforeend', '<input id="typed" style="position:absolute;top:450px">');
+    });
+    await page.locator('#typed').fill('my answer');
+    await cross.click();
+    await expect(page.locator('#sugam-refresh #refresh')).toBeVisible();
+    await expect(card).toHaveCount(0);
+    expect(await page.evaluate(() => window.stayed)).toBe(true);
+    await expect(page.locator('#typed')).toHaveValue('my answer');
+  });
+
+  test('scrolling during the check is not taken for a page SUGAM cannot see', async ({ page, server, setSettings }) => {
+    await setSettings(ON);
+    await page.goto(`${server}/moving-page.html`);
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend', '<div style="height:4000px"></div>');
+      window.words = new Set();
+      setInterval(() => {
+        const el = document.querySelector('#sugam-root')?.shadowRoot.querySelector('.sugam-still-note');
+        if (el) window.words.add(el.textContent.trim());
+      }, 50);
+    });
+    for (let i = 0; i < 45; i++) {
+      await page.mouse.wheel(0, i % 2 ? -60 : 60);
+      await page.waitForTimeout(250);
+    }
+    await expect(note(page)).toContainText('Stopped', { timeout: 20000 });
+    expect((await page.evaluate(() => [...window.words])).join(' ')).not.toContain('nothing to stop');
   });
 
   test('an advert that SUGAM may not enter is covered, and the person can show it', async ({
@@ -114,7 +165,7 @@ test.describe('with access to the whole page', () => {
     expect(await left()).toBe(held);
 
     // The hidden login box means the page's timers were never touched: undo needs no refresh.
-    await page.locator('#sugam-root #sugam-still-undo').click();
+    await page.locator('#sugam-root #sugam-note-movement button').click();
     await expect(page.locator('#sugam-refresh')).toHaveCount(0);
     await expect.poll(left, { timeout: 8000 }).not.toBe(held);
   });
@@ -138,7 +189,7 @@ test.describe('with access to the whole page', () => {
     await expect(page.locator('#sugam-root .sugam-timer-banner')).toHaveCount(0);
     await expect(page.locator('#sugam-covers .cover')).toHaveCount(0);
 
-    await page.locator('#sugam-root #sugam-still-undo').click();
+    await page.locator('#sugam-root #sugam-note-movement button').click();
     await expect(page.locator('#sugam-refresh')).toHaveCount(0);
     await expect.poll(async () => (await read()).slide).not.toBe(before.slide);
   });
@@ -156,7 +207,7 @@ test.describe('with access to the whole page', () => {
     await expect.poll(() => page.locator('#clock').textContent()).not.toBe(before);
     await expect(page.locator('#clock')).toBeVisible();
     expect(await moving(page, ['slider'])).toEqual([]);
-    await page.locator('#sugam-root #sugam-still-undo').click();
+    await page.locator('#sugam-root #sugam-note-movement button').click();
     await expect(page.locator('#sugam-refresh')).toHaveCount(0);
   });
 
@@ -183,10 +234,10 @@ test.describe('with access to the whole page', () => {
   });
 });
 
-test('without that access the covers and the note stay honest', async ({ page, server, setSettings }) => {
+test('without that access the note says what was done, in a calm way', async ({ page, server, setSettings }) => {
   await setSettings(ON);
   await page.goto(`${server}/moving-page.html?plain`);
-  await expect(note(page)).toContainText('could not check the screen', { timeout: 20000 });
+  await expect(note(page)).toHaveText(/^Stopped \d+ moving things\.$/, { timeout: 20000 });
   expect(await moving(page, ['css', 'blink', 'waapi', 'shadow', 'svg', 'marquee', 'gif'])).toEqual([]);
 });
 
