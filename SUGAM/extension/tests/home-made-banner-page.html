@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A shop with a home-made banner and a hidden login box</title>
+    <style>
+      .hero-carousel { position: relative; height: 420px; overflow: hidden; }
+      .track { display: flex; transition: transform 0.5s; }
+      .track div { flex: 0 0 100%; height: 420px; font-size: 60px; }
+      #next { position: absolute; right: 20px; bottom: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="hero-carousel">
+      <div class="track">
+        <div style="background: #fc0">One</div>
+        <div style="background: #0cf">Two</div>
+        <div style="background: #f6c">Three</div>
+      </div>
+      <button id="next">Next</button>
+    </div>
+    <form hidden><input type="password" name="password" /></form>
+    <script>
+      let n = 0;
+      const go = () => {
+        n = (n + 1) % 3;
+        document.querySelector('.track').style.transform = `translateX(-${n * 100}%)`;
+      };
+      setInterval(go, 3000);
+      document.getElementById('next').onclick = go;
+    </script>
+  </body>
+</html>

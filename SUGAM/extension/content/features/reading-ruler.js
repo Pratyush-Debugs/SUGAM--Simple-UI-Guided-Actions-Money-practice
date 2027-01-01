@@ -17,7 +17,7 @@ SugamFeatures.readingRuler = {
     // The ruler must never fog the words. The band over the line being read is only a faint wash
     // (text stays at full contrast) and the dimming outside it is kept light.
     const dim = Math.min(0.5, Math.max(0.1, options.dimmingStrength || 0.3)) * 0.6;
-    const tint = (options.tintColor || 'rgba(231, 221, 240, 0.45)').replace(
+    const tint = (options.tintColor || 'rgba(234, 243, 237, 0.45)').replace(
       /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,[^)]*\)/,
       'rgba($1, $2, $3, 0.14)'
     );
@@ -51,8 +51,8 @@ SugamFeatures.readingRuler = {
           width: 100vw;
           height: ${options.height || 70}px;
           background: ${tint};
-          border-top: 2px solid #59366E;
-          border-bottom: 2px solid #59366E;
+          border-top: 2px solid #1E5A3E;
+          border-bottom: 2px solid #1E5A3E;
           pointer-events: none;
                   }
       </style>

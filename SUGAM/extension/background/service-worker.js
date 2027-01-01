@@ -3,7 +3,13 @@
  * Handles installation, commands, context menus, and sidePanel routing.
  */
 
-importScripts('../shared/storage.js', '../shared/injector.js', '../shared/offline-dict.js');
+importScripts(
+  '../shared/storage.js',
+  '../shared/injector.js',
+  '../shared/offline-dict.js',
+  'still-page.js',
+  'voice.js'
+);
 
 const sugamDictCache = new Map();
 
@@ -26,6 +32,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
         chrome.storage.sync.set({ sugamSettings: SUGAM_DEFAULT_SETTINGS });
       }
     });
+    SugamVoiceWorker.openSetup();
   } else if (details.reason === 'update') {
     // Reading settings migrates older data (e.g. removes settings from older versions).
     await SugamStorage.getSettings();
@@ -54,7 +61,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
     chrome.contextMenus.create({
       id: 'sugam-calm-moment',
-      title: '🌿 I need a moment (Calm screen)',
+      title: '🌿 Take a break (quiet screen)',
       contexts: ['page']
     });
   });
@@ -89,7 +96,16 @@ chrome.commands.onCommand.addListener(async (command) => {
     SugamInjector.send(tab.id, { action: 'TOGGLE_MASTER_SWITCH' });
   } else if (command === 'trigger-calm-moment') {
     SugamInjector.send(tab.id, { action: 'TRIGGER_CALM_MOMENT' });
+  } else if (command === 'speak') {
+    SugamInjector.send(tab.id, { action: 'START_VOICE' });
   }
+});
+
+// Without access to every website, a refresh would leave the page without SUGAM's other helpers.
+chrome.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (change.status !== 'complete') return;
+  const key = `putBack${tabId}`;
+  if ((await chrome.storage.session.get(key))[key]) SugamInjector.ensure(tabId);
 });
 
 // Message Relay
@@ -110,8 +126,47 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true; // keep the channel open for the async response
   }
 
+  const voice = SugamVoiceWorker.handle(request, sender.tab);
+  if (voice) {
+    voice.then(sendResponse).catch(() => sendResponse(null));
+    return true;
+  }
+
+  // "Stop the movement" on the sender's own tab.
+  if (request.action === 'STILL_RUN' && sender.tab?.id) {
+    SugamStillWorker.run(sender.tab.id, request.step)
+      .then(sendResponse)
+      .catch(() => sendResponse(null));
+    return true;
+  }
+  // A cross needs a page refresh: remember what the person put back, and start SUGAM again afterwards.
+  if (request.action === 'STILL_KEEP' && sender.tab?.id) {
+    chrome.storage.session
+      .set({ [`putBack${sender.tab.id}`]: { page: sender.url.split('#')[0], putBack: request.putBack } })
+      .then(() => sendResponse(true))
+      .catch(() => sendResponse(false));
+    return true;
+  }
+  if (request.action === 'STILL_TAKE' && sender.tab?.id) {
+    const key = `putBack${sender.tab.id}`;
+    chrome.storage.session
+      .get(key)
+      .then(async ({ [key]: kept }) => {
+        if (kept) await chrome.storage.session.remove(key);
+        sendResponse(kept?.page === sender.url.split('#')[0] ? kept.putBack : null);
+      })
+      .catch(() => sendResponse(null));
+    return true;
+  }
+  if (request.action === 'STILL_LOOK' && sender.tab?.id) {
+    SugamStillWorker.look(sender.tab, request)
+      .then((boxes) => sendResponse({ boxes }))
+      .catch(() => sendResponse({ boxes: null }));
+    return true;
+  }
+
   if (request.action === 'OPEN_UPI_PRACTICE') {
-    chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+    chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
     sendResponse({ success: true });
     return false;
   }

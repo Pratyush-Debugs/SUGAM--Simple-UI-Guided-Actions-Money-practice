@@ -4,11 +4,11 @@
  */
 
 :root {
-  --color-warm-white: #faf8f5;
-  --color-deep-plum: #59366e;
-  --color-lavender: #e7ddf0;
-  --color-pale-lilac: #f3edf7;
-  --color-charcoal: #29252d;
+  --color-warm-white: #faf9f6;
+  --color-deep-plum: #1e5a3e;
+  --color-lavender: #aecab8;
+  --color-pale-lilac: #eaf3ed;
+  --color-charcoal: #1e1e1e;
   --radius-md: 14px;
 }
 
@@ -149,7 +149,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 2px 8px rgba(89, 54, 110, 0.06);
+  box-shadow: 0 2px 8px rgba(30, 90, 62, 0.06);
 }
 
 .easy-card-content {
@@ -258,6 +258,6 @@ body {
 
 .sp-source-note {
   font-size: 13px;
-  color: #5c5563;
+  color: #4f4d47;
   margin-top: 8px;
 }

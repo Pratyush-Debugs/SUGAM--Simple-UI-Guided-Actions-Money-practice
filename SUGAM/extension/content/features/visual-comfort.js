@@ -11,6 +11,7 @@ SugamFeatures.visualComfort = {
    */
   applyVisualComfort(vc) {
     const root = document.documentElement;
+    root.classList.add('sugam-spacing');
 
     if (vc.textSize && vc.textSize !== 100) {
       root.classList.add('sugam-text-scaled');
@@ -38,23 +39,7 @@ SugamFeatures.visualComfort = {
 
     // Theme
     if (vc.colorTheme && vc.colorTheme !== 'default') {
-      root.classList.add(`sugam-theme-${vc.colorTheme}`);
-    }
-
-    // Stop animations
-    if (vc.stopAnimations) {
-      root.classList.add('sugam-stop-animations');
-    }
-
-    // Pause audio & video
-    if (vc.pauseMedia) {
-      document.querySelectorAll('video, audio').forEach((media) => {
-        try {
-          media.pause();
-        } catch {
-          /* some media elements refuse to pause */
-        }
-      });
+      root.classList.add('sugam-colours', `sugam-theme-${vc.colorTheme}`);
     }
 
     // Hide popups & floating banners (with restore note)
@@ -106,9 +91,11 @@ SugamFeatures.visualComfort = {
 
     // Fallback for Devanagari script
     fontStack += ', "SUGAM Noto Sans Devanagari", "Noto Sans Devanagari", sans-serif';
+    document.documentElement.classList.add('sugam-font');
     document.documentElement.style.setProperty('--sugam-font-family', fontStack);
 
     if (df.applySpacing) {
+      document.documentElement.classList.add('sugam-spacing');
       document.documentElement.style.setProperty('--sugam-line-height', '1.8');
       document.documentElement.style.setProperty('--sugam-letter-spacing', '0.06em');
       document.documentElement.style.setProperty('--sugam-word-spacing', '0.12em');

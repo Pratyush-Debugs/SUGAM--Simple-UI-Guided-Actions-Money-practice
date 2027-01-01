@@ -8,6 +8,7 @@ const sharedGlobals = {
   SugamTimerParse: 'readonly',
   SugamFormModel: 'readonly',
   SugamNumberWords: 'readonly',
+  SugamSpeech: 'readonly',
   SugamLocalTranslate: 'readonly',
   SugamMainContent: 'readonly',
   SugamStorage: 'readonly',
@@ -20,6 +21,12 @@ const sharedGlobals = {
   SUGAM_DEFAULT_SETTINGS: 'readonly',
   SugamFeatures: 'readonly',
   SugamInjector: 'readonly',
+  SugamStill: 'readonly',
+  SugamCovers: 'readonly',
+  SugamStillWorker: 'readonly',
+  SugamVoiceWorker: 'readonly',
+  SugamVoiceCommands: 'readonly',
+  Vosk: 'readonly',
   // content/page-safety.js
   isPageSensitive: 'readonly',
   isFieldSensitive: 'readonly',
@@ -28,7 +35,7 @@ const sharedGlobals = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', 'coverage/', 'dist/'] },
+  { ignores: ['node_modules/', 'coverage/', 'dist/', 'SUGAM/extension/voice/engine/'] },
   js.configs.recommended,
   {
     files: ['SUGAM/extension/**/*.js'],
@@ -53,7 +60,12 @@ module.exports = [
   },
   {
     // page-safety.js defines the helpers that the other content scripts use as globals.
-    files: ['SUGAM/extension/content/page-safety.js'],
+    files: ['page-safety', 'covers'].map((name) => `SUGAM/extension/content/${name}.js`),
+    rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
+  },
+  {
+    files: ['still-page', 'voice'].map((name) => `SUGAM/extension/background/${name}.js`),
+    languageOptions: { globals: { ...globals.node } },
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },
   {

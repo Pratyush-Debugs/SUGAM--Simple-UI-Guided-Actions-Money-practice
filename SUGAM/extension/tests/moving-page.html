@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A page where many things move</title>
+    <style>
+      body { margin: 10px; font-family: sans-serif; }
+      .box { position: absolute; width: 150px; height: 70px; overflow: hidden; border: 1px solid #333; }
+      .dot { position: absolute; left: 0; top: 15px; width: 40px; height: 40px; background: #c00; }
+      #css .dot { animation: slide 1.3s linear infinite alternate; }
+      #blink .dot { animation: blink 1.1s infinite; }
+      @keyframes slide { to { transform: translateX(100px); } }
+      @keyframes blink { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } }
+      #enter { opacity: 0; animation: enter 20s forwards; }
+      @keyframes enter { to { opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <div class="box" id="css" style="left: 10px; top: 10px"><div class="dot"></div></div>
+    <div class="box" id="blink" style="left: 180px; top: 10px"><div class="dot"></div></div>
+    <div class="box" id="waapi" style="left: 350px; top: 10px"><div class="dot"></div></div>
+    <div class="box" id="shadow" style="left: 520px; top: 10px"></div>
+    <div class="box" id="enter" style="left: 690px; top: 10px">This text fades in</div>
+    <div class="box" id="slider" style="left: 10px; top: 110px"><div class="dot"></div></div>
+    <div class="box" id="ticker" style="left: 180px; top: 110px"><div class="dot"></div></div>
+    <div class="box" id="words" style="left: 350px; top: 110px">Word 0</div>
+    <div class="box" id="strip" style="left: 520px; top: 110px"><div style="width: 2000px; height: 50px; background: repeating-linear-gradient(90deg, #06c 0 40px, #fff 40px 90px)"></div></div>
+    <div class="box" id="svg" style="left: 10px; top: 210px"><svg width="150" height="70"><circle cy="30" r="15" cx="20"><animate attributeName="cx" values="20;120;20" dur="2s" repeatCount="indefinite" /></circle></svg></div>
+    <div class="box" id="marquee" style="left: 180px; top: 210px"><marquee>Scrolling news</marquee></div>
+    <div class="box" id="gif" style="left: 350px; top: 210px"><img alt="A moving picture" width="100" height="60" src="data:image/gif;base64,R0lGODlhZAA8AIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAZAA8AAAIfgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltm3BgAAh+QQBFAABACwAAAAAZAA8AIEA/wAAAAAAAAAAAAAIfgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltm3BgAAh+QQBFAABACwAAAAAZAA8AIEAAP8AAAAAAAAAAAAIfgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltm3BgAAh+QQBFAABACwAAAAAZAA8AIH//wAAAAAAAAAAAAAIfgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltm3BgAA7" /></div>
+    <div class="box" id="canvas" style="left: 520px; top: 210px"><canvas width="150" height="70"></canvas></div>
+    <iframe id="advert" title="Advert" style="position: absolute; left: 10px; top: 310px; width: 300px; height: 100px"></iframe>
+    <button id="menu" style="position: absolute; left: 350px; top: 310px">Menu</button>
+    <p id="menu-list" hidden style="position: absolute; left: 350px; top: 340px">Menu is open</p>
+
+    <script>
+      const dot = (id) => document.querySelector('#' + id + ' .dot');
+      dot('waapi').animate([{ transform: 'none' }, { transform: 'translateX(100px)' }], { duration: 900, iterations: Infinity, direction: 'alternate' });
+      const root = document.getElementById('shadow').attachShadow({ mode: 'open' });
+      root.innerHTML = '<style>div{width:40px;height:40px;background:#090;animation:s 1s linear infinite alternate}@keyframes s{to{transform:translateX(100px)}}</style><div></div>';
+      let slide = 0;
+      setInterval(() => (dot('slider').style.left = (slide = (slide + 50) % 100) + 'px'), 500);
+      const tick = (time) => {
+        dot('ticker').style.transform = 'translateX(' + (Math.sin(time / 300) * 50 + 50) + 'px)';
+        const pen = document.querySelector('#canvas canvas').getContext('2d');
+        pen.fillStyle = '#fff';
+        pen.fillRect(0, 0, 150, 70);
+        pen.fillStyle = '#909';
+        pen.fillRect(Math.sin(time / 400) * 50 + 50, 15, 40, 40);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      let word = 0;
+      setInterval(() => (document.getElementById('words').textContent = 'Word ' + ++word * 7919), 450);
+      setInterval(() => (document.getElementById('strip').scrollLeft += 13), 100);
+      document.getElementById('menu').onclick = () => setTimeout(() => (document.getElementById('menu-list').hidden = false), 50);
+      // "localhost" is another website to this page, like a real advert.
+      if (location.search !== '?plain') document.getElementById('advert').src = 'http://localhost:' + location.port + '/moving-advert.html';
+    </script>
+  </body>
+</html>

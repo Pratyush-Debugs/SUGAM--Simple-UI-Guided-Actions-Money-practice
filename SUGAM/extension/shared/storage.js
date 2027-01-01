@@ -37,16 +37,12 @@ const SUGAM_DEFAULT_SETTINGS = {
     leftAlign: true, // override justify
     maxLineLength: 65, // 50 to 75 ch
     colorTheme: 'cream', // 'default', 'cream', 'blue', 'grey', 'dark', 'high-contrast'
-    pauseMedia: true, // pause carousels, videos, audio
-    stopAnimations: true, // pause CSS animations & transitions
     hidePopups: true // hide sticky overlays & floating banners
   },
 
-  // 4.3 Take your time (Timer freeze & Calm button)
-  timerFreeze: {
+  // 4.3 Stop the movement (banners, adverts, videos and ticking clocks)
+  stillPage: {
     enabled: false,
-    level: 1, // Level 1: Plain words detector. Level 2: Pause client-side timer (opt-in, non-financial).
-    sessionAlerts: true,
     autoSaveForms: true
   },
 
@@ -61,7 +57,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   readingRuler: {
     enabled: false,
     height: 70, // pixels
-    tintColor: 'rgba(231, 221, 240, 0.45)', // Pale lilac tint
+    tintColor: 'rgba(234, 243, 237, 0.45)', // Soft sage tint
     dimmingStrength: 0.3 // 0.1 to 0.8
   },
 
@@ -78,11 +74,8 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // 4.8 Read aloud
   readAloud: {
-    enabled: false,
-    rate: 0.9, // 0.7 to 1.5 (default 0.9)
+    rate: 0.9, // 0.6 slow, 0.9 normal, 1.6 fast: steps that Windows voices really follow
     pitch: 1.0,
-    voiceUri: '',
-    highlightWords: true,
     readAmountsInWords: true
   },
 
@@ -123,6 +116,11 @@ const SUGAM_DEFAULT_SETTINGS = {
     enabled: false,
     showWords: true,
     chunkDigits: true
+  },
+
+  // Speak button (spoken commands); switched on once the microphone is allowed
+  voice: {
+    enabled: false
   },
 
   // 5.7 Where was I (memory breadcrumb)
@@ -252,6 +250,14 @@ const SugamStorage = {
     const stored = await sugamStorageGet('sync', SUGAM_SETTINGS_KEY);
     const merged = sugamDeepMerge(SUGAM_DEFAULT_SETTINGS, stored);
     let changed = false;
+
+    // "Take your time" became "Stop the movement".
+    if (merged.timerFreeze) {
+      merged.stillPage.enabled = merged.stillPage.enabled || !!merged.timerFreeze.enabled;
+      merged.stillPage.autoSaveForms = merged.timerFreeze.autoSaveForms !== false;
+      delete merged.timerFreeze;
+      changed = true;
+    }
 
     // Older versions had an optional cloud AI. Remove its settings and key from this device.
     for (const [section, key] of [

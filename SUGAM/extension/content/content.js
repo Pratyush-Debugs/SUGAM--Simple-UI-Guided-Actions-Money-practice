@@ -25,9 +25,7 @@
     shadowHost: null,
     shadowRoot: null,
     bionicRecords: [], // { wrapper, original } pairs so Bionic Read can be undone losslessly
-    numbersRecords: [], // { wrapper, original } pairs for Numbers Helper
-    speechSynthesisUtterance: null,
-    isReadingAloud: false,
+    reader: null, // Read aloud, while it reads
     readingRulerElem: null,
     calmOverlayElem: null,
     countdownInterval: null,
@@ -63,7 +61,7 @@
           e.preventDefault();
           this.toggleMasterSwitch();
         }
-        // Alt+Shift+M: I need a moment (Calm screen)
+        // Alt+Shift+M: Take a break (quiet screen)
         if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
           e.preventDefault();
           this.triggerCalmMoment();
@@ -73,8 +71,12 @@
           if (this.calmOverlayElem) this.dismissCalmMoment();
           if (this.readingRulerElem) this.teardownRuler();
           if (this.explainCardElem) this.dismissWordExplanation();
+          if (this.isReading()) this.teardownReadAloud();
+          this.closeVoiceCard();
         }
       });
+
+      this.watchVoiceSetting();
 
       // Apply initial state if master switch is ON
       if (this.isMasterOn) {
@@ -94,7 +96,7 @@
 
     saveStorageSettings(updated) {
       try {
-        chrome.storage.sync.set({ sugamSettings: updated });
+        return chrome.storage.sync.set({ sugamSettings: updated });
       } catch (e) {
         console.warn('Storage sync failed', e);
       }
@@ -113,10 +115,15 @@
           this.settings = msg.settings;
           SugamI18n.setLanguage(this.settings.language || 'en');
           if (this.isMasterOn) {
-            // A settings update must not cut off a reading that has just started
-            // (the Read Aloud tile sends "start" and then "settings updated").
-            const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
-            this.teardownAllHelpers({ keepSpeech });
+            // A settings update must not cut off the reading.
+            const keepSpeech = this.isReading();
+            // Nor may it close a Form Wizard the person is using and lose their place in it.
+            const keepWizard = !!this.wizardModalElem;
+            // Nor may it set the page moving again.
+            const keepStill = !!(this.still || this.countdownInterval) && !!this.settings.stillPage?.enabled;
+            // Nor may it close the card of the Speak button.
+            const keepVoice = !!this.voiceCard;
+            this.teardownAllHelpers({ keepSpeech, keepWizard, keepStill, keepVoice });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -127,9 +134,22 @@
           sendResponse({ success: true });
           break;
 
-        case 'TRIGGER_READ_ALOUD':
-          this.toggleReadAloud(msg.mode || 'main');
+        case 'START_VOICE':
+          this.startVoice();
           sendResponse({ success: true });
+          break;
+
+        case 'TRIGGER_READ_ALOUD':
+          this.startReadAloud(msg.mode).then(sendResponse);
+          break;
+
+        case 'STOP_READ_ALOUD':
+          this.teardownReadAloud();
+          sendResponse({ reading: false });
+          break;
+
+        case 'READ_ALOUD_STATUS':
+          sendResponse({ reading: this.isReading() });
           break;
 
         case 'TRIGGER_FORM_WIZARD':
@@ -174,7 +194,8 @@
         // The announcement needs a live region, so keep the host just long enough for it to be
         // spoken, then remove it so SUGAM leaves nothing behind on the page.
         setTimeout(() => {
-          if (!this.isMasterOn && this.shadowHost) {
+          // Leave a Form Wizard that was opened in the meantime alone.
+          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem && !this.voiceCard) {
             this.shadowHost.remove();
             this.shadowHost = null;
             this.shadowRoot = null;
@@ -237,8 +258,8 @@
           position: fixed;
           bottom: 24px;
           right: 24px;
-          background-color: #59366E;
-          color: #FAF8F5;
+          background-color: #1E5A3E;
+          color: #FAF9F6;
           padding: 10px 16px;
           border-radius: 999px;
           font-size: 14px;
@@ -249,18 +270,18 @@
           gap: 12px;
           pointer-events: auto;
           cursor: pointer;
-          border: 2px solid #FAF8F5;
+          border: 2px solid #FAF9F6;
           transition: transform 0.15s ease;
           z-index: 2147483645;
         }
         .sugam-floating-badge:hover, .sugam-floating-badge:focus-visible {
           transform: translateY(-2px);
-          outline: 3px solid #FAF8F5;
+          outline: 3px solid #FAF9F6;
           outline-offset: 2px;
         }
         .sugam-badge-btn {
-          background-color: #E7DDF0;
-          color: #59366E;
+          background-color: #EAF3ED;
+          color: #1E5A3E;
           border: none;
           padding: 4px 12px;
           border-radius: 12px;
@@ -270,13 +291,47 @@
         }
         .sugam-badge-btn:hover { background-color: #FFFFFF; }
 
+        /* Read aloud: Pause and Stop, or a short note */
+        .sugam-read-bar {
+          position: fixed;
+          bottom: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          max-width: min(440px, calc(100vw - 32px));
+          background-color: #1E5A3E;
+          color: #FAF9F6;
+          padding: 10px 14px;
+          border-radius: 18px;
+          border: 2px solid #FAF9F6;
+          font-size: 15px;
+          line-height: 1.5;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+          display: flex;
+          gap: 10px;
+          z-index: 2147483646;
+        }
+        .sugam-read-btn {
+          background-color: #EAF3ED;
+          color: #1E5A3E;
+          border: none;
+          min-width: 96px;
+          min-height: 44px;
+          padding: 8px 18px;
+          border-radius: 12px;
+          font-size: 16px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .sugam-read-btn:hover { background-color: #FFFFFF; }
+        .sugam-read-btn:focus-visible { outline: 3px solid #FAF9F6; outline-offset: 2px; }
+
         /* Floating Form Wizard Launcher Pill (Bottom Left) */
         .sugam-floating-wizard-pill {
           position: fixed;
           bottom: 24px;
           left: 24px;
-          background-color: #59366E;
-          color: #FAF8F5;
+          background-color: #1E5A3E;
+          color: #FAF9F6;
           padding: 12px 20px;
           border-radius: 999px;
           font-size: 15px;
@@ -287,14 +342,14 @@
           gap: 10px;
           pointer-events: auto;
           cursor: pointer;
-          border: 2.5px solid #FAF8F5;
+          border: 2.5px solid #FAF9F6;
           transition: transform 0.15s ease, background-color 0.15s ease;
           z-index: 2147483645;
         }
         .sugam-floating-wizard-pill:hover, .sugam-floating-wizard-pill:focus-visible {
           transform: translateY(-2px);
-          background-color: #432854;
-          outline: 3px solid #FAF8F5;
+          background-color: #164530;
+          outline: 3px solid #FAF9F6;
           outline-offset: 2px;
         }
       `;
@@ -332,9 +387,9 @@
         this.applyBionicRead(this.settings.bionicRead.strength);
       }
 
-      // 4.3 Take Your Time (Countdowns & Form auto-draft)
-      if (this.settings.timerFreeze?.enabled) {
-        this.setupTimerDetection(this.settings.timerFreeze);
+      // 4.3 Stop the movement (also explains ticking clocks and keeps form drafts)
+      if (this.settings.stillPage?.enabled) {
+        this.setupStillPage();
       }
 
       // 5.5 Explain this word (selection listener)
@@ -357,6 +412,11 @@
         this.setupTranslatePage(this.settings.translate);
       }
 
+      // Speak button
+      if (this.settings.voice?.enabled) {
+        this.setupVoiceButton();
+      }
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -364,15 +424,17 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers({ keepSpeech = false } = {}) {
+    teardownAllHelpers({ keepSpeech = false, keepWizard = false, keepStill = false, keepVoice = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
+        'sugam-spacing',
+        'sugam-font',
+        'sugam-colours',
         'sugam-text-scaled',
         'sugam-left-align',
         'sugam-limit-width',
         'sugam-enhanced-links',
-        'sugam-stop-animations',
         'sugam-hide-popups',
         'sugam-theme-cream',
         'sugam-theme-blue',
@@ -402,16 +464,22 @@
       // Teardown Speech synthesis (unless the reading is still wanted)
       if (!keepSpeech) this.teardownReadAloud();
 
-      // Teardown Timer detection & unpause main world
-      this.teardownTimerDetection();
+      // Let the page move again and uncover its clocks
+      if (!keepStill) {
+        const wasOn = !!(this.still || this.countdownInterval);
+        this.teardownStillPage();
+        this.teardownTimerDetection();
+        this.putBack = {};
+        if (wasOn && this.needsRefresh) this.offerRefresh();
+      }
 
       // Restore hidden distractions
       this.restoreHiddenDistractions();
 
       // Teardown Form Wizard & launcher
-      this.teardownFormWizard();
+      this.teardownFormWizard({ keepWizard });
 
-      // Teardown Numbers Helper (restore original DOM text)
+      // Teardown Numbers Helper
       this.teardownNumbersHelper();
 
       // Teardown Translate (puts the original words back)
@@ -420,20 +488,17 @@
       // Teardown Explain This Word
       this.teardownWordExplanation();
 
+      this.teardownVoice({ keepVoice });
+
       // Remove Calm overlay if open
       this.dismissCalmMoment();
 
-      // Completely remove shadow root container from page
-      if (this.shadowHost) {
+      // Completely remove shadow root container from page (unless something that is kept lives in it)
+      if (this.shadowHost && !keepWizard && !keepStill && !keepSpeech && !keepVoice) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;
       }
-
-      // Remove speech highlights
-      document.querySelectorAll('.sugam-speech-sentence-highlight, .sugam-speech-word-highlight').forEach((el) => {
-        el.classList.remove('sugam-speech-sentence-highlight', 'sugam-speech-word-highlight');
-      });
     },
 
     /**

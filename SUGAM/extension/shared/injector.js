@@ -17,21 +17,27 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/timer-parse.js',
   'shared/form-model.js',
   'shared/number-words.js',
+  'shared/speech.js',
   'shared/main-content.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
+  'shared/voice-commands.js',
   'shared/word-glossary.js',
   'shared/i18n.js',
   'content/page-safety.js',
+  'content/still-dom.js',
+  'content/covers.js',
   'content/features/visual-comfort.js',
   'content/features/reading-ruler.js',
   'content/features/bionic-read.js',
   'content/features/take-your-time.js',
+  'content/features/still-page.js',
   'content/features/read-aloud.js',
   'content/features/form-wizard.js',
   'content/features/explain-word.js',
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
+  'content/features/voice.js',
   'content/content.js'
 ];
 const SUGAM_CONTENT_CSS = ['content/content.css'];
@@ -53,8 +59,23 @@ const SugamInjector = {
     }
   },
 
-  /** Injects SUGAM into the tab if it is not there yet. Returns true when SUGAM is running. */
-  async ensure(tabId) {
+  _starting: new Map(),
+
+  /**
+   * Injects SUGAM into the tab if it is not there yet. Returns true when SUGAM is running.
+   * Calls made while it is still starting share the same attempt: injecting twice would fail.
+   */
+  ensure(tabId) {
+    if (!this._starting.has(tabId)) {
+      this._starting.set(
+        tabId,
+        this._inject(tabId).finally(() => this._starting.delete(tabId))
+      );
+    }
+    return this._starting.get(tabId);
+  },
+
+  async _inject(tabId) {
     if (await this.isInjected(tabId)) return true;
     try {
       await chrome.scripting.insertCSS({ target: { tabId }, files: SUGAM_CONTENT_CSS });

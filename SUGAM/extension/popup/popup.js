@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Feature to Settings Key Mapping
   const featureKeyMap = {
-    timerFreeze: 'timerFreeze',
+    stillPage: 'stillPage',
     dyslexiaFont: 'dyslexiaFont',
     readingRuler: 'readingRuler',
     bionicRead: 'bionicRead',
@@ -38,8 +38,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     translate: 'translate',
     moneyPractice: 'moneyPractice',
     explainWord: 'explainWord',
-    numbersHelper: 'numbersHelper'
+    numbersHelper: 'numbersHelper',
+    voice: 'voice'
   };
+
+  let isReading = false; // what the page is doing now, not a saved setting
 
   // Accessible Announcements for Screen Readers
   function announce(msg) {
@@ -57,6 +60,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // The user opened SUGAM on this page: start it here so their helpers apply.
   if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
+
+  async function updateReading() {
+    isReading = !!(await notifyContentScript('READ_ALOUD_STATUS'))?.reading;
+    updateTilesUI();
+  }
+  updateReading();
+  // The reading started or ended while this popup is open.
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && changes.sugamReading) updateReading();
+  });
+
+  /** Returns false when SUGAM cannot run on this page. */
+  async function startReading() {
+    const reply = await notifyContentScript('TRIGGER_READ_ALOUD');
+    if (reply) {
+      window.close(); // the bar, or a note, is on the page under this popup
+      return;
+    }
+    const status = document.getElementById('status-readaloud');
+    if (status) status.textContent = SugamI18n.get('wzCannotRun');
+    announce(SugamI18n.get('wzCannotRun'));
+  }
 
   // Closes SUGAM's side panel. Newer Chrome can close it directly; older Chrome can only hide it by
   // switching it off for a moment, so that is done then it is switched back on for next time.
@@ -140,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      const isFeatureEnabled = Boolean(settings[key]?.enabled);
+      const isFeatureEnabled = key === 'readAloud' ? isReading : Boolean(settings[key]?.enabled);
       if (isFeatureEnabled) {
         tile.classList.add('tile-active');
         if (mainBtn) mainBtn.setAttribute('aria-pressed', 'true');
@@ -169,12 +194,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (elTagline) elTagline.textContent = SugamI18n.get('appSubtitle');
     if (elComfort) elComfort.textContent = SugamI18n.get('comfortSettings');
     if (elMaster) elMaster.textContent = SugamI18n.get('turnOffAll');
-    if (elCalm) elCalm.textContent = SugamI18n.get('iNeedAMoment');
+    if (elCalm) elCalm.textContent = SugamI18n.get('takeABreak');
     if (elHelp) elHelp.textContent = SugamI18n.get('help');
 
     // Tile labels
     const tileIds = [
-      ['txt-tile-timer', 'tileTimer'],
+      ['txt-tile-still', 'tileStill'],
       ['txt-tile-font', 'tileFont'],
       ['txt-tile-ruler', 'tileRuler'],
       ['txt-tile-bionic', 'tileBionic'],
@@ -184,7 +209,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['txt-tile-translate', 'tileTranslate'],
       ['txt-tile-moneypractice', 'tileMoneyPractice'],
       ['txt-tile-explainword', 'tileExplainWord'],
-      ['txt-tile-numbers', 'tileNumbersHelper']
+      ['txt-tile-numbers', 'tileNumbersHelper'],
+      ['txt-tile-voice', 'tileVoice']
     ];
 
     tileIds.forEach(([domId, i18nKey]) => {
@@ -250,8 +276,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainBtn.addEventListener('click', async () => {
       // Money practice: Open dedicated interactive sandbox page
       if (feature === 'moneyPractice') {
-        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
         return;
+      }
+
+      if (feature === 'readAloud') {
+        if (!isReading) return startReading();
+        await notifyContentScript('STOP_READ_ALOUD');
+        return updateReading();
       }
 
       if (!settings[feature]) {
@@ -259,18 +291,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       let nextVal = !settings[feature].enabled;
+      // The Form Wizard tile always opens the wizard. Its button on pages is switched off under ⚙️.
+      if (feature === 'formWizard') nextVal = true;
       if (feature === 'translate' && nextVal) {
         nextVal = await prepareTranslation(settings.translate?.targetLanguage || 'hi');
+      }
+      if (feature === 'voice' && nextVal) {
+        // The microphone is allowed once, on a page of its own: Chrome cannot ask from this popup.
+        const { state } = await navigator.permissions.query({ name: 'microphone' });
+        if (state !== 'granted') {
+          await chrome.runtime.sendMessage({ action: 'VOICE_SETUP' });
+          window.close();
+          return;
+        }
       }
       settings[feature].enabled = nextVal;
 
       // Special action triggers
-      if (feature === 'readAloud' && nextVal) {
-        notifyContentScript('TRIGGER_READ_ALOUD');
-      } else if (feature === 'formWizard' && nextVal) {
-        notifyContentScript('TRIGGER_FORM_WIZARD');
-        setTimeout(() => window.close(), 150);
-      } else if (feature === 'summariser') {
+      if (feature === 'summariser') {
         if (nextVal) {
           // Opening the panel must happen straight after the click, before anything slow.
           if (chrome.sidePanel?.open && currentTab?.id) {
@@ -284,7 +322,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       await SugamStorage.saveSettings(settings);
       updateTilesUI();
-      notifyContentScript('SETTINGS_UPDATED', { settings });
+      const updated = notifyContentScript('SETTINGS_UPDATED', { settings });
+
+      if (feature === 'stillPage' && nextVal) {
+        // Its note appears on the page, under this popup.
+        await updated;
+        window.close();
+        return;
+      }
+
+      if (feature === 'formWizard') {
+        // Wait for the page to answer before closing: on a slow page SUGAM may still be starting.
+        await updated;
+        await openFormWizardOnPage();
+        return;
+      }
 
       const titleEl = tile.querySelector('.tile-title');
       const titleText = titleEl ? titleEl.textContent : feature;
@@ -292,6 +344,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       announce(`${titleText} is now ${stateWord}`);
     });
   });
+
+  async function openFormWizardOnPage() {
+    const reply = await notifyContentScript('TRIGGER_FORM_WIZARD');
+    if (reply) {
+      window.close();
+      return;
+    }
+    const status = document.getElementById('status-formwizard');
+    if (status) status.textContent = SugamI18n.get('wzCannotRun');
+    announce(SugamI18n.get('wzCannotRun'));
+  }
 
   // Modal helpers
   function showModal(id) {
@@ -326,7 +389,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 6. Calm Moment Trigger ("I need a moment")
+  // 6. Calm Moment Trigger ("Take a break")
   function loadCalmMomentPopupUI() {
     const title = document.getElementById('modal-calm-title');
     const sub = document.getElementById('txt-calm-sub');
@@ -389,13 +452,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       lineSpacingVal.textContent = lineSpacingSlider.value;
     }
 
-    const chkPauseMedia = document.getElementById('chk-pause-media');
-    const chkStopAnimations = document.getElementById('chk-stop-animations');
     const chkHidePopups = document.getElementById('chk-hide-popups');
     const chkLeftAlign = document.getElementById('chk-left-align');
 
-    if (chkPauseMedia) chkPauseMedia.checked = vc.pauseMedia !== false;
-    if (chkStopAnimations) chkStopAnimations.checked = vc.stopAnimations !== false;
     if (chkHidePopups) chkHidePopups.checked = vc.hidePopups !== false;
     if (chkLeftAlign) chkLeftAlign.checked = vc.leftAlign !== false;
 
@@ -442,8 +501,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   const chkMap = {
-    'chk-pause-media': 'pauseMedia',
-    'chk-stop-animations': 'stopAnimations',
     'chk-hide-popups': 'hidePopups',
     'chk-left-align': 'leftAlign'
   };
@@ -573,9 +630,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Work summaries (plain 5th-grade explanation for cognitive accessibility)
     const workDescriptions = {
-      timerFreeze: {
-        title: '⏳ Take Your Time (Timer Freeze)',
-        work: 'Websites often use ticking countdown clocks to create urgency, causing panic and rushed mistakes. This helper detects visible countdowns, translates them into calm, clear words (e.g. "You have about 5 minutes"), and can save your form drafts automatically so you never lose your progress.'
+      stillPage: {
+        title: `✋ ${SugamI18n.get('tileStill')}`,
+        work: SugamI18n.get('stillAbout')
       },
       dyslexiaFont: {
         title: '🔤 Dyslexia-Friendly Font',
@@ -595,7 +652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       readAloud: {
         title: '🔊 Read Aloud',
-        work: 'Reads webpage text aloud in a calm, clear voice using speech synthesis. It automatically speaks currency figures in words (e.g. ₹5,000 as "5000 rupees") so prices and amounts are easy to hear.'
+        work: 'Reads webpage text aloud in a calm, clear voice using speech synthesis. The sentence being read is marked on the page, and a small bar lets you pause or stop. Amounts are said in words (₹49,999 as "49 thousand 999 rupees"). Only voices on this computer are used, so the text is not sent anywhere.'
       },
       formWizard: {
         title: '📝 Form Wizard',
@@ -615,7 +672,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       numbersHelper: {
         title: '🔢 Numbers Helper',
-        work: 'Long strings of digits and large financial figures (like ₹12,50,000) can cause disorientation or dyscalculia fatigue. This helper spells out numbers in plain Indian words (lakhs & crores) and splits long numbers into readable chunks.'
+        work: 'Large amounts such as ₹12,50,000 are hard to read at a glance. This helper shows rupee amounts of ₹1,000 or more in plain words under the price, and long phone or account numbers in small groups. The page’s own numbers stay as they are.'
       }
     };
 
@@ -634,54 +691,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     `;
 
-    if (feature === 'timerFreeze') {
+    if (feature === 'stillPage') {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-timer-level" class="group-label">Timer Assistance Level</label>
-          <select id="sel-timer-level" class="form-control-select">
-            <option value="1">Level 1: Plain words countdown banner (Calm wording - Recommended)</option>
-            <option value="2">Level 2: Pause web countdown timers (Opt-in on non-financial forms)</option>
-          </select>
-        </div>
-        <div class="form-group">
           <label class="checkbox-row">
-            <input type="checkbox" id="chk-timer-alerts">
-            <span>Warn me gently before a page session expires</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-timer-autosave">
-            <span>Automatically save typed form answers to prevent work loss</span>
+            <input type="checkbox" id="chk-still-autosave">
+            <span>${SugamI18n.get('stillAutoSave')}</span>
           </label>
         </div>
-        <div class="info-callout privacy">
-          🔒 <b>Safety Guarantee:</b> Real banking timers and OTP countdowns are never paused for your security.
-        </div>
+        <div class="info-callout privacy">🔒 ${SugamI18n.get('stillSafety')}</div>
       `;
-      const selLevel = body.querySelector('#sel-timer-level');
-      const chkAlerts = body.querySelector('#chk-timer-alerts');
-      const chkAutosave = body.querySelector('#chk-timer-autosave');
-
-      if (selLevel) {
-        selLevel.value = settings.timerFreeze?.level || 1;
-        selLevel.addEventListener('change', async (e) => {
-          settings.timerFreeze.level = parseInt(e.target.value, 10);
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
-      if (chkAlerts) {
-        chkAlerts.checked = settings.timerFreeze?.sessionAlerts !== false;
-        chkAlerts.addEventListener('change', async (e) => {
-          settings.timerFreeze.sessionAlerts = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
+      const chkAutosave = body.querySelector('#chk-still-autosave');
       if (chkAutosave) {
-        chkAutosave.checked = settings.timerFreeze?.autoSaveForms !== false;
+        chkAutosave.checked = settings.stillPage.autoSaveForms !== false;
         chkAutosave.addEventListener('change', async (e) => {
-          settings.timerFreeze.autoSaveForms = e.target.checked;
+          settings.stillPage.autoSaveForms = e.target.checked;
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });
@@ -827,8 +852,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="range-read-rate" class="range-label">Reading Speed: <span id="val-read-rate">${settings.readAloud?.rate || 0.9}x</span></label>
-          <input type="range" id="range-read-rate" min="0.7" max="1.3" step="0.05" value="${settings.readAloud?.rate || 0.9}">
+          <label for="select-read-rate" class="range-label">Reading speed</label>
+          <select id="select-read-rate" class="form-control-select">
+            <option value="0.6">Slow</option>
+            <option value="0.9">Normal</option>
+            <option value="1.6">Fast</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="range-read-pitch" class="range-label">Voice Pitch: <span id="val-read-pitch">${settings.readAloud?.pitch || 1.0}</span></label>
@@ -837,27 +866,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-read-rupees">
-            <span>Speak rupee amounts in full words (e.g. "500 rupees")</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-read-highlight">
-            <span>Highlight words on the page as they are read</span>
+            <span>Speak rupee amounts in full words (₹49,999 as "49 thousand 999 rupees")</span>
           </label>
         </div>
         <button class="btn-modal-action" id="btn-trigger-speech">
           🔊 Read Current Page Now
         </button>
       `;
-      const rangeRate = body.querySelector('#range-read-rate');
+      const selectRate = body.querySelector('#select-read-rate');
       const rangePitch = body.querySelector('#range-read-pitch');
       const chkRupees = body.querySelector('#chk-read-rupees');
-      const chkHighlight = body.querySelector('#chk-read-highlight');
       const btnSpeech = body.querySelector('#btn-trigger-speech');
 
-      if (rangeRate) {
-        rangeRate.addEventListener('input', async (e) => {
-          const valEl = body.querySelector('#val-read-rate');
-          if (valEl) valEl.textContent = `${e.target.value}x`;
+      if (selectRate) {
+        const rate = settings.readAloud?.rate || 0.9;
+        selectRate.value = rate < 0.8 ? '0.6' : rate > 1.25 ? '1.6' : '0.9';
+        selectRate.addEventListener('change', async (e) => {
           settings.readAloud.rate = parseFloat(e.target.value);
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
@@ -880,24 +904,20 @@ document.addEventListener('DOMContentLoaded', async () => {
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });
       }
-      if (chkHighlight) {
-        chkHighlight.checked = settings.readAloud?.highlightWords !== false;
-        chkHighlight.addEventListener('change', async (e) => {
-          settings.readAloud.highlightWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
       if (btnSpeech) {
         btnSpeech.addEventListener('click', async () => {
-          await notifyContentScript('TRIGGER_READ_ALOUD');
-          setTimeout(() => window.close(), 100);
+          hideModal('modal-comfort');
+          startReading();
         });
       }
     } else if (feature === 'formWizard') {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-wizard-button">
+            <span>Show the Form Wizard button on pages with a form</span>
+          </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-wizard-speak">
             <span>Read each question aloud automatically</span>
@@ -918,6 +938,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const chkChunk = body.querySelector('#chk-wizard-chunk');
       const btnWz = body.querySelector('#btn-launch-wz-direct');
 
+      const chkButton = document.getElementById('chk-wizard-button');
+      if (chkButton) {
+        chkButton.checked = Boolean(settings.formWizard?.enabled);
+        chkButton.addEventListener('change', async (e) => {
+          settings.formWizard.enabled = e.target.checked;
+          await SugamStorage.saveSettings(settings);
+          updateTilesUI();
+          notifyContentScript('SETTINGS_UPDATED', { settings });
+        });
+      }
       if (chkSpeak) {
         chkSpeak.checked = Boolean(settings.formWizard?.speakQuestions);
         chkSpeak.addEventListener('change', async (e) => {
@@ -935,10 +965,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
       if (btnWz) {
-        btnWz.addEventListener('click', async () => {
-          await notifyContentScript('TRIGGER_FORM_WIZARD');
-          setTimeout(() => window.close(), 100);
-        });
+        btnWz.addEventListener('click', openFormWizardOnPage);
       }
     } else if (feature === 'translate') {
       body.innerHTML = `
@@ -969,23 +996,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
     } else if (feature === 'moneyPractice') {
-      const currentBal = settings.moneyPractice?.demoBalance ?? 2500;
       body.innerHTML = `
         ${workHeaderHtml}
-        <div class="form-group">
-          <label class="group-label">Current Practice Balance</label>
-          <div style="font-size:22px; font-weight:800; color:#2E7D32;">
-            ₹${currentBal.toLocaleString('en-IN')}
-          </div>
-          <p style="font-size:12px; color:#666;">
-            Your safe practice PIN is: <b>1 2 3 4</b>
-          </p>
-        </div>
-        <div class="form-group">
-          <button class="btn-modal-action secondary" id="btn-reset-demo-bal">
-            🔄 Reset Balance to ₹2,500
-          </button>
-        </div>
         <div class="info-callout warning">
           💡 <b>Golden Safety Rule:</b> You NEVER type a UPI PIN to receive money! A PIN is only typed when you are SENDING money.
         </div>
@@ -993,20 +1005,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           📱 Launch UPI Practice Sandbox
         </button>
       `;
-      const btnReset = body.querySelector('#btn-reset-demo-bal');
       const btnSandbox = body.querySelector('#btn-launch-sandbox');
 
-      if (btnReset) {
-        btnReset.addEventListener('click', async () => {
-          settings.moneyPractice.demoBalance = 2500;
-          await SugamStorage.saveSettings(settings);
-          announce('Demo balance reset to ₹2,500');
-          openFeatureOptionsModal('moneyPractice');
-        });
-      }
       if (btnSandbox) {
         btnSandbox.addEventListener('click', () => {
-          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
           window.close();
         });
       }
@@ -1044,11 +1047,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-num-chunks">
-            <span>Add spaces to long phone and account numbers (e.g. 98765 43210)</span>
+            <span>Show long phone and account numbers in small groups (e.g. 98765 43210)</span>
           </label>
         </div>
         <div class="info-callout">
-          🇮🇳 <b>Numbering Standard:</b> Uses familiar Indian numbering (Lakhs and Crores) to reduce dyscalculia fatigue.
+          🇮🇳 <b>Numbering Standard:</b> Uses lakh and crore, as people in India say them.
         </div>
       `;
       const chkWords = body.querySelector('#chk-num-words');

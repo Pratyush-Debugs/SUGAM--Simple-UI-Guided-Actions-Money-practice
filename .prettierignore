@@ -5,3 +5,4 @@ dist/
 *.html
 *.md
 SUGAM/extension/shared/dict/
+SUGAM/extension/voice/engine/

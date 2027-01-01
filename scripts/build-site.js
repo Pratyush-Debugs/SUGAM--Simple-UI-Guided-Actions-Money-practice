@@ -175,6 +175,10 @@ const iconsSrc = path.join(EXT_DIR, 'icons');
 const iconsDest = path.join(DIST_DIR, 'icons');
 copyRecursive(iconsSrc, iconsDest);
 
+// Fonts: sandbox/styles.css asks for ../fonts/, assets/landing.css for ../SUGAM/extension/fonts/
+copyRecursive(path.join(EXT_DIR, 'fonts'), path.join(DIST_DIR, 'fonts'));
+copyRecursive(path.join(EXT_DIR, 'fonts'), path.join(DIST_DIR, 'SUGAM', 'extension', 'fonts'));
+
 console.log('✅ Production dist/ directory compiled successfully.');
 console.log('🔒 Verification: No test files or developer configs are in dist/');
 console.log(`📁 Output directory ready for Vercel: ${DIST_DIR}`);

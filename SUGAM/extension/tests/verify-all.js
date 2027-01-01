@@ -142,7 +142,7 @@ async function runTests() {
       assert(SugamI18n.get('turnOffAll'), 'Master switch label must be translated');
       assert(SugamI18n.get('disclaimerComputer'), 'Computer summary disclaimer must exist');
       assert(SugamI18n.get('disclaimerTranslation'), 'Translation disclaimer must exist');
-      assert(SugamI18n.get('disclaimerTimer'), 'Timer pause disclaimer must exist');
+      assert(SugamI18n.get('clockRealNote'), 'Time limit note must exist');
       assert(SugamI18n.get('upiRuleNeverPinToReceive'), 'Never PIN to receive rule must exist');
     }
   });
@@ -151,16 +151,19 @@ async function runTests() {
   await test('5. Touch Target Sizes (>= 48px) & Palette Consistency', () => {
     const popupCss = fs.readFileSync(path.join(ROOT, 'popup/popup.css'), 'utf8');
     const contentCss = fs.readFileSync(path.join(ROOT, 'content/content.css'), 'utf8');
-    const sandboxCss = fs.readFileSync(path.join(ROOT, 'sandbox/upi-practice.css'), 'utf8');
+    const sandboxCss = fs.readFileSync(path.join(ROOT, 'sandbox/styles.css'), 'utf8');
 
-    // Check color palette: #FAF8F5, #59366E, #E7DDF0, #F3EDF7, #29252D
-    const palette = ['#FAF8F5', '#59366E', '#E7DDF0', '#F3EDF7', '#29252D'];
+    // Check synced SafePay / website color palette: #FAF9F6, #1E5A3E, #AECAB8, #EAF3ED, #1E1E1E
+    const palette = ['#FAF9F6', '#1E5A3E', '#EAF3ED', '#1E1E1E'];
     palette.forEach((color) => {
       const regex = new RegExp(color, 'i');
       assert(popupCss.match(regex), `Popup CSS must utilize ${color}`);
       assert(contentCss.match(regex), `Content CSS must utilize ${color}`);
       assert(sandboxCss.match(regex), `Sandbox CSS must utilize ${color}`);
     });
+    assert(popupCss.match(/#AECAB8/i), 'Popup CSS must utilize #AECAB8');
+    assert(contentCss.match(/#AECAB8/i), 'Content CSS must utilize #AECAB8');
+    assert(sandboxCss.match(/#AECAB8/i), 'Sandbox CSS must utilize #AECAB8');
 
     // Check 48px minimum touch targets
     assert(
@@ -179,16 +182,18 @@ async function runTests() {
 
   // 6. Safe UPI Practice Sandbox Conformance
   await test('6. Money Practice Sandbox Requirements', () => {
-    const sandboxHtml = fs.readFileSync(path.join(ROOT, 'sandbox/upi-practice.html'), 'utf8');
-    const sandboxJs = fs.readFileSync(path.join(ROOT, 'sandbox/upi-practice.js'), 'utf8');
+    const sandboxHtml = fs.readFileSync(path.join(ROOT, 'sandbox/index.html'), 'utf8');
+    const lessons = fs.readFileSync(path.join(ROOT, 'sandbox/data/lessons.js'), 'utf8');
 
-    assert(sandboxHtml.includes('Play Balance'), 'Must show play money balance');
-    assert(sandboxJs.includes("const PRACTICE_PIN = '1234'"), 'Practice PIN must be 1234');
-    assert(sandboxHtml.includes('Enter PIN to Receive Refund'), 'Must include fake refund scam spotter');
-    assert(sandboxHtml.includes('Scan QR to Receive Lottery'), 'Must include scan-to-receive QR scam spotter');
-    assert(sandboxHtml.includes('Urgent Bank KYC Threat'), 'Must include fake KYC SMS scam spotter');
-    assert(sandboxHtml.includes('Genuine Grocery Shop Payment'), 'Must include genuine shop payment practice');
-    assert(sandboxHtml.includes('1930'), 'Must teach 1930 Cyber helpline');
+    assert(
+      sandboxHtml.includes('No real money, accounts, or PINs are ever used here'),
+      'Must say no real money is used'
+    );
+    assert(lessons.includes('Receiving money never needs a PIN'), 'Must teach that receiving money needs no PIN');
+    assert(lessons.includes('Scan to Receive'), 'Must include the scan-to-receive scam');
+    assert(lessons.includes('Fake Bank, KYC'), 'Must include the fake KYC scam');
+    assert(lessons.includes('mock-upi-payment'), 'Must include a genuine shop payment practice');
+    assert(lessons.includes('Call 1930'), 'Must teach 1930 Cyber helpline');
     const { SUGAM_TRANSLATIONS } = require(path.join(ROOT, 'shared/i18n.js'));
     assert(
       Object.values(SUGAM_TRANSLATIONS.en).some((text) => text.includes('enter a UPI PIN to receive money')),
@@ -226,7 +231,7 @@ async function runTests() {
       textContent: '',
       setAttribute: () => {},
       classList: { add: () => {}, remove: () => {}, toggle: () => {} },
-      dataset: { feature: 'timerFreeze', lang: 'en', close: 'modal-comfort' },
+      dataset: { feature: 'stillPage', lang: 'en', close: 'modal-comfort' },
       addEventListener: (evt, fn) => {},
       querySelector: () => mockEl,
       closest: () => mockEl

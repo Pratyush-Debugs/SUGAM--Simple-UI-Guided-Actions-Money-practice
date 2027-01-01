@@ -8,7 +8,7 @@ const extract = (html) => SugamMainContent.extract(new JSDOM(`<!doctype html><bo
 const LONG =
   'Wikipedias are places where people work together to write encyclopedias in different languages. We use Simple English words and grammar here.';
 
-test('a Wikipedia-style page: only the article text, not the title bar, tabs, menus or edit links', () => {
+test('a Wikipedia-style page: only the title and the article text, not the title bar, tabs, menus or edit links', () => {
   const text = extract(`
     <header class="vector-header"><a href="/">Wikipedia Simple English</a><form><input value="Search Wikipedia"></form>
       <a>Give to Wikipedia</a> <a>Create account</a> <a>Log in</a></header>
@@ -26,7 +26,7 @@ test('a Wikipedia-style page: only the article text, not the title bar, tabs, me
     <footer>This page was last changed on 4 December. Privacy policy. Terms of use.</footer>`);
   assert.equal(
     text,
-    `${LONG}\n\nThere are 286,868 articles on the Simple English Wikipedia. All of the pages are free to use for everyone.`
+    `Main Page\n\n${LONG}\n\nThere are 286,868 articles on the Simple English Wikipedia. All of the pages are free to use for everyone.`
   );
 });
 
@@ -77,4 +77,68 @@ test('hidden text is not read, and the text is capped', () => {
 
 test('a page with almost no text falls back to what is there', () => {
   assert.match(extract('<main><button>Pay now</button><p>Hi</p></main>'), /Hi|Pay now/);
+});
+
+test('tables, loose text, line breaks and lists are read, and words are not joined', () => {
+  const text = extract(`<main>
+    <h1>Ration card</h1>
+    <div>Loose text in a plain box that a person can see. <div>Second box</div> After the box.</div>
+    <table><tr><th>Item</th><th>Fee</th></tr><tr><td>New card</td><td>₹45</td></tr></table>
+    <p>Line one<br>Line two</p>
+    <ul><li>Bring these papers:<ul><li>Aadhaar card</li><li><div>Two photos</div><div>Income proof</div></li></ul></li></ul>
+    <p>${LONG}</p></main>`);
+  assert.deepEqual(text.split('\n\n'), [
+    'Ration card',
+    'Loose text in a plain box that a person can see.',
+    'Second box',
+    'After the box.',
+    'Item, Fee',
+    'New card, ₹45',
+    'Line one Line two',
+    'Bring these papers:',
+    'Aadhaar card',
+    'Two photos',
+    'Income proof',
+    LONG
+  ]);
+});
+
+test('a page inside one big form is read; a small form, pop-ups and hidden text are not', () => {
+  const text = extract(`
+    <div id="cookieNotice"><p>${LONG} We use cookies for many purposes on this website.</p></div>
+    <form><nav><a>Home</a></nav><div class="page"><h2>Press release</h2><p>${LONG}</p><p>${LONG} Second.</p>
+      <p>${LONG} Third.</p></div></form>
+    <div style="position:fixed"><p>Disclaimer: you are leaving this website now, please confirm.</p></div>
+    <div style="height:0px;overflow:hidden"><p>A closed answer that nobody can see on the page.</p></div>
+    <p style="position:absolute;left:-9999px">Only for screen readers, far off the screen.</p>`);
+  assert.match(text, /^Press release\n\nWikipedias/);
+  assert.match(text, /Third\.$/);
+});
+
+test('a small box named "content" is not taken for the page, and the title comes first', () => {
+  const text = extract(`<div><h1>Gold loan rates today</h1></div>
+    <div class="faq"><div class="content"><p>${LONG} ${LONG}</p></div></div>
+    <div class="body"><p>${LONG} One.</p><p>${LONG} Two.</p><p>${LONG} Three.</p><p>${LONG} Four.</p><p>${LONG} Five.</p>
+      <p>${LONG} Six.</p><p>${LONG} Seven.</p><p>${LONG} Eight.</p></div>`);
+  assert.match(text, /^Gold loan rates today\n\nWikipedias/);
+  assert.match(text, /Eight\.$/);
+});
+
+test('wrappers with misleading names do not hide the page', () => {
+  const rates = '<table><tr><td><p>46 days to 90 days</p></td><td>5.00</td></tr></table>';
+  assert.match(
+    extract(`<div class="portlet"><div id="menu_0" class="tab-pane">${rates}</div></div>`),
+    /46 days to 90 days, 5\.00/
+  );
+  const story = `<h1>Record snowfall</h1><p>${LONG}</p>`;
+  const related = `<div class="list"><p>${LONG} ${LONG}</p></div>`;
+  assert.match(extract(`<div class="js-ad-section">${story}</div>${related}`), /Record snowfall/);
+});
+
+test('a long page is cut at the end of a block, and each letter knows its place', () => {
+  const doc = new JSDOM(`<body><main>${`<p>${LONG}</p>`.repeat(9)}</main></body>`).window.document;
+  assert.ok(SugamMainContent.extract(doc, { maxChars: 500 }).endsWith(LONG));
+  const [block] = SugamMainContent.blocks(doc);
+  const [node, offset] = block.at[block.text.indexOf('people')];
+  assert.ok(node.data.slice(offset).startsWith('people'));
 });

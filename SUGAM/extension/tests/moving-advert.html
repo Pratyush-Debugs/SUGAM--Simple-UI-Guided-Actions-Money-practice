@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Advert</title>
+  </head>
+  <body style="background: #ffd">
+    <b id="offer" style="position: absolute; font-size: 30px">SALE</b>
+    <script>
+      let n = 0;
+      setInterval(() => (document.getElementById('offer').style.left = (n = (n + 60) % 180) + 'px'), 400);
+    </script>
+  </body>
+</html>

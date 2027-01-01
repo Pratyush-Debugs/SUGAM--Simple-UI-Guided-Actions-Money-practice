@@ -75,7 +75,8 @@ const SensitiveDetector = {
    */
   isSensitiveField(element) {
     if (!element) return false;
-    if (typeof HTMLElement !== 'undefined' && !(element instanceof HTMLElement)) return false;
+    // Not "instanceof HTMLElement": fields inside a frame belong to that frame's own HTMLElement.
+    if (typeof element.getAttribute !== 'function') return false;
 
     const tag = (element.tagName || '').toLowerCase();
     if (tag !== 'input' && tag !== 'textarea') return false;
@@ -94,7 +95,15 @@ const SensitiveDetector = {
       'cc-exp-month',
       'cc-exp-year'
     ];
-    if (sensitiveAutocompletes.some((val) => autocomplete.includes(val))) {
+    // Some sites put "one-time-code" or "new-password" on ordinary boxes only to stop the browser
+    // suggesting old answers. A box plainly named mobile, phone or email is not a secret; anything that
+    // also mentions a code or a check stays private, and the keyword check below still applies.
+    const ownName = `${element.getAttribute('name') || ''} ${element.getAttribute('id') || ''}`.toLowerCase();
+    const plainContactBox =
+      /mobile|phone|e-?mail/.test(ownName) &&
+      !/code|verif|otp|token|pass|secret|pin/.test(ownName) &&
+      /^(one-time-code|new-password)$/.test(autocomplete.trim());
+    if (!plainContactBox && sensitiveAutocompletes.some((val) => autocomplete.includes(val))) {
       return true;
     }
 
@@ -129,6 +138,39 @@ const SensitiveDetector = {
       const regex = new RegExp(`(^|[^a-z])${keyword}([^a-z]|$)`, 'i');
       return regex.test(checkString);
     });
+  },
+
+  /**
+   * The stricter rule for voice: no Speak button on bank, payment and password pages.
+   * Only boxes that can be seen count, as many sites keep a hidden sign-in box on every page.
+   */
+  isVoiceOff(doc = document, url = window.location.href) {
+    const { hostname, pathname } = new URL(url);
+    if (this.isSensitiveDomain(hostname) || /(^|\.)bank\.in$/.test(hostname)) return true;
+    if (/(^|[./])(net-?banking|i-?banking|payments?|pay|checkout|upi)([./]|$)/i.test(hostname + pathname)) return true;
+    const isSeen = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true);
+    return [...doc.querySelectorAll('input, textarea')].some((el) => this.asksForSecret(el) && isSeen(el));
+  },
+
+  /** Also knows names written together, such as txtOTP or userMpin, and the words of the box's label. */
+  asksForSecret(element) {
+    const attribute = (name) => element.getAttribute(name) || '';
+    const type = attribute('type').toLowerCase();
+    if (type === 'password') return true;
+    if (/^(hidden|submit|button|checkbox|radio|image|reset|file)$/.test(type)) return false;
+    if (/\bcc-|current-password/.test(attribute('autocomplete'))) return true;
+    const words = [
+      ...['name', 'id', 'placeholder', 'aria-label'].map(attribute),
+      ...[...(element.labels || [])].map((label) => label.textContent)
+    ]
+      .join(' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}]+/gu, ' ')
+      .replace(/(postal|area|zip) pin|pin ?code/g, ' ');
+    return /(^| )(txt|user|sms|enter|login|mobile|upi|atm|card)?([mt]?pin|otp|cvv|cvc|passwd|password|passcode)( |$)|one time (password|code)|card ?(number|num|no)( |$)|ओटीपी|पासवर्ड/.test(
+      words
+    );
   },
 
   /**

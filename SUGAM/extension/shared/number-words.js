@@ -1,59 +1,42 @@
 /**
  * SUGAM - Number words
- * Decides which numbers on a page get a plain-words helper and writes that helper text.
+ * Finds rupee amounts in a piece of text and says them in plain Indian words.
  * Kept free of DOM code so it can be unit-tested.
  *
- * Rules (a wrong amount is worse than no amount, so when unsure we leave the text alone):
- *  - "₹2,500", "Rs. 1,50,000", "INR 99.50"      -> spelled out in Indian units.
- *  - "₹5 million", "Rs 7.71 trillion"            -> converted to Indian units (50 lakh, ...).
- *  - "₹1,457 crore", "Rs 2 lakh", "₹5k"           -> already in words or unclear: left alone.
- *  - "1,50,000" with no currency sign            -> spelled out (Indian comma grouping only).
- *  - "1,50,000 crore", "12,345"                   -> left alone.
- *  - Isolated 10/12/16 digit numbers (phone, Aadhaar, card) get spaces; hashes, IDs, dates do not.
+ * A wrong amount is worse than no amount, so when unsure SUGAM stays silent:
+ *  - It is money only with a mark beside it: ₹, Rs, INR, रु, रुपये, rupees or "/-".
+ *  - "₹49,999"               -> "49 thousand 999 rupees". Amounts under 1,000 need no help.
+ *  - "₹5.84 Lakh"            -> "5 lakh 84 thousand rupees". "₹2 lakh" is already in words.
+ *  - "₹7.57 - 8.96 Lakh"     -> "7 lakh 57 thousand to 8 lakh 96 thousand rupees".
+ *  - "Rs. 40,000 to Rs. 75 lakh" -> the lakh belongs to the second amount only.
+ *  - "₹500 - 2 lakh", "₹1,23,45", "₹1500mAh" -> unclear: silent.
+ * SEP marks the edge of an element, so "₹49,999" beside "44% off" is never read as one number.
  */
 
+/* eslint-disable no-control-regex -- SEP is a control character on purpose, as pages never contain it. */
 const SugamNumberWords = {
+  SEP: '\u0001',
+  SMALLEST: 1000,
+
   VOCAB: {
-    en: { crore: 'crore', lakh: 'lakh', thousand: 'thousand', rupees: 'rupees', paise: 'paise' },
-    hi: { crore: 'करोड़', lakh: 'लाख', thousand: 'हज़ार', rupees: 'रुपये', paise: 'पैसे' }
+    en: { crore: 'crore', lakh: 'lakh', thousand: 'thousand', rupees: 'rupees', paise: 'paise', to: 'to' },
+    hi: { crore: 'करोड़', lakh: 'लाख', thousand: 'हज़ार', rupees: 'रुपये', paise: 'पैसे', to: 'से' }
   },
 
-  // Unit words that may follow an amount, in English or Hindi.
-  INDIAN_UNITS: [
-    'crores',
-    'crore',
-    'cr',
-    'करोड़',
-    'करोड',
-    'lakhs',
-    'lakh',
-    'lacs',
-    'lac',
-    'लाख',
-    'thousand',
-    'हज़ार',
-    'हजार'
+  // Longest first. [pattern, multiplier]
+  UNITS: [
+    ['lakh crores?|lac crores?|लाख करोड़|लाख करोड़', 1e12],
+    ['thousand crores?|हज़ार करोड़|हजार करोड़|हज़ार करोड़|हजार करोड़', 1e10],
+    ['lakhs?|lacs?|लाख', 1e5],
+    ['crores?|करोड़|करोड़|करोड', 1e7],
+    ['thousand|हज़ार|हज़ार|हजार', 1e3],
+    ['trillions?|tn|ट्रिलियन', 1e12],
+    ['billions?|bn|बिलियन', 1e9],
+    ['millions?|mn|मिलियन', 1e6],
+    ['cr', 1e7],
+    ['lpa|l', 1e5],
+    ['k', 1e3]
   ],
-  INTERNATIONAL_UNITS: {
-    trillions: 1e12,
-    trillion: 1e12,
-    tn: 1e12,
-    ट्रिलियन: 1e12,
-    billions: 1e9,
-    billion: 1e9,
-    bn: 1e9,
-    बिलियन: 1e9,
-    millions: 1e6,
-    million: 1e6,
-    mn: 1e6,
-    मिलियन: 1e6
-  },
-
-  CURRENCY_BEFORE: /(?:₹|\bRs\.?|\bINR)\s*$/i,
-
-  // A number: plain digits, or digits grouped with commas (1,457 / 1,50,000), optional decimals.
-  // Not inside a longer word/number (hashes, IDs, "v1.5", "1,2,3" lists), and not "5k".
-  NUMBER: /(?<![\w]|\d,|\d\.)(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?(?!\w|,\d|\.\d)/gu,
 
   /** 771000 -> "7,71,000" (Indian grouping) */
   groupIndian(n) {
@@ -73,111 +56,195 @@ const SugamNumberWords = {
     }
     const parts = [];
     let rest = rupees;
-    const crore = Math.floor(rest / 1e7);
-    rest %= 1e7;
-    const lakh = Math.floor(rest / 1e5);
-    rest %= 1e5;
-    const thousand = Math.floor(rest / 1e3);
-    rest %= 1e3;
-    if (crore > 0) parts.push(`${SugamNumberWords.groupIndian(crore)} ${vocab.crore}`);
-    if (lakh > 0) parts.push(`${lakh} ${vocab.lakh}`);
-    if (thousand > 0) parts.push(`${thousand} ${vocab.thousand}`);
+    for (const [size, name] of [
+      [1e7, 'crore'],
+      [1e5, 'lakh'],
+      [1e3, 'thousand']
+    ]) {
+      const count = Math.floor(rest / size);
+      rest %= size;
+      if (count > 0) parts.push(`${SugamNumberWords.groupIndian(count)} ${vocab[name]}`);
+    }
     if (rest > 0) parts.push(`${rest}`);
     const rupeeText = parts.length > 0 ? `${parts.join(' ')} ${vocab.rupees}` : '';
     if (paise > 0) return rupeeText ? `${rupeeText} ${paise} ${vocab.paise}` : `${paise} ${vocab.paise}`;
     return rupeeText || `0 ${vocab.rupees}`;
   },
 
-  /** Finds a unit word at the start of `text` ("  crore", " million."). */
-  readUnit(text) {
-    const lead = text.match(/^\s{0,3}/)[0].length;
-    const rest = text.slice(lead);
-    if (!rest) return null;
-    const stop = '(?![\\p{L}\\p{M}\\p{N}])';
-    const words = SugamNumberWords.INDIAN_UNITS.concat(Object.keys(SugamNumberWords.INTERNATIONAL_UNITS));
-    const re = new RegExp(`^(${words.join('|')})${stop}`, 'iu');
-    const m = rest.match(re);
-    if (!m) return null;
-    const word = m[1].toLowerCase();
-    const multiplier = SugamNumberWords.INTERNATIONAL_UNITS[word];
-    return { length: lead + m[1].length, word, multiplier: multiplier || null };
+  /** Indian (1,50,000) or western (150,000) commas. "1,23,45" is neither. */
+  hasGoodCommas(raw) {
+    const whole = raw.split('.')[0];
+    return !whole.includes(',') || /^\d{1,2}(,\d{2})*,\d{3}$/.test(whole) || /^\d{1,3}(,\d{3})+$/.test(whole);
   },
 
-  /**
-   * Adds plain-words help to the numbers in one piece of text.
-   * @param {string} text
-   * @param {{lang?:string, showWords?:boolean, chunkDigits?:boolean, currencyBefore?:boolean, tail?:string}} options
-   *   currencyBefore: a currency sign sits just before this text (in the previous element).
-   *   tail: the text that comes right after this text (in the next element).
-   * @returns {{text:string, changed:boolean}}
-   */
-  annotate(text, options = {}) {
-    const vocab = SugamNumberWords.VOCAB[options.lang] || SugamNumberWords.VOCAB.en;
-    const showWords = options.showWords !== false;
-    const chunkDigits = options.chunkDigits !== false;
-    const tail = options.tail || '';
-    const re = new RegExp(SugamNumberWords.NUMBER.source, 'gu');
-    let out = '';
-    let last = 0;
-    let match;
-    // After "Rs 16,198 crore", a later "Rs 15,849" in the same text usually means crore too.
-    let sawIndianUnit = false;
+  _patterns: null,
 
-    while ((match = re.exec(text)) !== null) {
-      const raw = match[0];
-      const start = match.index;
-      const end = start + raw.length;
-      const before = text.slice(0, start);
-      const after = text.slice(end);
-      const hasSign =
-        SugamNumberWords.CURRENCY_BEFORE.test(before) || (options.currencyBefore === true && before.trim() === '');
-      // The unit may sit in the next element when this number ends the text.
-      const unit = SugamNumberWords.readUnit(after) || (after.trim() === '' ? SugamNumberWords.readUnit(tail) : null);
-      const unitInText = unit && SugamNumberWords.readUnit(after) !== null;
-      const value = parseFloat(raw.replace(/,/g, ''));
-      let note = null;
-      let insertAt = end;
+  patterns() {
+    if (this._patterns) return this._patterns;
+    const gap = '[\\s\\u0001]{0,4}';
+    const sign = '(?<![\\p{L}\\p{M}\\d])(?:₹|rs\\.?|inr|रुपये|रुपए|रूपये|रु\\.?|रू\\.?)';
+    const number = '\\d+(?:,\\d+)*(?:\\.\\d+|\\u0001?\\.\\u0001?\\d{2}(?!\\d))?';
+    const unit = `(?:${this.UNITS.map(([words]) => words).join('|')})(?![\\p{L}\\p{M}\\d])`;
+    this._patterns = {
+      sign: new RegExp(`${sign}${gap}$`, 'iu'),
+      number: new RegExp(number, 'uy'),
+      unit: new RegExp(`(${gap}-?)(${unit})`, 'iuy'),
+      after: new RegExp(`\\.?${gap}(?:रुपये|रुपए|रूपये|rupees|/-)`, 'iuy'),
+      range: new RegExp(`${gap}(?:-|–|—|to|से)${gap}`, 'iuy'),
+      nextSign: new RegExp(`${sign}${gap}`, 'iuy')
+    };
+    return this._patterns;
+  },
 
-      if (showWords && Number.isFinite(value)) {
-        const decimals = (raw.split('.')[1] || '').length;
-        if (unit && !unit.multiplier) sawIndianUnit = true;
-        if (unit) {
-          // Only "₹ <number> million/billion/trillion" is worth converting, and only when the unit is
-          // in the same text so the note lands after it. Indian units are already words.
-          if (hasSign && unit.multiplier && unitInText && value > 0) {
-            note = SugamNumberWords.formatAmountInWords(Math.round(value * unit.multiplier), vocab);
-            insertAt = end + unit.length;
-          }
-        } else if (hasSign) {
-          if (value >= 1 && decimals <= 2 && !sawIndianUnit) note = SugamNumberWords.formatAmountInWords(value, vocab);
-        } else if (/^\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?$/.test(raw) && value >= 1000) {
-          note = SugamNumberWords.formatAmountInWords(value, vocab);
-        }
-        // The page already explains the amount in its own brackets.
-        if (note && /^\s*\([^)]*(?:lakh|crore|thousand|hundred|rupee|₹|Rs)/i.test(text.slice(insertAt))) note = null;
-      }
+  match(name, text, at) {
+    const pattern = this.patterns()[name];
+    pattern.lastIndex = at;
+    return pattern.exec(text);
+  },
 
-      if (note) {
-        out += text.slice(last, insertAt) + ` (${note})`;
-        last = insertAt;
-        continue;
-      }
+  /** Reads "5.84 Lakh" at a place in the text. Returns null when the number is not clear. */
+  readAmount(text, at) {
+    const found = this.match('number', text, at);
+    if (!found) return null;
+    const raw = found[0].replace(/\u0001/g, '');
+    const number = parseFloat(raw.replace(/,/g, ''));
+    const decimals = (raw.split('.')[1] || '').replace(/0+$/, '').length;
+    let end = at + found[0].length;
+    if (!this.hasGoodCommas(raw)) return null;
 
-      if (chunkDigits && !hasSign && !unit && /^\d+$/.test(raw) && [10, 12, 16].includes(raw.length)) {
-        const okBefore = start === 0 || /[\s([“"']/.test(text[start - 1]);
-        const okAfter = end === text.length || /[\s)\]”"',;:!?]/.test(text[end]) || /^\.(?:\s|$)/.test(text.slice(end));
-        if (okBefore && okAfter) {
-          const groups = raw.length === 10 ? [5, 5] : raw.length === 12 ? [4, 4, 4] : [4, 4, 4, 4];
-          let pos = 0;
-          const spaced = groups.map((g) => raw.slice(pos, (pos += g))).join(' ');
-          out += text.slice(last, start) + spaced;
-          last = end;
+    let multiplier = 0;
+    const unit = this.match('unit', text, end);
+    if (unit) {
+      const word = unit[2].toLowerCase();
+      const acrossEdge = unit[1].includes(this.SEP);
+      // "₹1,299" beside a size button "L" is not lakh, and "₹850.50 Cr" may be a credit in a bank statement.
+      const isLetter = /^(l|k|lpa)$/.test(word);
+      if (isLetter && acrossEdge) {
+        if (number < this.SMALLEST) return null;
+      } else if (word === 'cr' && /\.\d\d$/.test(raw) && number >= 100) {
+        return null;
+      } else if (!(isLetter && number >= this.SMALLEST)) {
+        multiplier = this.UNITS.find(([words]) => new RegExp(`^(?:${words})$`, 'iu').test(word))[1];
+        end += unit[0].length;
+        // "6.01 Lakh लाख": the same unit twice
+        const again = this.match('unit', text, end);
+        if (again && new RegExp(`^(?:${this.UNITS.find(([, m]) => m === multiplier)[0]})$`, 'iu').test(again[2])) {
+          end += again[0].length;
+        } else if (again) {
+          return null; // "5 lakh million"
         }
       }
     }
+    // "1500mAh", "12%", "1.2.3", "10:30", "1,200,": a different kind of number, unless the comma ends a phrase.
+    if (!multiplier && /^(?:[\p{L}\p{M}\d%:]|[.,/]\d)/u.test(text.slice(end, end + 3))) return null;
+    return { number, decimals, multiplier, value: Math.round(number * (multiplier || 1) * 100) / 100, end };
+  },
 
-    out += text.slice(last);
-    return { text: out, changed: out !== text };
+  /** Indian units with whole numbers ("2 lakh") are words already. */
+  needsWords(amount) {
+    if (amount.value < this.SMALLEST) return false;
+    if (!amount.multiplier || amount.decimals > 0) return true;
+    return [1e12, 1e9, 1e6, 1e3].includes(amount.multiplier) && !amount.isIndian;
+  },
+
+  /**
+   * Finds the rupee amounts in a text that deserve help.
+   * @returns {{start:number, end:number, words:string}[]} places in `text`, with the words for each
+   */
+  findAmounts(text, lang = 'en') {
+    const vocab = this.VOCAB[lang] || this.VOCAB.en;
+    // Devanagari digits have the same length, so places in the text stay right.
+    const plain = text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+    const found = [];
+    let croreAt = -1;
+    for (let at = 0; at < plain.length; at++) {
+      if (!/\d/.test(plain[at]) || /[\d.,]/.test(plain[at - 1] || '')) {
+        // "Rs.1,500": the dot belongs to the sign.
+        if (!/\d/.test(plain[at]) || !/(?:rs|रु|रू)\.$/iu.test(plain.slice(0, at))) continue;
+      }
+      const sign = this.patterns().sign.exec(plain.slice(Math.max(0, at - 12), at));
+      const first = this.readAmount(plain, at);
+      if (!first) {
+        at += this.match('number', plain, at)[0].length - 1;
+        continue;
+      }
+      first.isIndian = /lakh|lac|crore|thousand|लाख|करोड|हज/i.test(plain.slice(at, first.end));
+      let end = first.end;
+      let second = null;
+      let unclear = false;
+
+      const range = this.match('range', plain, end);
+      if (range) {
+        const from = end + range[0].length;
+        const nextSign = this.match('nextSign', plain, from);
+        const start = from + (nextSign ? nextSign[0].length : 0);
+        const next = /\d/.test(plain[start] || '') ? this.readAmount(plain, start) : null;
+        const isYear = next && !nextSign && !next.multiplier && /^(?:19|20)\d\d$/.test(String(next.number));
+        if (next && !isYear) {
+          if (!first.multiplier && next.multiplier) {
+            // "7.57 - 8.96 Lakh" and "1,882–1,943 crore" share their unit. "Rs. 40,000 to Rs. 75 lakh" does not:
+            // the second has its own sign and the first number is larger. Anything else is unclear.
+            const isSmaller = first.number < next.number;
+            if (isSmaller && !nextSign) {
+              first.multiplier = next.multiplier;
+              first.isIndian = /lakh|lac|crore|thousand|लाख|करोड|हज/i.test(plain.slice(start, next.end));
+              first.value = Math.round(first.number * next.multiplier * 100) / 100;
+            } else if (isSmaller || !nextSign || first.number < this.SMALLEST) {
+              unclear = true;
+            }
+          }
+          if (next.value > first.value || unclear) {
+            second = next;
+            second.isIndian = /lakh|lac|crore|thousand|लाख|करोड|हज/i.test(plain.slice(start, next.end));
+            end = next.end;
+          }
+        } else if (!next && nextSign) {
+          unclear = true;
+        }
+      }
+
+      const after = this.match('after', plain, end);
+      const isMoney = !!sign || !!after;
+      if (after && !after[0].includes(this.SEP)) end += after[0].length;
+      const started = sign ? at - sign[0].length : at;
+      at = end - 1;
+      if (!isMoney || unclear) continue;
+      // After "Rs 16,198 crore", a later "Rs 15,849" in the same text usually means crore too.
+      const sameText = croreAt >= 0 && !plain.slice(croreAt, started).includes(this.SEP);
+      if (!first.multiplier && !second && sameText && first.value < 1e5) continue;
+      if (first.multiplier >= 1e7) croreAt = end;
+      if (!this.needsWords(first) && !(second && this.needsWords(second))) continue;
+      // The page already explains the amount in its own brackets.
+      if (/^[\s\u0001]*\([^)]*(?:lakh|crore|thousand|hundred|rupee|लाख|करोड|हज)/iu.test(plain.slice(end, end + 80)))
+        continue;
+      const last = this.formatAmountInWords((second || first).value, vocab);
+      let words = last;
+      if (second) {
+        const from = this.formatAmountInWords(first.value, vocab);
+        words = from && last && `${from.replace(` ${vocab.rupees}`, '')} ${vocab.to} ${last}`;
+      }
+      if (words) found.push({ start: started, end, words });
+    }
+    return found;
+  },
+
+  /**
+   * Finds 10, 12 and 16 digit numbers that stand alone (phone, Aadhaar, card) and spaces their digits.
+   * Hashes, file names and web addresses are left alone.
+   */
+  findLongNumbers(text) {
+    const found = [];
+    for (const match of text.matchAll(/(?<![^\s([“"':\u0001])\d+(?=$|[\s)\]”"',;:!?\u0001]|\.(?:\s|$))/gu)) {
+      const raw = match[0];
+      if (![10, 12, 16].includes(raw.length)) continue;
+      if (this.patterns().sign.test(text.slice(Math.max(0, match.index - 12), match.index))) continue;
+      const isTollFree = /^1(?:800|860)/.test(raw) && raw.length === 10; // 1800 222 248
+      let words = raw.match(/\d{4}/g).join(' ');
+      if (raw.length === 10)
+        words = raw.replace(isTollFree ? /^(.{4})(.{3})/ : /^(.{5})/, isTollFree ? '$1 $2 ' : '$1 ');
+      found.push({ start: match.index, end: match.index + raw.length, words });
+    }
+    return found;
   }
 };
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shop</title>
+  </head>
+  <body>
+    <p>Big sale ends in <b id="clock">05:30:00</b></p>
+    <div id="dot" style="font-size: 60px; height: 90px">One</div>
+    <script>
+      let left = 5 * 3600 + 1800;
+      const two = (n) => String(n).padStart(2, '0');
+      setInterval(() => {
+        left -= 1;
+        const parts = [left / 3600, (left / 60) % 60, left % 60].map((n) => two(Math.floor(n)));
+        document.getElementById('clock').textContent = parts.join(':');
+      }, 1000);
+      const words = ['One', 'Two', 'Three', 'Four'];
+      let n = 0;
+      setInterval(() => (document.getElementById('dot').textContent = words[++n % 4]), 300);
+    </script>
+  </body>
+</html>

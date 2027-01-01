@@ -1,5 +1,5 @@
 /**
- * SUGAM - Take Your Time: timer detection, calm moment and form drafts (4.3)
+ * SUGAM - Countdown help, the "Take a break" screen and form drafts (4.3)
  * Methods are mixed into SugamEngine by content/content.js, so `this` is the engine.
  */
 
@@ -7,218 +7,295 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 
 SugamFeatures.takeYourTime = {
   /**
-   * 4.3 Take Your Time (Timer Freeze & Calm Button)
+   * Countdown help. Finds clocks that are really counting down, and explains them in plain words.
+   * A clock is covered with a still label without being asked: nobody under pressure looks for a button.
+   * A clear exam, booking or payment limit stays in view. The site's own time is never changed.
    */
   setupTimerDetection(options) {
-    this.teardownTimerDetection();
-
-    // Level 1: Detect visible timers
-    this.countdownInterval = setInterval(() => {
-      this.scanForTimers();
-    }, 1000);
-    this.scanForTimers();
-
-    // Form auto-save (non-sensitive fields only)
-    if (options.autoSaveForms && !isPageSensitive()) {
+    if (options.autoSaveForms && !this.draftsOn && !isPageSensitive()) {
+      this.draftsOn = true;
       this.setupFormAutoDraft();
     }
+    if (this.countdownInterval) return; // already watching
+    this.clocks = [];
+    this.clockReadings = new Map();
+    this.figures = new Map(); // prices and the like -> { text, changes }
+    this.clockScans = 0;
+    this.startClockScan();
+    this.scanForTimers();
+  },
 
-    // Level 2: Opt-in client-side timer pause for non-financial pages
-    if (options.level === 2 && !isPageSensitive()) {
-      this.injectLevel2TimerPause();
-    }
+  startClockScan() {
+    clearInterval(this.countdownInterval);
+    this.countdownInterval = setInterval(() => this.scanForTimers(), 1000);
+  },
+
+  /** Resolves once every visible clock has had time to show that it is counting down. */
+  async clocksReady() {
+    while (this.countdownInterval && this.clockScans < 5) await new Promise((resolve) => setTimeout(resolve, 300));
+  },
+
+  /** On bank pages, and while a password, OTP or card box is showing, SUGAM leaves clocks alone. */
+  mustLeaveClocksAlone() {
+    if (SensitiveDetector.isSensitiveDomain(window.location.hostname)) return true;
+    return [...document.querySelectorAll('input')].some((el) => isFieldSensitive(el) && el.checkVisibility());
   },
 
   scanForTimers() {
-    if (isPageSensitive()) return; // Never intervene on financial timers
-
-    const countdown = this.findCountdown();
-
-    if (!countdown) {
-      // The timer was removed from the page: do not leave a stale banner behind.
-      if (this.timerBannerElem) {
-        this.timerBannerElem.remove();
-        this.timerBannerElem = null;
-        this.timerBannerKey = null;
-      }
-      this.timerSourceElem = null;
+    this.clockScans++;
+    if (this.mustLeaveClocksAlone()) {
+      this.clocks.forEach((clock) => SugamCovers.remove(clock.element));
+      this.clocks = [];
+      this.renderClockNote();
       return;
     }
-
-    this.timerSourceElem = countdown.element;
-    if (this.timerBannerElem) {
-      this.updateTimerBanner(countdown);
-    } else {
-      this.renderTimerBanner(countdown);
+    if (!this.pageTimersCleared) {
+      this.rereadClocks();
+      this.findNewClocks();
     }
+    this.clocks.forEach((clock) => this.showClock(clock));
+    this.renderClockNote();
+  },
+
+  secondsLeft(clock) {
+    return clock.deadline === null ? null : Math.max(0, Math.round((clock.deadline - Date.now()) / 1000));
+  },
+
+  /** Sites reset, replace and remove their clocks, so every known clock is read again each second. */
+  rereadClocks() {
+    this.clocks = this.clocks.filter((clock) => {
+      const gone = !clock.element.isConnected || clock.element.getClientRects().length === 0;
+      const read = gone ? null : SugamTimerParse.parseClock(clock.element.textContent);
+      if (read) {
+        const deadline = Date.now() + read.totalSeconds * 1000;
+        if (clock.deadline === null || Math.abs(deadline - clock.deadline) > 1500) clock.deadline = deadline;
+        clock.misses = 0;
+        return true;
+      }
+      if (!gone && clock.deadline === null) return true; // a clock that could never be read
+      clock.misses = (clock.misses || 0) + 1;
+      if (!gone && clock.misses < 3) return true;
+      SugamCovers.remove(clock.element);
+      return false;
+    });
   },
 
   /**
-   * Finds the countdown on the page. Sites re-draw and reset their clocks, so the answer is looked up
-   * again on every scan. The element used last time is tried first, so the banner keeps following the
-   * same clock instead of jumping to another time-like text (for example a list of preset times).
+   * Looks for small groups of numbers that fall second by second, whatever the site calls them.
+   * Each number may sit in its own box, and the boxes may be drawn again every second, so the
+   * parents of each number are watched as well.
    */
-  findCountdown() {
-    const read = (el) => {
-      if (this.isMediaOrAdClock(el)) return null;
-      const parsed = SugamTimerParse.parse(el.textContent || '');
-      return parsed ? { ...parsed, element: el } : null;
-    };
-
-    if (this.timerSourceElem && this.timerSourceElem.isConnected) {
-      const same = read(this.timerSourceElem);
-      if (same) return same;
+  findNewClocks() {
+    const readings = new Map();
+    const figures = new Map();
+    let visited = 0;
+    for (const root of SugamStill.roots()) {
+      const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node && visited < 8000; node = walker.nextNode(), visited++) {
+        if (!/[\d\u0966-\u096f]/.test(node.nodeValue) || node.nodeValue.length > 60) continue;
+        let el = node.parentElement;
+        for (let depth = 0; el && depth < 5 && !readings.has(el); depth++, el = el.parentElement) {
+          if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(el.tagName)) break;
+          const text = el.textContent;
+          if (text.length > 120) break;
+          if (text.length < 40 && !figures.has(el) && SugamTimerParse.isFigure(text)) {
+            const old = this.figures.get(el);
+            figures.set(el, { text, changes: (old?.changes || 0) + (old && old.text !== text ? 1 : 0) });
+          }
+          const numbers = SugamTimerParse.numbers(text);
+          if (!numbers.length || numbers.length > 16) break;
+          const before = this.clockReadings.get(el) || [];
+          numbers.seconds = SugamTimerParse.parseClock(text)?.totalSeconds;
+          readings.set(el, [...before.slice(-4), numbers]);
+        }
+      }
     }
+    this.clockReadings = readings;
+    this.figures = figures;
 
-    const timerElems = document.querySelectorAll(
-      '[role="timer"], [class*="countdown" i], [id*="countdown" i], [class*="timer" i], [id*="timer" i], ' +
-        '[data-testid*="countdown" i], [data-testid*="timer" i], [aria-label*="countdown" i], [aria-label*="time left" i]'
+    // Keep the smallest elements that count down, then grow each one to its whole clock.
+    const falling = [...readings].filter(([, history]) => SugamTimerParse.isCountingDown(history)).map(([el]) => el);
+    const found = new Set();
+    for (const el of falling) {
+      if (falling.some((other) => other !== el && el.contains(other))) continue;
+      if (this.clocks.some((clock) => clock.element.contains(el) || el.contains(clock.element))) continue;
+      if (!el.checkVisibility({ visibilityProperty: true }) || this.isMediaOrAdClock(el)) continue;
+      found.add(this.wholeClock(el));
+    }
+    for (const el of found) {
+      if ([...found].some((other) => other !== el && other.contains(el))) continue;
+      const read = SugamTimerParse.parseClock(el.innerText) || SugamTimerParse.parseClock(el.textContent);
+      // A price drawn with one box per digit looks like a clock box by box, but not as a whole.
+      const whole = el.textContent;
+      if (SugamTimerParse.isFigure(whole) && (!read || SugamTimerParse.isOnlyClock(whole))) continue;
+      // A time of day ("13:02 IST") beside a falling price: the time itself must fall too.
+      const seconds = (readings.get(el) || []).map((numbers) => numbers.seconds);
+      if (read && seconds.length > 2 && seconds.every((value) => value >= seconds[0])) continue;
+      // One falling number alone ("3 left in stock", "resend in 20") is not a clock.
+      if (!read && SugamTimerParse.numbers(el.textContent).length < 4) continue;
+      this.clocks.push({
+        element: el,
+        deadline: read ? Date.now() + read.totalSeconds * 1000 : null,
+        kind: this.kindOfClock(el, read?.totalSeconds)
+      });
+    }
+  },
+
+  /** Numbers such as prices that the page keeps up to date. These are news, not movement. */
+  liveFigures() {
+    return [...(this.figures || [])].filter(([, figure]) => figure.changes >= 2).map(([el]) => el);
+  },
+
+  /** An old price that looks live could mislead someone, so on such a page no timer is ever cleared. */
+  mayShowLiveFigures() {
+    return (
+      [...(this.figures || [])].some(([, figure]) => figure.changes > 0) ||
+      /\b(sensex|nifty|live (market|prices?|rates?|scores?))\b/i.test(`${document.title} ${document.body.innerText}`)
     );
-    for (const el of timerElems) {
-      const found = read(el);
-      if (found) return found;
-    }
+  },
 
-    return this.findTickingClock(read);
+  /** Grows from one falling number to the box that holds the clock and nothing else. */
+  wholeClock(el) {
+    let whole = el;
+    for (let p = el.parentElement, n = 0; p && p !== document.body && n < 8; p = p.parentElement, n++) {
+      const text = p.innerText || '';
+      if (text.length > 160 || !SugamTimerParse.isOnlyClock(text)) break;
+      whole = p;
+    }
+    return whole;
   },
 
   /** Video players and ads count down too ("Advertisement: 0:14", "Skip in 0:05"): never a deadline. */
   isMediaOrAdClock(el) {
-    if (/advert|sponsor|\bads?\b|skip/i.test(el.textContent || '')) return true;
-    return !!el.closest(
-      'video, audio, [class*="player" i], [id*="player" i], [class*="vjs-" i], [class*="jw-" i], ' +
-        '[class*="ad-" i], [id*="ad-" i], [class*="ads" i], [id*="ads" i], [class*="advert" i], [id*="advert" i]'
-    );
-  },
-
-  /**
-   * Many sites name their clock something else ("lbl-time", "deal-clock"...). As a last resort, look at
-   * every short piece of text that reads like a clock, and accept one only after seeing it count down
-   * between two scans. A fixed time such as "5:00 PM" or a list of preset times never counts down.
-   */
-  findTickingClock(read) {
-    const previous = this._clockReadings || new WeakMap();
-    const next = new WeakMap();
-    const seen = new Set();
-    let ticking = null;
-
-    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, {
-      acceptNode: (node) => (/\d/.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
-    });
-    let visited = 0;
-    for (let node = walker.nextNode(); node && visited < 3000; node = walker.nextNode(), visited++) {
-      // The clock may be split over a few boxes, so try the text's element and up to three parents.
-      let el = node.parentElement;
-      for (let depth = 0; el && depth < 4; depth++, el = el.parentElement) {
-        if (seen.has(el)) break;
-        seen.add(el);
-        const text = el.textContent || '';
-        if (text.length > 80) break;
-        if (this.isMediaOrAdClock(el)) break;
-        const found = read(el);
-        if (!found) continue;
-        next.set(el, found.totalSeconds);
-        const before = previous.get(el);
-        if (!ticking && before !== undefined && found.totalSeconds < before && before - found.totalSeconds <= 5) {
-          ticking = found;
-        }
-      }
+    for (let p = el, n = 0; p && n < 3; p = p.parentElement, n++) {
+      const text = p.textContent || '';
+      if (text.length < 80 && /advert|sponsor|\bads?\b|\bskip\b/i.test(text)) return true;
     }
-    this._clockReadings = next;
-    return ticking;
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      const names = `${p.getAttribute('class') || ''} ${p.id}`;
+      if (/(^|[\s_-])(ads?|advert\w*|sponsored|vjs|jw)([\s_-]|$)|video-?player|player-?control/i.test(names))
+        return true;
+    }
+    return false;
   },
 
-  /** Keeps the banner text in step with the clock on the page. Only touches the DOM when the wording changes. */
-  updateTimerBanner(countdown) {
-    const timeLeft = SugamTimerParse.describe(countdown);
-    const key = timeLeft.key + JSON.stringify(timeLeft.values);
-    if (key === this.timerBannerKey) return;
-    const textElem = this.timerBannerElem.querySelector('#sugam-timer-text');
-    if (textElem) textElem.innerHTML = t(timeLeft.key, timeLeft.values);
-    this.timerBannerKey = key;
-  },
-
-  renderTimerBanner(countdown) {
-    const shadow = this.ensureShadowHost();
-    const timeLeft = SugamTimerParse.describe(countdown);
-    const banner = document.createElement('div');
-    banner.className = 'sugam-timer-banner pointer-all';
-    banner.innerHTML = `
-      <style>
-        .sugam-timer-banner {
-          position: fixed;
-          top: 16px;
-          right: 16px;
-          background-color: #FAF8F5;
-          color: #29252D;
-          border: 2px solid #59366E;
-          border-radius: 12px;
-          padding: 14px 18px;
-          box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-          max-width: 320px;
-          z-index: 2147483645;
-          font-size: 14px;
-          line-height: 1.5;
-        }
-        .sugam-tb-title { font-weight: 700; color: #59366E; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-        .sugam-tb-btn {
-          margin-top: 8px;
-          background-color: #59366E;
-          color: #FAF8F5;
-          border: none;
-          padding: 6px 14px;
-          border-radius: 6px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-      </style>
-      <div class="sugam-tb-title">
-        <span>⏳</span> ${t('tileTimer')}
-      </div>
-      <div id="sugam-timer-text">${t(timeLeft.key, timeLeft.values)}</div>
-      <button class="sugam-tb-btn" id="sugam-calm-btn">${t('iNeedAMoment')}</button>
-    `;
-
-    shadow.appendChild(banner);
-    this.timerBannerElem = banner;
-    this.timerBannerKey = timeLeft.key + JSON.stringify(timeLeft.values);
-
-    banner.querySelector('#sugam-calm-btn').addEventListener('click', () => {
-      this.triggerCalmMoment();
+  /** 'real', 'sale', 'event' or 'unsure'. Real signs always win. */
+  kindOfClock(el, secondsLeft) {
+    let around = el;
+    while (around.parentElement && around.parentElement !== document.body) {
+      if (around.parentElement.textContent.length > 400) break;
+      around = around.parentElement;
+    }
+    const nearby = `${around.innerText || ''} ${around.previousElementSibling?.innerText?.slice(-120) || ''}`;
+    const fields = [...document.querySelectorAll('input, select, textarea')].filter(
+      (f) => !/^(hidden|submit|button|search|checkbox|radio|reset|image)$/.test(f.type) && f.checkVisibility()
+    );
+    return SugamTimerParse.kindOf({
+      nearby,
+      page: `${document.title} ${window.location.pathname}`,
+      host: window.location.hostname,
+      longForm: fields.length >= 5,
+      secondsLeft
     });
   },
 
-  injectLevel2TimerPause() {
-    try {
-      const script = document.createElement('script');
-      script.src = chrome.runtime.getURL('content/timer-pause-mainworld.js');
-      script.id = 'sugam-timer-script';
-      (document.head || document.documentElement).appendChild(script);
-      window.postMessage({ source: 'SUGAM_CONTENT_SCRIPT', action: 'PAUSE_TIMERS' }, '*');
-    } catch (e) {
-      console.warn('Main world pause failed', e);
+  /** Covers or uncovers one clock, as its kind says. */
+  showClock(clock) {
+    const left = this.secondsLeft(clock);
+    let cover = clock.kind !== 'real' && left !== 0;
+    if (this.putBack.clocks) cover = false; // the person asked to see the site's own clocks
+    // It may be a real limit after all, so near its end the person must see the site's own clock.
+    if (clock.kind === 'unsure' && (left === null || left <= 120)) cover = false;
+    if (!cover) {
+      SugamCovers.remove(clock.element);
+      return;
+    }
+    const size = clock.element.getBoundingClientRect();
+    SugamCovers.add(clock.element, this.clockLabel(clock), {
+      small: size.height < 48 || size.width < 150,
+      onShow: () => this.putBackPart('clocks')
+    });
+  },
+
+  /** The label in the clock's place always tells the time left: SUGAM hides the ticking, never the time. */
+  clockLabel(clock) {
+    if (clock.deadline === null) return t('clockCovered');
+    const { key, values } = SugamTimerParse.describe(this.secondsLeft(clock));
+    return t(`${key}Short`, values);
+  },
+
+  dayWords(time) {
+    const day = new Date(time);
+    const days = Math.round((new Date(time).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+    if (days === 0) return t('dayToday');
+    if (days === 1) return t('dayTomorrow');
+    const locale = SugamI18n.currentLang === 'hi' ? 'hi-IN' : 'en-IN';
+    const date = day.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: days > 300 ? 'numeric' : undefined
+    });
+    return t('dayOn', { date });
+  },
+
+  timeLeftWords(clock) {
+    const { key, values } = SugamTimerParse.describe(this.secondsLeft(clock));
+    return t(key, values);
+  },
+
+  /** One note for the page. A real limit matters most. It changes only when its words change. */
+  renderClockNote() {
+    const order = ['real', 'unsure', 'sale', 'event'];
+    const clock = [...this.clocks].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
+    if (!clock || this.putBack.clocks) {
+      this.removeNote('clocks');
+      return;
+    }
+    const left = this.secondsLeft(clock);
+    const covered = SugamCovers.has(clock.element);
+    const time = left === null ? '' : left === 0 ? t('timerEnded') : this.timeLeftWords(clock);
+    const words = [];
+    if (left === null && covered) words.push(t('clockUnreadNote'));
+    if (left && clock.kind === 'sale') words.push(t('clockSaleNote', { day: this.dayWords(clock.deadline) }));
+    if (left && clock.kind === 'event') words.push(t('clockEventNote', { day: this.dayWords(clock.deadline) }));
+    if (left && covered) words.push(t('clockOnlyTicking'));
+    if (left && covered && clock.kind === 'unsure') words.push(t('clockUnsureNote'));
+    if (left !== 0 && (clock.kind === 'real' || (clock.kind === 'unsure' && !covered))) words.push(t('clockRealNote'));
+
+    const isNew = !this.shadowRoot?.querySelector('#sugam-note-clocks');
+    const card = this.ensureNote('clocks');
+    card.classList.toggle('nothing-to-put-back', !this.clocks.some((one) => SugamCovers.has(one.element)));
+    const key = `${SugamI18n.currentLang}|${time}|${words.join(' ')}|${covered}`;
+    if (card.dataset.key === key) return;
+    card.dataset.key = key;
+    card.querySelector('.sugam-note-head span').textContent = t('clockTitle');
+    card.querySelector('button').setAttribute('aria-label', t(covered ? 'clockShow' : 'close'));
+    const note = card.querySelector('.sugam-note-words');
+    note.className = 'sugam-note-words sugam-timer-banner';
+    note.innerHTML = '<strong></strong> <span></span>';
+    note.querySelector('strong').textContent = time;
+    note.querySelector('span').textContent = words.join(' ');
+    if (isNew) this.shrinkSoon(card);
+
+    // A screen reader is told when the clock is found, and then only at a few useful moments.
+    const moment = left === null ? 'found' : [60, 120, 300, 600, 900, 1800, 3600].find((s) => left <= s) || 'found';
+    if (moment !== this.clockMoment) {
+      this.clockMoment = moment;
+      this.announceToScreenReader(note.textContent.trim());
     }
   },
 
   teardownTimerDetection() {
-    if (this.countdownInterval) {
-      clearInterval(this.countdownInterval);
-      this.countdownInterval = null;
-    }
-    if (this.timerBannerElem) {
-      this.timerBannerElem.remove();
-      this.timerBannerElem = null;
-    }
-    this.timerBannerKey = null;
-    this.timerSourceElem = null;
-    this._clockReadings = null;
-    window.postMessage({ source: 'SUGAM_CONTENT_SCRIPT', action: 'RESTORE_NATIVE_TIMERS' }, '*');
-    const script = document.getElementById('sugam-timer-script');
-    if (script) script.remove();
+    clearInterval(this.countdownInterval);
+    this.countdownInterval = null;
+    (this.clocks || []).forEach((clock) => SugamCovers.remove(clock.element));
+    this.clocks = [];
+    this.removeNote('clocks');
+    this.clockMoment = null;
   },
 
   /**
-   * Calm Moment: "I need a moment" full-page reassurance
+   * "Take a break": a quiet full-page screen
    */
   triggerCalmMoment() {
     if (this.calmOverlayElem && this.calmOverlayElem.isConnected) return;
@@ -245,57 +322,57 @@ SugamFeatures.takeYourTime = {
           left: 0;
           width: 100vw;
           height: 100vh;
-          background: rgba(41, 37, 45, 0.88);
+          background: rgba(30, 30, 30, 0.88);
           backdrop-filter: blur(8px);
           z-index: 2147483647;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #FAF8F5;
+          color: #FAF9F6;
           padding: 24px;
           pointer-events: auto;
         }
         .sugam-calm-card {
-          background: #FAF8F5;
-          color: #29252D;
+          background: #FAF9F6;
+          color: #1E1E1E;
           border-radius: 20px;
           padding: 36px 32px;
           max-width: 520px;
           width: 100%;
           text-align: center;
           box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-          border: 3px solid #59366E;
+          border: 3px solid #1E5A3E;
         }
         .sugam-calm-title {
           font-size: 26px;
           font-weight: 800;
-          color: #59366E;
+          color: #1E5A3E;
           margin-bottom: 8px;
         }
         .sugam-calm-sub {
           font-size: 18px;
           margin-bottom: 24px;
           line-height: 1.5;
-          color: #29252D;
+          color: #1E1E1E;
         }
         .sugam-breathing-circle {
           width: 120px;
           height: 120px;
           border-radius: 50%;
-          background: #E7DDF0;
-          border: 4px solid #59366E;
+          background: #AECAB8;
+          border: 4px solid #1E5A3E;
           margin: 0 auto 20px auto;
           display: flex;
           align-items: center;
           justify-content: center;
           font-size: 16px;
           font-weight: 700;
-          color: #59366E;
+          color: #1E5A3E;
           animation: sugamBreathe 8s ease-in-out infinite;
         }
         @keyframes sugamBreathe {
           0%, 100% { transform: scale(0.9); }
-          50% { transform: scale(1.15); background: #F3EDF7; }
+          50% { transform: scale(1.15); background: #EAF3ED; }
         }
         @media (prefers-reduced-motion: reduce) {
           .sugam-breathing-circle { animation: none !important; }
@@ -307,8 +384,8 @@ SugamFeatures.takeYourTime = {
           margin-top: 24px;
         }
         .sugam-btn-primary {
-          background: #59366E;
-          color: #FAF8F5;
+          background: #1E5A3E;
+          color: #FAF9F6;
           border: none;
           padding: 14px 20px;
           border-radius: 12px;
@@ -318,9 +395,9 @@ SugamFeatures.takeYourTime = {
           min-height: 48px;
         }
         .sugam-btn-secondary {
-          background: #E7DDF0;
-          color: #59366E;
-          border: 2px solid #59366E;
+          background: #EAF3ED;
+          color: #1E5A3E;
+          border: 2px solid #1E5A3E;
           padding: 12px 20px;
           border-radius: 12px;
           font-size: 16px;
@@ -329,7 +406,7 @@ SugamFeatures.takeYourTime = {
           min-height: 48px;
         }
         .sugam-btn-primary:focus-visible, .sugam-btn-secondary:focus-visible {
-          outline: 3px solid #59366E;
+          outline: 3px solid #1E5A3E;
           outline-offset: 3px;
         }
       </style>

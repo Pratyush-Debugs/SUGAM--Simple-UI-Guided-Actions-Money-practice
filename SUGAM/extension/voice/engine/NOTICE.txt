@@ -1,0 +1,4 @@
+Speech engine: vosk-browser 0.0.8 (Apache License 2.0), https://github.com/ccoreilly/vosk-browser
+Changed for SUGAM: three helpers that created code from text were replaced, so that it runs under
+the security rules of a browser extension.
+Hindi model: vosk-model-small-hi-0.22 (Apache License 2.0), https://alphacephei.com/vosk/models

@@ -51,7 +51,9 @@ test('Form Wizard fills the form but never submits it or touches private fields'
   );
 
   // Walk every question. Private fields show a notice and no input box.
-  for (const name of fieldNames) {
+  for (const [i, name] of fieldNames.entries()) {
+    // Wait for the step to advance: choosing a select option pauses briefly while the page settles.
+    await expect(page.locator('#sugam-wz-step-num')).toHaveText(`Step ${i + 1} of ${fieldNames.length}`);
     const field = page.locator('#sugam-curr-field');
 
     if (await field.count()) {
