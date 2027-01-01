@@ -351,7 +351,7 @@ SugamFeatures.explainWord = {
       listenBtn.textContent = `🔊 ${t('ewListen')}`;
       listenBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        this._speakWordExplanation(data, targetLang);
+        this._speakWordExplanation(data, targetLang, listenBtn);
       });
 
       const sourceNote = document.createElement('span');
@@ -393,33 +393,18 @@ SugamFeatures.explainWord = {
     card.style.top = `${Math.round(top)}px`;
   },
 
-  _speakWordExplanation(data, targetLang) {
-    if (typeof window.speechSynthesis === 'undefined') return;
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-    }
-    const textToSpeak = data.notFound ? data.word : `${data.word}. ${data.meaning}`;
-    const cleanSpeech = textToSpeak.replace(/₹\s*(\d[\d,]*)/g, '$1 rupees');
-    const utterance = new SpeechSynthesisUtterance(cleanSpeech);
-    utterance.rate = this.settings?.readAloud?.rate || 0.9;
-    utterance.pitch = this.settings?.readAloud?.pitch || 1.0;
-    if (targetLang === 'hi') utterance.lang = 'hi-IN';
-    else if (targetLang === 'or') utterance.lang = 'or-IN';
-    else utterance.lang = 'en-IN';
+  async _speakWordExplanation(data, lang, button) {
+    const { rate, pitch } = this.settings?.readAloud || {};
     this._explainSpeaking = true;
-    utterance.onend = () => {
-      this._explainSpeaking = false;
-    };
-    utterance.onerror = () => {
-      this._explainSpeaking = false;
-    };
-    window.speechSynthesis.speak(utterance);
+    const text = data.notFound ? data.word : `${data.word}.\n${data.meaning}`;
+    await SugamSpeech.say(text, { lang, button, rate, pitch });
+    this._explainSpeaking = false;
   },
 
   dismissWordExplanation() {
     this._explainRequestId = (this._explainRequestId || 0) + 1;
-    if (this._explainSpeaking && typeof window.speechSynthesis !== 'undefined') {
-      window.speechSynthesis.cancel();
+    if (this._explainSpeaking) {
+      SugamSpeech.stop();
       this._explainSpeaking = false;
     }
     if (this.explainCardElem) {

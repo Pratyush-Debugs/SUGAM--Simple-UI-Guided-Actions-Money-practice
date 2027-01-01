@@ -169,17 +169,10 @@ html.sugam-hide-popups .sugam-hidden-distraction {
   font-weight: 700 !important;
 }
 
-/* Read Aloud active word / sentence highlight */
-.sugam-speech-sentence-highlight {
-  background-color: rgba(231, 221, 240, 0.7) !important; /* Pale lavender */
-  border-radius: 4px !important;
-  transition: background-color 0.15s ease !important;
-}
-.sugam-speech-word-highlight {
-  background-color: #59366e !important;
-  color: #ffffff !important;
-  border-radius: 2px !important;
-  padding: 0 2px !important;
+/* Read Aloud: the sentence being read */
+::highlight(sugam-reading) {
+  background-color: #ffe9a8;
+  color: #29252d;
 }
 
 /* Theme presets */

@@ -62,14 +62,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // TTS for Coach, in the chosen language
   btnListenCoach.addEventListener('click', () => {
     if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
+      SugamSpeech.stop();
       return;
     }
-    const clean = coachTextElem.innerText.replace(/₹\s*([\d,]+)/g, (m, amount) => t('upiRupees', { amount }));
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = SPEECH_LANG[lang] || 'en-IN';
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+    SugamSpeech.say(coachTextElem.innerText, { lang: SPEECH_LANG[lang], button: btnListenCoach });
   });
 
   // Reset demo balance

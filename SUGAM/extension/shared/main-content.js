@@ -3,144 +3,230 @@
  * Finds the text a person actually came to read on a page (the article, the body of a form page)
  * and leaves out everything around it: site title, menus, toolbars, tabs, side boxes, footers,
  * cookie banners, edit links and reference numbers. Read Aloud and the Easy cards both use it.
+ *
+ * The page is read once, from top to bottom, into blocks: a paragraph, a heading, a table row or the
+ * loose text of a <div>. Then the part of the page that holds the main text is chosen.
  * Takes the document as a parameter so it can be unit-tested.
  */
 
 const SugamMainContent = {
   // Never part of the main text, wherever they sit.
   SKIP:
-    'nav, aside, footer, form, button, select, textarea, input, script, style, noscript, template, svg, iframe, canvas, audio, video, dialog, ' +
+    'nav, aside, footer, button, select, textarea, input, script, style, noscript, template, svg, iframe, canvas, audio, video, dialog, ' +
     '[hidden], [aria-hidden="true"], [role="navigation"], [role="banner"], [role="complementary"], [role="contentinfo"], ' +
     '[role="search"], [role="toolbar"], [role="menu"], [role="menubar"], [role="dialog"], #sugam-root, ' +
     'sup.reference, .mw-editsection, .mw-jump-link, .reflist, .references, .navbox, .infobox, .hatnote, .toc, #toc, .catlinks, .printfooter, .noprint',
 
   // Class or id names (split at - and _) that mark page furniture.
   FURNITURE:
-    /(^|[-_])(nav|navbar|navigation|menu|breadcrumbs?|sidebar|footer|cookie|consent|banner|advert|adsbygoogle|promo|share|social|related|toolbar|pagination|skip|toc|navbox|hatnote|editsection|reflist|references?|catlinks|printfooter|noprint|portlet)([-_]|$)/i,
+    /(^|[-_])(nav|navbar|navigation|menu|breadcrumbs?|sidebar|footer|banner|advert|ads?|adsbygoogle|promo|share|social|related|comments|modal|popup|toolbar|pagination|skip|toc|navbox|hatnote|editsection|reflist|references?|catlinks|printfooter|noprint)([-_]|$)/i,
+  CONSENT: /cookie|consent|gdpr/i,
 
   // Where the main text usually lives, most specific first.
   SPECIFIC:
     '#mw-content-text, .post-content, .entry-content, .article-body, .article-content, #article-body, #main-content, article',
   GENERAL: 'main, [role="main"], #content, .content',
 
-  BLOCKS: 'p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, figcaption',
-
-  isFurniture(el) {
-    const names = [...el.classList, el.id].filter(Boolean);
-    return names.some((name) => SugamMainContent.FURNITURE.test(name));
-  },
+  HEADINGS: 'h1, h2, h3, h4, h5, h6',
+  ROW_LENGTH: 300,
 
   /** A page-level <header> (site title and menus) is skipped; the header of an article is not. */
   isPageHeader(el) {
     return el.matches('header') && !el.closest('article, main, [role="main"]');
   },
 
-  /** Is `el` part of the main text: not skipped itself, nor inside something that is, up to `root`? */
-  isContent(el, root, cache) {
-    if (cache.has(el)) return cache.get(el);
-    let result = true;
-    if (el.matches(SugamMainContent.SKIP) || SugamMainContent.isPageHeader(el)) result = false;
-    else if (el !== root && SugamMainContent.isFurniture(el)) result = false;
-    else if (SugamMainContent.isHidden(el)) result = false;
-    else if (el !== root && el.parentElement) result = SugamMainContent.isContent(el.parentElement, root, cache);
-    cache.set(el, result);
-    return result;
-  },
-
-  isHidden(el) {
-    try {
-      const style = el.ownerDocument.defaultView.getComputedStyle(el);
-      return style.display === 'none' || style.visibility === 'hidden';
-    } catch {
-      return false;
-    }
-  },
-
-  /** The words in a block, without the parts that are not content (reference numbers, edit links). */
-  textOf(block, root, cache) {
-    const doc = block.ownerDocument;
-    const walker = doc.createTreeWalker(block, 4 /* SHOW_TEXT */);
-    let text = '';
-    let linkText = 0;
+  textLength(el) {
+    let length = 0;
+    const walker = el.ownerDocument.createTreeWalker(el, 4 /* SHOW_TEXT */);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!parent || !SugamMainContent.isContent(parent, root, cache)) continue;
-      text += node.nodeValue;
-      if (parent.closest('a')) linkText += node.nodeValue.trim().length;
+      if (!/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(node.parentElement?.tagName))
+        length += node.nodeValue.trim().length;
     }
-    text = text.replace(/\s+/g, ' ').trim();
-    return { text, linkText };
+    return length;
   },
 
-  /** The blocks of text under `root`, in reading order. */
-  blocksOf(root) {
-    const cache = new Map();
+  /** Some sites put the whole page in one <form>, or name its wrapper "has-sidebar". */
+  holdsPage(el) {
+    if (el.querySelector('main, [role="main"]')) return true;
+    const share = SugamMainContent.textLength(el) / SugamMainContent.textLength(el.ownerDocument.body);
+    return share > (el.querySelector('h1') ? 0.2 : 0.5);
+  },
+
+  /** Is this element, with everything in it, left out? */
+  isLeftOut(el, style) {
+    // A question of an FAQ is often a button inside a heading.
+    if (el.matches('button') && el.closest(SugamMainContent.HEADINGS)) return false;
+    if (el.matches(SugamMainContent.SKIP) || SugamMainContent.isPageHeader(el)) return true;
+    if (SugamMainContent.isHidden(el, style)) return true;
+    const names = [...el.classList, el.id].filter(Boolean);
+    if (names.some((name) => SugamMainContent.CONSENT.test(name))) return !SugamMainContent.holdsPage(el);
+    const isAside =
+      el.matches('form') ||
+      style?.position === 'fixed' || // pop-ups and bars that float over the page
+      // The open tab of a page may be called "menu_0".
+      (!el.matches('.tab-pane, [role="tabpanel"]') && names.some((name) => SugamMainContent.FURNITURE.test(name)));
+    return isAside && el !== el.ownerDocument.body && !SugamMainContent.holdsPage(el);
+  },
+
+  isHidden(el, style) {
+    if (el.parentElement?.matches('details:not([open])') && !el.matches('summary')) return true;
+    if (!style) return false;
+    if (style.display === 'none' || style.visibility === 'hidden') return true;
+    // Text only for screen readers: one pixel large, cut to nothing or far off the screen.
+    const clips = style.overflow !== 'visible' && style.overflow !== '';
+    if (clips && (parseFloat(style.height) <= 1 || parseFloat(style.width) <= 1)) return true;
+    if (!/absolute|fixed/.test(style.position)) return false;
+    return style.opacity === '0' || parseFloat(style.left) < -900 || parseFloat(style.top) < -900;
+  },
+
+  styleOf(el) {
+    try {
+      return el.ownerDocument.defaultView.getComputedStyle(el);
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * All the blocks of text on the page, in reading order: { el, text, at }.
+   * at[i] is the place in the page ([text node, offset]) of the character text[i], so it can be marked.
+   */
+  readPage(doc) {
     const blocks = [];
-    for (const block of root.querySelectorAll(SugamMainContent.BLOCKS)) {
-      if (!SugamMainContent.isContent(block, root, cache)) continue;
-      // Take the smallest blocks, so a list item holding a paragraph is not read twice.
-      if (block.querySelector(SugamMainContent.BLOCKS)) continue;
-      const { text, linkText } = SugamMainContent.textOf(block, root, cache);
-      if (text.length < 2) continue;
-      // A line that is nearly all links is a menu, not something to read.
-      if (linkText / text.length > 0.8) continue;
-      blocks.push({ el: block, text });
-    }
-    return blocks;
+    let block = null;
+    const trimEnd = () => {
+      if (!block?.text.endsWith(' ')) return;
+      block.text = block.text.slice(0, -1);
+      block.at.pop();
+    };
+    const finish = () => {
+      trimEnd();
+      if (block) {
+        if (block.text.length > 1 && /[\p{L}\p{N}]/u.test(block.text)) blocks.push(block);
+      }
+      block = null;
+    };
+    const gap = (mark = ' ') => {
+      if (mark !== ' ') trimEnd();
+      if (!block?.text || block.text.endsWith(' ')) return;
+      for (const char of mark) {
+        block.text += char;
+        block.at.push(null);
+      }
+    };
+    const addText = (node, owner, link) => {
+      if (!block) {
+        if (!node.data.trim()) return;
+        block = { el: owner, text: '', at: [], linkText: 0, links: new Set() };
+      }
+      for (let i = 0; i < node.data.length; i++) {
+        const isSpace = /\s/.test(node.data[i]);
+        if (isSpace && (!block.text || block.text.endsWith(' '))) continue;
+        block.text += isSpace ? ' ' : node.data[i];
+        block.at.push([node, i]);
+        if (link) block.linkText += 1;
+      }
+      if (link && node.data.trim()) block.links.add(link);
+    };
+    const visit = (el, owner, link, inRow) => {
+      const style = el === doc.body ? null : SugamMainContent.styleOf(el);
+      if (el !== doc.body && SugamMainContent.isLeftOut(el, style)) return;
+      if (el.matches('br')) return gap();
+      if (el.matches('a')) link = el;
+      const display = style?.display || 'block';
+      const isInline = inRow || /^(inline|contents|ruby)/.test(display);
+      const isRow =
+        !inRow &&
+        el.matches('tr') &&
+        !el.querySelector('table, ul, ol') &&
+        el.textContent.trim().length < SugamMainContent.ROW_LENGTH;
+      if (!isInline) {
+        finish();
+        owner = el;
+      }
+      const isApart = isInline && !/^(inline|contents)$/.test(display);
+      if (isApart) gap(inRow && el.matches('td, th') ? ', ' : ' ');
+      for (const child of el.childNodes) {
+        if (child.nodeType === 3) addText(child, owner, link);
+        else if (child.nodeType === 1) visit(child, owner, link, inRow || isRow);
+      }
+      if (isApart) gap();
+      if (!isInline) finish();
+    };
+    visit(doc.body, doc.body, null, false);
+    finish();
+    return SugamMainContent.withoutMenus(blocks);
   },
 
-  weight(root) {
-    return SugamMainContent.blocksOf(root).reduce((sum, block) => sum + block.text.length, 0);
+  /** Leaves out lines that are only links (menus, "Read more") and labels that come again and again. */
+  withoutMenus(blocks) {
+    const isLinks = blocks.map((block) => block.linkText / block.text.length > 0.8 && !block.el.closest('h1'));
+    const times = new Map();
+    for (const { text } of blocks) times.set(text, (times.get(text) || 0) + 1);
+    return blocks.filter(({ text, links, el }, i) => {
+      if (text.length < 30 && times.get(text) > 2 && !el.matches('tr')) return false;
+      if (!isLinks[i]) return true;
+      // One sentence may be a link; several together are a menu.
+      return links.size === 1 && text.length >= 30 && !isLinks[i - 1] && !isLinks[i + 1];
+    });
   },
 
   /** Picks the element that holds the main text. */
-  pickContainer(doc) {
+  pickContainer(doc, blocks = SugamMainContent.readPage(doc)) {
+    const weights = new Map();
+    const counts = new Map();
+    for (const { el, text } of blocks) {
+      for (let up = el; up; up = up.parentElement) {
+        weights.set(up, (weights.get(up) || 0) + text.length);
+        counts.set(up, (counts.get(up) || 0) + 1);
+      }
+    }
+    const weight = (el) => weights.get(el) || 0;
     const best = (selector) => {
       let top = null;
-      let topWeight = 150; // too little text to be the main text
-      for (const el of doc.querySelectorAll(selector)) {
-        if (SugamMainContent.isPageHeader(el) || el.closest(SugamMainContent.SKIP)) continue;
-        const weight = SugamMainContent.weight(el);
-        if (weight > topWeight) {
-          top = el;
-          topWeight = weight;
-        }
-      }
-      return top && { el: top, weight: topWeight };
+      // Less than 150 letters is too little to be the main text.
+      for (const el of doc.querySelectorAll(selector)) if (weight(el) > Math.max(150, weight(top))) top = el;
+      return top;
     };
 
-    let found = best(SugamMainContent.GENERAL) || best(SugamMainContent.SPECIFIC);
-    if (found) {
-      // Narrow down to the article itself when it holds most of the text (drops titles and tabs).
-      const inner = best(SugamMainContent.SPECIFIC);
-      if (inner && found.el.contains(inner.el) && inner.weight >= found.weight * 0.6) found = inner;
-      return found.el;
+    // The smallest element that still holds most of the text.
+    let bulk = doc.body;
+    for (let next = bulk; next;) {
+      bulk = next;
+      next = [...bulk.children].find((child) => counts.get(child) > 1 && weight(child) > weight(bulk) * 0.6);
     }
 
-    // No obvious container: use the parent of the longest run of paragraphs.
-    const sums = new Map();
-    for (const p of doc.querySelectorAll('p')) {
-      if (!p.parentElement || p.closest(SugamMainContent.SKIP) || p.textContent.trim().length < 60) continue;
-      sums.set(p.parentElement, (sums.get(p.parentElement) || 0) + p.textContent.length);
+    let found = best(SugamMainContent.GENERAL) || best(SugamMainContent.SPECIFIC);
+    if (!found) return bulk;
+    // Narrow down to the article itself when it holds most of the text (drops titles and tabs).
+    const inner = best(SugamMainContent.SPECIFIC);
+    if (inner && found.contains(inner) && weight(inner) >= weight(found) * 0.6) found = inner;
+    // A box called "content" that holds only a small part of the page is not the main text.
+    return weight(found) < weight(bulk) * 0.25 ? bulk : found;
+  },
+
+  /** The blocks of the main text. The title of the page comes first, also when it stands outside. */
+  blocks(doc) {
+    const all = SugamMainContent.readPage(doc);
+    const root = SugamMainContent.pickContainer(doc, all);
+    const main = all.filter(({ el }) => root.contains(el));
+    if (!main.length) return all;
+    if (!main.some(({ el }) => el.closest('h1'))) {
+      const before = all.slice(0, all.indexOf(main[0])).filter(({ el }) => el.closest('h1'));
+      if (before.length) main.unshift(before.at(-1));
     }
-    let top = null;
-    for (const [parent, sum] of sums) if (!top || sum > sums.get(top)) top = parent;
-    return top || doc.body;
+    return main;
   },
 
   /** The main text of the page, one block per line. */
   extract(doc, { maxChars = 10000 } = {}) {
-    const root = SugamMainContent.pickContainer(doc);
-    const lines = [];
-    let length = 0;
-    for (const block of SugamMainContent.blocksOf(root)) {
-      lines.push(block.text);
-      length += block.text.length + 2;
-      if (length >= maxChars) break;
+    let text = '';
+    for (const block of SugamMainContent.blocks(doc)) {
+      const next = text ? `${text}\n\n${block.text}` : block.text;
+      if (next.length > maxChars) return text || next.slice(0, maxChars);
+      text = next;
     }
-    // Pages with no real paragraphs (a table, a few buttons): fall back to what is on screen.
-    const text = lines.join('\n\n');
-    return (text.length >= 20 ? text : root.innerText || root.textContent || '').slice(0, maxChars);
+    return text;
   }
 };
 

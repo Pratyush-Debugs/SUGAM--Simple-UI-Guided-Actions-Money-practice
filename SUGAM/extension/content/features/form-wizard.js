@@ -206,7 +206,14 @@ SugamFeatures.formWizard = {
     if (this.wizardModalElem) {
       this.wizardModalElem.remove();
       this.wizardModalElem = null;
+      this.stopQuestion();
     }
+  },
+
+  /** Ends the voice that reads a question (an option of the Form Wizard). */
+  stopQuestion() {
+    if (this.spokenQuestion) SugamSpeech.stop();
+    this.spokenQuestion = null;
   },
 
   /** A small card near the top of the page, instead of a harsh alert. */
@@ -264,6 +271,7 @@ SugamFeatures.formWizard = {
 
     const close = () => {
       container.remove();
+      this.stopQuestion();
       if (this.wizardModalElem === container) this.wizardModalElem = null;
     };
     const isOpen = () => this.wizardModalElem === container && container.isConnected;
@@ -890,6 +898,12 @@ SugamFeatures.formWizard = {
 
       if (micBtn && currentInput) {
         micBtn.addEventListener('click', () => startDictation(currentInput, micBtn));
+      }
+
+      if (this.settings.formWizard?.speakQuestions && this.spokenQuestion !== q.label) {
+        this.spokenQuestion = q.label; // the same question can be drawn again
+        const { rate, pitch } = this.settings.readAloud || {};
+        SugamSpeech.say(q.label, { lang: document.documentElement.lang, rate, pitch });
       }
 
       if (currentInput) {

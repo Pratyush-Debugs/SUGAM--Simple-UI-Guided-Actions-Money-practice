@@ -74,11 +74,8 @@ const SUGAM_DEFAULT_SETTINGS = {
 
   // 4.8 Read aloud
   readAloud: {
-    enabled: false,
-    rate: 0.9, // 0.7 to 1.5 (default 0.9)
+    rate: 0.9, // 0.6 slow, 0.9 normal, 1.6 fast: steps that Windows voices really follow
     pitch: 1.0,
-    voiceUri: '',
-    highlightWords: true,
     readAmountsInWords: true
   },
 

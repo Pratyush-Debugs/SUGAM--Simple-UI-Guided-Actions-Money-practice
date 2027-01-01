@@ -216,20 +216,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     cardsContainer.querySelectorAll('.btn-listen-card').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.idx, 10);
-        speakSentence(sentences[idx]);
+        speakSentence(sentences[idx], btn);
       });
     });
   }
 
-  function speakSentence(text) {
+  function speakSentence(text, button) {
     if (!text) return;
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-    }
-    const cleanText = text.replace(/\*\*/g, '').replace(/₹\s*(\d+)/g, '$1 rupees');
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.rate = settings.readAloud?.rate || 0.9;
-    window.speechSynthesis.speak(utterance);
+    const { rate, pitch, readAmountsInWords } = settings.readAloud || {};
+    SugamSpeech.say(text, { button, rate, pitch, amounts: readAmountsInWords !== false });
   }
 
   // Refresh Cards button
@@ -238,10 +233,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Read all cards
-  document.getElementById('btn-listen-all')?.addEventListener('click', () => {
+  document.getElementById('btn-listen-all')?.addEventListener('click', (e) => {
     if (currentCards.length === 0) return;
-    const fullText = currentCards.join(' ');
-    speakSentence(fullText);
+    const fullText = currentCards.join('\n');
+    speakSentence(fullText, e.currentTarget);
   });
 
   // Where was I tracker

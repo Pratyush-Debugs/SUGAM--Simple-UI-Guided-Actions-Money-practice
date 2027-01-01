@@ -91,9 +91,11 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - Audio listen button on each card.
 
 ### 7. Read Aloud (`4.8`)
-- Web Speech API TTS with word highlighting.
-- Speaks ₹ amounts in words (e.g. "two hundred rupees").
-- Never reads sensitive fields.
+- Reads the main text one sentence at a time, marks that sentence on the page and keeps it in view.
+- A small bar with **Pause** and **Stop** shows only while it reads. `Esc` also stops it.
+- Says ₹ amounts in words ("₹49,999" as "49 thousand 999 rupees"), and leaves out menus, cookie notices and hidden text.
+- Uses **only voices installed on the computer**, so the text is not sent to an online voice. Where there is none for a language (often Hindi), it says so. Windows voices: Settings → Time & language → Speech → Add voices.
+- Never reads sensitive fields, and hides one-time codes, PINs and card or Aadhaar numbers in the page text.
 
 ### 8. Form Wizard (`4.9`)
 - Transforms intimidating web forms into one question per screen.

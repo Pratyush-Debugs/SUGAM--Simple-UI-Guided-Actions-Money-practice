@@ -8,6 +8,7 @@ const sharedGlobals = {
   SugamTimerParse: 'readonly',
   SugamFormModel: 'readonly',
   SugamNumberWords: 'readonly',
+  SugamSpeech: 'readonly',
   SugamLocalTranslate: 'readonly',
   SugamMainContent: 'readonly',
   SugamStorage: 'readonly',

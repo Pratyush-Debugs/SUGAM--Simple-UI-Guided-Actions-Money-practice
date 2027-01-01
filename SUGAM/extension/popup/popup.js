@@ -41,6 +41,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     numbersHelper: 'numbersHelper'
   };
 
+  let isReading = false; // what the page is doing now, not a saved setting
+
   // Accessible Announcements for Screen Readers
   function announce(msg) {
     if (liveAnnouncer) {
@@ -57,6 +59,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // The user opened SUGAM on this page: start it here so their helpers apply.
   if (currentTab?.id && SugamInjector.canRunOn(currentTab.url)) SugamInjector.ensure(currentTab.id);
+
+  async function updateReading() {
+    isReading = !!(await notifyContentScript('READ_ALOUD_STATUS'))?.reading;
+    updateTilesUI();
+  }
+  updateReading();
+  // The reading started or ended while this popup is open.
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && changes.sugamReading) updateReading();
+  });
+
+  /** Returns false when SUGAM cannot run on this page. */
+  async function startReading() {
+    const reply = await notifyContentScript('TRIGGER_READ_ALOUD');
+    if (reply) {
+      window.close(); // the bar, or a note, is on the page under this popup
+      return;
+    }
+    const status = document.getElementById('status-readaloud');
+    if (status) status.textContent = SugamI18n.get('wzCannotRun');
+    announce(SugamI18n.get('wzCannotRun'));
+  }
 
   // Closes SUGAM's side panel. Newer Chrome can close it directly; older Chrome can only hide it by
   // switching it off for a moment, so that is done then it is switched back on for next time.
@@ -140,7 +164,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      const isFeatureEnabled = Boolean(settings[key]?.enabled);
+      const isFeatureEnabled = key === 'readAloud' ? isReading : Boolean(settings[key]?.enabled);
       if (isFeatureEnabled) {
         tile.classList.add('tile-active');
         if (mainBtn) mainBtn.setAttribute('aria-pressed', 'true');
@@ -254,6 +278,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      if (feature === 'readAloud') {
+        if (!isReading) return startReading();
+        await notifyContentScript('STOP_READ_ALOUD');
+        return updateReading();
+      }
+
       if (!settings[feature]) {
         settings[feature] = { enabled: false };
       }
@@ -267,9 +297,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       settings[feature].enabled = nextVal;
 
       // Special action triggers
-      if (feature === 'readAloud' && nextVal) {
-        notifyContentScript('TRIGGER_READ_ALOUD');
-      } else if (feature === 'summariser') {
+      if (feature === 'summariser') {
         if (nextVal) {
           // Opening the panel must happen straight after the click, before anything slow.
           if (chrome.sidePanel?.open && currentTab?.id) {
@@ -613,7 +641,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       readAloud: {
         title: '🔊 Read Aloud',
-        work: 'Reads webpage text aloud in a calm, clear voice using speech synthesis. It automatically speaks currency figures in words (e.g. ₹5,000 as "5000 rupees") so prices and amounts are easy to hear.'
+        work: 'Reads webpage text aloud in a calm, clear voice using speech synthesis. The sentence being read is marked on the page, and a small bar lets you pause or stop. Amounts are said in words (₹49,999 as "49 thousand 999 rupees"). Only voices on this computer are used, so the text is not sent anywhere.'
       },
       formWizard: {
         title: '📝 Form Wizard',
@@ -813,8 +841,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="range-read-rate" class="range-label">Reading Speed: <span id="val-read-rate">${settings.readAloud?.rate || 0.9}x</span></label>
-          <input type="range" id="range-read-rate" min="0.7" max="1.3" step="0.05" value="${settings.readAloud?.rate || 0.9}">
+          <label for="select-read-rate" class="range-label">Reading speed</label>
+          <select id="select-read-rate" class="form-control-select">
+            <option value="0.6">Slow</option>
+            <option value="0.9">Normal</option>
+            <option value="1.6">Fast</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="range-read-pitch" class="range-label">Voice Pitch: <span id="val-read-pitch">${settings.readAloud?.pitch || 1.0}</span></label>
@@ -823,27 +855,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-read-rupees">
-            <span>Speak rupee amounts in full words (e.g. "500 rupees")</span>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="chk-read-highlight">
-            <span>Highlight words on the page as they are read</span>
+            <span>Speak rupee amounts in full words (₹49,999 as "49 thousand 999 rupees")</span>
           </label>
         </div>
         <button class="btn-modal-action" id="btn-trigger-speech">
           🔊 Read Current Page Now
         </button>
       `;
-      const rangeRate = body.querySelector('#range-read-rate');
+      const selectRate = body.querySelector('#select-read-rate');
       const rangePitch = body.querySelector('#range-read-pitch');
       const chkRupees = body.querySelector('#chk-read-rupees');
-      const chkHighlight = body.querySelector('#chk-read-highlight');
       const btnSpeech = body.querySelector('#btn-trigger-speech');
 
-      if (rangeRate) {
-        rangeRate.addEventListener('input', async (e) => {
-          const valEl = body.querySelector('#val-read-rate');
-          if (valEl) valEl.textContent = `${e.target.value}x`;
+      if (selectRate) {
+        const rate = settings.readAloud?.rate || 0.9;
+        selectRate.value = rate < 0.8 ? '0.6' : rate > 1.25 ? '1.6' : '0.9';
+        selectRate.addEventListener('change', async (e) => {
           settings.readAloud.rate = parseFloat(e.target.value);
           await SugamStorage.saveSettings(settings);
           notifyContentScript('SETTINGS_UPDATED', { settings });
@@ -866,18 +893,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           notifyContentScript('SETTINGS_UPDATED', { settings });
         });
       }
-      if (chkHighlight) {
-        chkHighlight.checked = settings.readAloud?.highlightWords !== false;
-        chkHighlight.addEventListener('change', async (e) => {
-          settings.readAloud.highlightWords = e.target.checked;
-          await SugamStorage.saveSettings(settings);
-          notifyContentScript('SETTINGS_UPDATED', { settings });
-        });
-      }
       if (btnSpeech) {
         btnSpeech.addEventListener('click', async () => {
-          await notifyContentScript('TRIGGER_READ_ALOUD');
-          setTimeout(() => window.close(), 100);
+          hideModal('modal-comfort');
+          startReading();
         });
       }
     } else if (feature === 'formWizard') {

@@ -165,7 +165,7 @@ SugamFeatures.stillPage = {
 
   /** True while another helper is using the page, or nobody can see it. */
   isStillBusy() {
-    return this.still.checking || document.hidden || this.isReadingAloud || !!this.calmOverlayElem;
+    return this.still.checking || document.hidden || this.isReading() || !!this.calmOverlayElem;
   },
 
   askBackground(message) {
@@ -333,7 +333,7 @@ SugamFeatures.stillPage = {
     const limit = (this.clocks || []).some(
       (clock) => this.putBack.clocks || clock.kind === 'real' || clock.kind === 'unsure'
     );
-    if (limit || this.mayShowLiveFigures() || isPageSensitive() || this.wizardModalElem || this.isReadingAloud)
+    if (limit || this.mayShowLiveFigures() || isPageSensitive() || this.wizardModalElem || this.isReading())
       return false;
     const reply = await this.askBackground({ action: 'STILL_RUN', step: 'timers' });
     if (this.still !== still) return false;

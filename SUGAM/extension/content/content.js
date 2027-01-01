@@ -25,8 +25,7 @@
     shadowHost: null,
     shadowRoot: null,
     bionicRecords: [], // { wrapper, original } pairs so Bionic Read can be undone losslessly
-    speechSynthesisUtterance: null,
-    isReadingAloud: false,
+    reader: null, // Read aloud, while it reads
     readingRulerElem: null,
     calmOverlayElem: null,
     countdownInterval: null,
@@ -72,6 +71,7 @@
           if (this.calmOverlayElem) this.dismissCalmMoment();
           if (this.readingRulerElem) this.teardownRuler();
           if (this.explainCardElem) this.dismissWordExplanation();
+          if (this.isReading()) this.teardownReadAloud();
         }
       });
 
@@ -112,9 +112,8 @@
           this.settings = msg.settings;
           SugamI18n.setLanguage(this.settings.language || 'en');
           if (this.isMasterOn) {
-            // A settings update must not cut off a reading that has just started
-            // (the Read Aloud tile sends "start" and then "settings updated").
-            const keepSpeech = this.isReadingAloud && this.settings.readAloud?.enabled !== false;
+            // A settings update must not cut off the reading.
+            const keepSpeech = this.isReading();
             // Nor may it close a Form Wizard the person is using and lose their place in it.
             const keepWizard = !!this.wizardModalElem;
             // Nor may it set the page moving again.
@@ -131,8 +130,16 @@
           break;
 
         case 'TRIGGER_READ_ALOUD':
-          this.toggleReadAloud(msg.mode || 'main');
-          sendResponse({ success: true });
+          this.startReadAloud(msg.mode).then(sendResponse);
+          break;
+
+        case 'STOP_READ_ALOUD':
+          this.teardownReadAloud();
+          sendResponse({ reading: false });
+          break;
+
+        case 'READ_ALOUD_STATUS':
+          sendResponse({ reading: this.isReading() });
           break;
 
         case 'TRIGGER_FORM_WIZARD':
@@ -273,6 +280,40 @@
           cursor: pointer;
         }
         .sugam-badge-btn:hover { background-color: #FFFFFF; }
+
+        /* Read aloud: Pause and Stop, or a short note */
+        .sugam-read-bar {
+          position: fixed;
+          bottom: 24px;
+          left: 50%;
+          transform: translateX(-50%);
+          max-width: min(440px, calc(100vw - 32px));
+          background-color: #59366E;
+          color: #FAF8F5;
+          padding: 10px 14px;
+          border-radius: 18px;
+          border: 2px solid #FAF8F5;
+          font-size: 15px;
+          line-height: 1.5;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+          display: flex;
+          gap: 10px;
+          z-index: 2147483646;
+        }
+        .sugam-read-btn {
+          background-color: #E7DDF0;
+          color: #59366E;
+          border: none;
+          min-width: 96px;
+          min-height: 44px;
+          padding: 8px 18px;
+          border-radius: 12px;
+          font-size: 16px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .sugam-read-btn:hover { background-color: #FFFFFF; }
+        .sugam-read-btn:focus-visible { outline: 3px solid #FAF8F5; outline-offset: 2px; }
 
         /* Floating Form Wizard Launcher Pill (Bottom Left) */
         .sugam-floating-wizard-pill {
@@ -435,17 +476,12 @@
       // Remove Calm overlay if open
       this.dismissCalmMoment();
 
-      // Completely remove shadow root container from page (unless the open wizard or the still-page notes live in it)
-      if (this.shadowHost && !keepWizard && !keepStill) {
+      // Completely remove shadow root container from page (unless the open wizard, the reading bar or the still-page notes live in it)
+      if (this.shadowHost && !keepWizard && !keepStill && !keepSpeech) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;
       }
-
-      // Remove speech highlights
-      document.querySelectorAll('.sugam-speech-sentence-highlight, .sugam-speech-word-highlight').forEach((el) => {
-        el.classList.remove('sugam-speech-sentence-highlight', 'sugam-speech-word-highlight');
-      });
     },
 
     /**
