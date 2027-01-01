@@ -3,69 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SUGAM - The web, made calm and clear</title>
-  <meta name="description" content="SUGAM helps people with autism, dyslexia, and cognitive or intellectual disabilities use busy websites on their own. Simple pages. Spoken text. Easy forms. Safe money practice.">
+  <title>SUGAM — The web, made calm and clear</title>
+  <meta name="description" content="SUGAM helps people with autism, dyslexia, and cognitive or learning differences use everyday websites on their own. Calm pages, read-aloud text, easy forms, and safe UPI practice.">
   <link rel="icon" type="image/png" href="assets/icon32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- ========================================================================
-       Hero Section & Floating Navbar
-       ======================================================================== -->
-  <header class="hero-wrapper">
-    <!-- Floating Navbar -->
-    <div class="navbar-container">
-      <nav class="navbar-pill" aria-label="Main Navigation">
-        <a href="#" class="brand-link">
-          <img src="assets/icon128.png" alt="SUGAM Logo" class="brand-logo-img">
+  <!-- Topbar matching SafePay Trainer -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <img src="assets/icon128.png" alt="SUGAM logo" class="brand-logo" width="36" height="36">
+        <span class="brand-text">
           <span class="brand-name">SUGAM</span>
-        </a>
+          <span class="brand-sub">Simple UI, Guided Actions &amp; Money-practice</span>
+        </span>
+      </a>
 
-        <ul class="nav-links">
-          <li class="nav-item"><a href="#features">Features</a></li>
-          <li class="nav-item"><a href="#how-it-works">How it works</a></li>
-          <li class="nav-item"><a href="#money-practice">Money practice</a></li>
-        </ul>
-
-        <a href="sugam-extension.zip" download="sugam-extension.zip" class="nav-btn-download download-trigger" id="nav-download-btn">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-          </svg>
-          <span>Download</span>
-        </a>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a href="#features" class="nav-link">Helpers</a>
+        <a href="#how-it-works" class="nav-link">How it works</a>
+        <a href="#money-practice" class="nav-link">SafePay Trainer</a>
       </nav>
-    </div>
 
-    <!-- Hero Content -->
-    <div class="container">
+      <div class="topbar-controls">
+        <a href="sugam-extension.zip" download="sugam-extension.zip" class="btn btn-primary btn-sm download-trigger" id="nav-download-btn">
+          Download
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <!-- Hero -->
+    <section class="hero-section" aria-labelledby="hero-heading">
       <div class="hero-grid">
-        <!-- Left Content -->
-        <div class="hero-left">
-          <span class="hero-pill-tag">Simplified UI · Guided Actions · Money-practice</span>
-          <h1 class="hero-title">The web, made<br>calm and clear.</h1>
-          <p class="hero-desc">
-            SUGAM helps people with autism, dyslexia, and cognitive or intellectual disabilities use busy websites on their own. Simple pages. Spoken text. Easy forms. Safe money practice.
+        <div class="hero-copy">
+          <div class="routine-strip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span>Works offline · No accounts · English, Hindi &amp; Odia</span>
+          </div>
+
+          <h1 id="hero-heading" class="hero-title">The web, made calm and clear.</h1>
+          <p class="hero-intro">
+            SUGAM helps people with autism, dyslexia, and cognitive or learning differences use busy websites on their own. Calm pages, read-aloud text, one-question forms, and safe UPI practice.
           </p>
+
           <div class="hero-actions">
-            <a href="sugam-extension.zip" download="sugam-extension.zip" class="btn-primary download-trigger" id="hero-get-ext-btn">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            <a href="sugam-extension.zip" download="sugam-extension.zip" class="btn btn-primary download-trigger" id="hero-get-ext-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Get the extension</span>
+              <span>Download extension</span>
             </a>
-            <a href="sandbox/index.html" class="btn-secondary">
-              <span>Try money practice</span>
+            <a href="sandbox/index.html" class="btn btn-secondary">
+              <span>Open SafePay Trainer</span>
             </a>
           </div>
         </div>
 
         <!-- Right Graphic: Browser Window Illustration -->
         <div class="hero-graphic-wrap" aria-hidden="true">
-          <!-- Background Sage Circle -->
           <div class="graphic-bg-circle"></div>
 
-          <!-- Browser Mockup -->
           <div class="browser-mock">
             <div class="browser-header">
               <div class="browser-dot"></div>
@@ -74,30 +84,24 @@
             </div>
 
             <div class="browser-body">
-              <!-- Top bar placeholder -->
               <div class="browser-top-bar"></div>
 
-              <!-- Green dashed highlighted reading section -->
               <div class="browser-read-box">
                 <div class="read-line read-line-1"></div>
                 <div class="read-line read-line-2"></div>
               </div>
 
-              <!-- Floating Purple Speech Bubble with Speaker & Soundwaves -->
               <div class="browser-speech-bubble">
                 <div class="speech-bubble-tail"></div>
-                <!-- Speaker Icon -->
                 <svg class="bubble-speaker-icon" viewBox="0 0 24 24">
                   <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
                 </svg>
-                <!-- Sound bars -->
                 <div class="bubble-sound-bars">
                   <div class="sound-bar sound-bar-1"></div>
                   <div class="sound-bar sound-bar-2"></div>
                 </div>
               </div>
 
-              <!-- Bottom Input + Check Button Row -->
               <div class="browser-form-row">
                 <div class="browser-input-box"></div>
                 <div class="browser-check-btn">
@@ -108,266 +112,307 @@
               </div>
             </div>
 
-            <!-- Overlapping Rupee Symbol Badge -->
-            <div class="browser-rupee-badge">₹</div>
-
-            <!-- Decorative Purple Dot at Bottom-Right -->
+            <div class="browser-rupee-badge tabular">₹</div>
             <div class="browser-deco-dot"></div>
           </div>
         </div>
       </div>
-    </div>
-  </header>
+    </section>
 
-  <main>
-    <!-- ========================================================================
-         Section 2: Help on every website
-         ======================================================================== -->
-    <section class="section-features" id="features">
-      <div class="container">
-        <h2 class="section-title">Help on every website</h2>
-        <p class="section-subtitle">One extension. Four gentle helpers.</p>
+    <!-- Features -->
+    <section class="section-block" id="features" aria-labelledby="features-heading">
+      <div class="section-head">
+        <p class="section-kicker">On any website</p>
+        <h2 id="features-heading" class="section-title">Gentle helpers you control</h2>
+        <p class="section-intro">Turn on only what makes reading and forms feel easier. Switch everything off in one tap.</p>
+      </div>
 
-        <div class="features-grid">
-          <!-- Card 1: Simple navigation -->
-          <article class="feature-card lilac">
-            <div class="card-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+      <div class="helpers-grid">
+        <article class="track-card">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
               </svg>
-            </div>
-            <h3 class="card-title">Simple navigation</h3>
-            <p class="card-desc">
-              Hides clutter and pop-ups. Shows one clear step at a time, so you always know where to go next.
-            </p>
-          </article>
+            </span>
+            <h3 class="track-title">Visual comfort &amp; calm focus</h3>
+          </div>
+          <p class="track-desc">
+            Adjust text size, line spacing, soft themes, dyslexia-friendly fonts, reading ruler, or bionic reading—and hide flashing banners or countdown pressure.
+          </p>
+        </article>
 
-          <!-- Card 2: Read aloud -->
-          <article class="feature-card mint">
-            <div class="card-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        <article class="track-card">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
               </svg>
-            </div>
-            <h3 class="card-title">Read aloud</h3>
-            <p class="card-desc">
-              Tap any text and hear it spoken. Hard words are explained in short, plain language.
-            </p>
-          </article>
+            </span>
+            <h3 class="track-title">Read aloud &amp; explain words</h3>
+          </div>
+          <p class="track-desc">
+            Listen to pages spoken at a calm speed, read Indian rupee amounts in plain words, and highlight any confusing word for an offline meaning card.
+          </p>
+        </article>
 
-          <!-- Card 3: Easy form filling -->
-          <article class="feature-card mint">
-            <div class="card-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        <article class="track-card">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-            </div>
-            <h3 class="card-title">Easy form filling</h3>
-            <p class="card-desc">
-              Forms are split into small questions with hints. Saved details fill in for you, and you check before sending.
-            </p>
-          </article>
+            </span>
+            <h3 class="track-title">One-question form wizard</h3>
+          </div>
+          <p class="track-desc">
+            Breaks crowded forms into one plain question at a time with voice dictation and review. SUGAM skips passwords or PINs and never submits for you.
+          </p>
+        </article>
 
-          <!-- Card 4: Money practice -->
-          <article class="feature-card lilac">
-            <div class="card-icon-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+        <article class="track-card">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
               </svg>
-            </div>
-            <h3 class="card-title">Money practice</h3>
-            <p class="card-desc">
-              Practise paying, sending and saving in a safe sandbox. No real money. No worry.
-            </p>
-            <a href="sandbox/index.html" style="margin-top: 14px; font-size: 14px; font-weight: 700; color: #50365F; display: inline-flex; align-items: center; gap: 6px; text-decoration: underline;">
-              Try sandbox &rarr;
-            </a>
-          </article>
-        </div>
+            </span>
+            <h3 class="track-title">SafePay Trainer</h3>
+          </div>
+          <p class="track-desc">
+            Practise everyday UPI payments, spotting PIN or QR scams, and calm recovery steps using play money before touching a real bank app.
+          </p>
+          <a href="sandbox/index.html" class="card-link">Open SafePay Trainer &rarr;</a>
+        </article>
       </div>
     </section>
 
-    <!-- ========================================================================
-         Section 3: How it works
-         ======================================================================== -->
-    <section class="section-how" id="how-it-works">
-      <div class="container">
-        <h2 class="section-title">How it works</h2>
+    <!-- How it works -->
+    <section class="section-block" id="how-it-works" aria-labelledby="how-heading">
+      <div class="section-head">
+        <p class="section-kicker">Getting started</p>
+        <h2 id="how-heading" class="section-title">How it works</h2>
+      </div>
 
+      <div class="lesson-card">
         <div class="steps-grid">
-          <!-- Step 1 -->
-          <div class="step-card">
-            <div class="step-num-badge">1</div>
-            <h3 class="step-title">Download</h3>
-            <p class="step-desc">Add the SUGAM extension to your browser.</p>
+          <div class="step-item">
+            <div class="step-pill-label tabular">Step 01</div>
+            <div class="step-bar" aria-hidden="true"></div>
+            <h3 class="step-heading">Download &amp; load</h3>
+            <p class="step-copy">Download the extension zip, unzip the folder, and load it once in Chrome, Brave, or Edge.</p>
           </div>
 
-          <!-- Step 2 -->
-          <div class="step-card">
-            <div class="step-num-badge">2</div>
-            <h3 class="step-title">Open any website</h3>
-            <p class="step-desc">SUGAM makes the page simple and guides you.</p>
+          <div class="step-item">
+            <div class="step-pill-label tabular">Step 02</div>
+            <div class="step-bar" aria-hidden="true"></div>
+            <h3 class="step-heading">Choose your helpers</h3>
+            <p class="step-copy">Open the SUGAM popup on any page and switch on only the reading or form aids you need.</p>
           </div>
 
-          <!-- Step 3 -->
-          <div class="step-card">
-            <div class="step-num-badge">3</div>
-            <h3 class="step-title">Do it yourself</h3>
-            <p class="step-desc">Read, fill and finish tasks on your own.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         Section 4: Practise money, safely Banner
-         ======================================================================== -->
-    <section class="section-practise-banner" id="money-practice">
-      <div class="container">
-        <div class="practise-card">
-          <div class="practise-left">
-            <h2 class="practise-title">Practise money, safely</h2>
-            <p class="practise-desc">
-              Our payment sandbox works like a real payment page, but nothing is real. Make mistakes. Try again. Learn at your pace.
-            </p>
-          </div>
-
-          <div class="practise-right">
-            <a href="sandbox/index.html" class="btn-sandbox">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
-              </svg>
-              <span>Open payment sandbox</span>
-            </a>
+          <div class="step-item">
+            <div class="step-pill-label tabular">Step 03</div>
+            <div class="step-bar" aria-hidden="true"></div>
+            <h3 class="step-heading">Move at your pace</h3>
+            <p class="step-copy">Finish forms and reading on your own, or press &ldquo;I need a moment&rdquo; anytime to pause and breathe.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================================
-         Section 5: Ready to start? CTA
-         ======================================================================== -->
-    <section class="section-cta" id="download">
-      <div class="container">
-        <h2 class="cta-title">Ready to start?</h2>
-        <p class="cta-subtitle">
-          Free for everyone. Built with care for people recognised under the RPwD Act.
+    <!-- SafePay Trainer Showcase -->
+    <section class="section-block" id="money-practice" aria-labelledby="safepay-heading">
+      <div class="lesson-card">
+        <p class="step-kicker">SafePay Trainer · <span class="tabular">13</span> lessons across <span class="tabular">3</span> tracks</p>
+        <h2 id="safepay-heading" class="lesson-title">Practise UPI payments, safely</h2>
+
+        <div class="golden-rule-box">
+          <p class="golden-rule-text">
+            Always follow the same order: Scan, check the name and amount, pause for 3 seconds, then enter your PIN.
+          </p>
+        </div>
+
+        <div class="trainer-tracks">
+          <div class="trainer-row">
+            <div>
+              <div class="trainer-name">Track 1 · Safe UPI Payments</div>
+              <div class="trainer-detail">The 4-step routine, money out vs. money in, and pending or failed screens.</div>
+            </div>
+            <span class="trainer-count tabular">4 lessons</span>
+          </div>
+
+          <div class="trainer-row">
+            <div>
+              <div class="trainer-name">Track 2 · Potential Scams</div>
+              <div class="trainer-detail">Spot fake refund PIN requests, lottery QR traps, and urgent KYC messages.</div>
+            </div>
+            <span class="trainer-count tabular">6 lessons</span>
+          </div>
+
+          <div class="trainer-row">
+            <div>
+              <div class="trainer-name">Track 3 · If You Get Scammed</div>
+              <div class="trainer-detail">Calm next steps, calling 1930, and simple scripts to ask a trusted person for help.</div>
+            </div>
+            <span class="trainer-count tabular">3 lessons</span>
+          </div>
+        </div>
+
+        <div class="trainer-cta-row">
+          <a href="sandbox/index.html" class="btn btn-primary">Open SafePay Trainer</a>
+          <span class="trainer-note">Runs right in your browser. Zero real money or bank details.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy promise & final CTA -->
+    <section class="section-block" id="download" aria-labelledby="cta-heading">
+      <div class="lesson-card">
+        <p class="step-kicker">Privacy &amp; accessibility first</p>
+        <h2 id="cta-heading" class="lesson-title">Ready to try SUGAM?</h2>
+        <p class="example-text">
+          Free for everyone, and built with care for people recognised under the RPwD Act.
         </p>
 
-        <div class="cta-actions">
-          <a href="sugam-extension.zip" download="sugam-extension.zip" class="btn-cta-download download-trigger" id="cta-download-btn">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-            </svg>
+        <ul class="recap-list">
+          <li class="recap-item">
+            <span class="recap-check" aria-hidden="true">✓</span>
+            <span><strong>Works offline:</strong> Bundled accessible fonts and a 121,000+ word offline dictionary stay right on your device.</span>
+          </li>
+          <li class="recap-item">
+            <span class="recap-check" aria-hidden="true">✓</span>
+            <span><strong>Never touches secrets:</strong> Passwords, PINs, OTPs, and card inputs are never read, stored, or sent anywhere.</span>
+          </li>
+          <li class="recap-item">
+            <span class="recap-check" aria-hidden="true">✓</span>
+            <span><strong>Zero lock-in:</strong> One tap on the Master Switch removes every change from the page cleanly.</span>
+          </li>
+        </ul>
+
+        <div class="hero-actions">
+          <a href="sugam-extension.zip" download="sugam-extension.zip" class="btn btn-primary download-trigger" id="cta-download-btn">
             <span>Download extension</span>
           </a>
-          <a href="sandbox/index.html" class="btn-cta-sandbox">
-            <span>Payment sandbox</span>
+          <a href="sandbox/index.html" class="btn btn-secondary">
+            <span>Open SafePay Trainer</span>
           </a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ========================================================================
-       Footer
-       ======================================================================== -->
-  <footer class="footer-wrap">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-brand">
-          <img src="assets/icon128.png" alt="" class="footer-logo">
-          <span>SUGAM</span>
-        </div>
-        <div class="footer-slogan">
-          <span>Simplified UI, Guided Actions, &amp; Money-practice</span>
-        </div>
-        <div class="footer-copy">
-          <span>&copy; 2025 SUGAM</span>
-        </div>
-      </div>
+  <!-- Footer matching SafePay Trainer -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <p>SUGAM — Simple UI, Guided Actions &amp; Money-practice.</p>
+      <p class="footer-meta">Free and open accessibility tools. No accounts, no tracking, no real money used in practice.</p>
     </div>
   </footer>
 
-  <!-- ========================================================================
-       Quick Installation Instructions Modal
-       ======================================================================== -->
-  <div class="modal-overlay" id="modal-install-guide" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+  <!-- Install Instructions Modal -->
+  <div class="modal-overlay" id="modal-install-guide" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
     <div class="modal-dialog">
       <div class="modal-head">
-        <h2 class="modal-title" id="install-modal-title">
-          <span>📦</span> Extension Downloaded!
-        </h2>
-        <button class="modal-close-btn" id="modal-close-btn" aria-label="Close dialog">✕</button>
+        <h2 class="modal-title" id="install-modal-title">Extension downloaded</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="modal-close-btn" aria-label="Close dialog">Close ✕</button>
       </div>
 
-      <p style="font-size: 14.5px; color: #5C5263;">
-        Your download of <strong style="color: #50365F;">sugam-extension.zip</strong> has started. Follow these 3 easy steps to load it into Chrome, Brave, or Edge:
+      <p class="modal-lead">
+        Your download of <strong>sugam-extension.zip</strong> has started. Follow these 3 steps to load it into Chrome, Brave, or Edge:
       </p>
 
       <ol class="modal-instruction-list">
         <li>
-          <span class="step-num-sm">1</span>
+          <span class="order-badge tabular">1</span>
           <div>
-            <strong>Unzip the downloaded file:</strong> Extract <span class="code-snippet">sugam-extension.zip</span> on your computer into a folder.
+            <strong>Unzip the file:</strong> Extract <span class="code-snippet">sugam-extension.zip</span> into a folder on your computer.
           </div>
         </li>
         <li>
-          <span class="step-num-sm">2</span>
+          <span class="order-badge tabular">2</span>
           <div>
-            <strong>Open Extensions:</strong> In Chrome or Brave, navigate to <span class="code-snippet">chrome://extensions</span> and toggle on <strong>Developer mode</strong> in the top-right corner.
+            <strong>Open Extensions:</strong> Go to <span class="code-snippet">chrome://extensions</span> and turn on <strong>Developer mode</strong> in the top-right corner.
           </div>
         </li>
         <li>
-          <span class="step-num-sm">3</span>
+          <span class="order-badge tabular">3</span>
           <div>
-            <strong>Load Unpacked:</strong> Click the <strong>Load unpacked</strong> button on the top-left and select the unzipped folder. That's it!
+            <strong>Load unpacked:</strong> Click <strong>Load unpacked</strong> in the top-left and choose the extracted folder.
           </div>
         </li>
       </ol>
 
-      <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
-        <button class="btn-primary" id="modal-got-it-btn" style="min-height: 42px; padding: 10px 24px; font-size: 14px;">
-          Got it, thanks!
-        </button>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modal-got-it-btn">Got it</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Show gentle install guidance modal when clicking download links
     const modal = document.getElementById('modal-install-guide');
     const closeBtn = document.getElementById('modal-close-btn');
     const gotItBtn = document.getElementById('modal-got-it-btn');
     const downloadTriggers = document.querySelectorAll('.download-trigger');
+    let lastFocused = null;
 
-    function openModal() {
-      if (modal) modal.classList.add('active');
+    function openModal(trigger) {
+      if (!modal) return;
+      lastFocused = trigger || document.activeElement;
+      modal.hidden = false;
+      closeBtn?.focus();
     }
 
     function closeModal() {
-      if (modal) modal.classList.remove('active');
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus();
+      }
     }
 
-    downloadTriggers.forEach(btn => {
-      btn.addEventListener('click', () => {
-        setTimeout(openModal, 400);
+    let packageMissing = false;
+    if (window.location.protocol.startsWith('http')) {
+      fetch('sugam-extension.zip', { method: 'HEAD' })
+        .then((res) => {
+          packageMissing = !res.ok;
+        })
+        .catch(() => {});
+    }
+
+    downloadTriggers.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (packageMissing) {
+          e.preventDefault();
+          const title = document.getElementById('install-modal-title');
+          const lead = modal?.querySelector('.modal-lead');
+          if (title) title.textContent = 'Extension package not built yet';
+          if (lead) {
+            lead.textContent =
+              'sugam-extension.zip was not found on this server. Run "npm run build" or "python scripts/package-extension.py" first, then reload this page.';
+          }
+          openModal(btn);
+          return;
+        }
+        setTimeout(() => openModal(btn), 350);
       });
     });
 
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (gotItBtn) gotItBtn.addEventListener('click', closeModal);
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-    }
+    closeBtn?.addEventListener('click', closeModal);
+    gotItBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
 
-    // Keyboard ESC to close modal
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
     });
   </script>
 </body>
 </html>
-
