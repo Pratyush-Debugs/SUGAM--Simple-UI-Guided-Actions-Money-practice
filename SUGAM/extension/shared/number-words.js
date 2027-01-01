@@ -203,7 +203,9 @@ const SugamNumberWords = {
         }
       }
 
-      const isMoney = !!sign || !!this.match('after', plain, end);
+      const after = this.match('after', plain, end);
+      const isMoney = !!sign || !!after;
+      if (after && !after[0].includes(this.SEP)) end += after[0].length;
       const started = sign ? at - sign[0].length : at;
       at = end - 1;
       if (!isMoney || unclear) continue;

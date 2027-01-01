@@ -66,6 +66,7 @@
         <div id="ratings">(5,27,969)</div>
         <div class="row" id="price-row"><span>₹49,999</span><del>₹91,999</del><span>44% off</span></div>
       </a>
+      <div class="row"><span>553 Reviews</span><span id="badge">Win ₹1000</span></div>
       <div id="struck"><span>₹3,549</span> <span class="struck">₹6,999</span></div>
       <div class="row" id="split"><span>₹</span><span id="split-num">9,456</span><span>/Month</span></div>
       <div id="twice">
@@ -83,6 +84,7 @@
         document.getElementById('late').innerHTML = '<div id="late-price">₹1,25,999</div>';
       }, 1500);
       // As React does: the same text node gets a new value.
+      window.changeSentence = (text) => (document.getElementById('beside').firstChild.data = text);
       window.changePrice = (text) => (document.getElementById('changing').firstChild.data = text);
     </script>
   </body>
