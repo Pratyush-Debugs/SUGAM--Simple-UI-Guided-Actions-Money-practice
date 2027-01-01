@@ -8,8 +8,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 SugamFeatures.takeYourTime = {
   /**
    * Countdown help. Finds clocks that are really counting down, and explains them in plain words.
-   * A sale clock is covered with a still label. A real time limit, or one SUGAM is not sure about,
-   * stays in view. The site's own time is never changed.
+   * A clock is covered with a still label without being asked: nobody under pressure looks for a button.
+   * A clear exam, booking or payment limit stays in view. The site's own time is never changed.
    */
   setupTimerDetection(options) {
     if (options.autoSaveForms && !this.draftsOn && !isPageSensitive()) {
@@ -180,7 +180,7 @@ SugamFeatures.takeYourTime = {
     return false;
   },
 
-  /** 'real' (also when unsure), 'sale' or 'event'. Real signs always win. */
+  /** 'real', 'sale', 'event' or 'unsure'. Real signs always win. */
   kindOfClock(el, secondsLeft) {
     let around = el;
     while (around.parentElement && around.parentElement !== document.body) {
@@ -205,8 +205,8 @@ SugamFeatures.takeYourTime = {
     const left = this.secondsLeft(clock);
     let cover = clock.kind !== 'real' && left !== 0;
     if (clock.choice) cover = clock.choice === 'cover';
-    // Near the end of a real limit the person must see the site's own clock.
-    if (clock.kind === 'real' && (left === null || left <= 120)) cover = false;
+    // It may be a real limit after all, so near its end the person must see the site's own clock.
+    if (clock.kind === 'unsure' && (left === null || left <= 120)) cover = false;
     if (!cover) {
       SugamCovers.remove(clock.element);
       return;
@@ -219,7 +219,7 @@ SugamFeatures.takeYourTime = {
   },
 
   clockLabel(clock) {
-    if (clock.kind === 'real') return this.timeLeftWords(clock);
+    if (clock.kind === 'unsure') return this.timeLeftWords(clock);
     if (clock.deadline === null) return t('clockCovered');
     return t('clockEnds', { day: this.dayWords(clock.deadline) });
   },
@@ -255,7 +255,7 @@ SugamFeatures.takeYourTime = {
 
   /** One note for the page. A real limit matters most. It changes only when its words change. */
   renderClockNote() {
-    const order = ['real', 'sale', 'event'];
+    const order = ['real', 'unsure', 'sale', 'event'];
     const clock = [...this.clocks].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
     const shown = this.timerBannerElem?.isConnected ? this.timerBannerElem : null;
     if (!clock) {
@@ -268,12 +268,13 @@ SugamFeatures.takeYourTime = {
     const covered = SugamCovers.has(clock.element);
     let words;
     if (left === 0) words = t('timerEnded');
-    else if (clock.kind === 'real')
-      words = `${left === null ? '' : this.timeLeftWords(clock)} ${t(covered ? 'clockRealCovered' : 'clockRealNote')}`;
+    else if (clock.kind === 'real' || clock.kind === 'unsure')
+      words = `${left === null ? '' : this.timeLeftWords(clock)} ${t(covered ? 'clockUnsureNote' : 'clockRealNote')}`;
     else if (left === null) words = t('clockUnreadNote');
     else if (clock.kind === 'sale') words = t('clockSaleNote', { day: this.dayWords(clock.deadline) });
     else words = t('clockEventNote', { day: this.dayWords(clock.deadline) });
-    const canCover = left !== 0 && !(clock.kind === 'real' && (left === null || left <= 120));
+    const canCover =
+      left !== 0 && clock.kind !== 'real' && !(clock.kind === 'unsure' && (left === null || left <= 120));
     const key = `${SugamI18n.currentLang}|${words}|${covered}|${canCover}`;
     if (shown && key === this.timerBannerKey) return;
 

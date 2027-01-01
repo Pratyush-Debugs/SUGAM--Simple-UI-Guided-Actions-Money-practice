@@ -363,7 +363,7 @@ const SUGAM_TRANSLATIONS = {
     clockEnds: 'Ends {day}',
     clockCovered: 'Clock covered',
     clockRealNote: 'The site may have set this limit, so its clock stays in view.',
-    clockRealCovered: 'The site may have set this limit. Its clock is covered, and comes back at 2 minutes.',
+    clockUnsureNote: 'The ticking clock is covered. It comes back when 2 minutes are left.',
     clockSaleNote: 'The shop says this offer ends {day}. You can take your time and compare.',
     clockEventNote: 'This countdown ends {day}.',
     clockUnreadNote: 'The site has a ticking clock here. It is covered.',
@@ -385,7 +385,7 @@ const SUGAM_TRANSLATIONS = {
       'Some parts will move again only after the page is refreshed. Anything you typed on it may be lost.',
     stillRefresh: 'Refresh the page',
     stillAbout:
-      'Stops banners, adverts, videos and pictures that move by themselves. A ticking sale clock is covered and put in plain words. A real time limit stays in view.',
+      'Stops banners, adverts, videos and pictures that move by themselves. A ticking clock is covered and put in plain words. An exam, booking or payment limit stays in view.',
     stillAutoSave: 'Save my typed form answers on this device',
     stillSafety: 'On bank, payment and OTP pages, clocks are never touched.',
 
@@ -860,7 +860,7 @@ const SUGAM_TRANSLATIONS = {
     clockEnds: '{day} खत्म',
     clockCovered: 'घड़ी ढकी है',
     clockRealNote: 'यह सीमा वेबसाइट की हो सकती है, इसलिए घड़ी दिखती रहेगी।',
-    clockRealCovered: 'यह सीमा वेबसाइट की हो सकती है। घड़ी ढकी है और 2 मिनट बचने पर फिर दिखेगी।',
+    clockUnsureNote: 'चलती घड़ी ढकी है। 2 मिनट बचने पर वह फिर दिखेगी।',
     clockSaleNote: 'दुकान के अनुसार यह ऑफर {day} खत्म होगा। आप आराम से तुलना कर सकते हैं।',
     clockEventNote: 'यह गिनती {day} खत्म होगी।',
     clockUnreadNote: 'यहाँ वेबसाइट की एक चलती घड़ी है। वह ढकी है।',
@@ -881,7 +881,7 @@ const SUGAM_TRANSLATIONS = {
     stillRefreshNote: 'कुछ हिस्से पेज दोबारा खोलने पर ही हिलेंगे। पेज पर लिखी बातें मिट सकती हैं।',
     stillRefresh: 'पेज दोबारा खोलें',
     stillAbout:
-      'अपने-आप हिलने वाले बैनर, विज्ञापन, वीडियो और चित्र रोकता है। सेल की चलती घड़ी ढकी जाती है और आसान शब्दों में दिखती है। असली समय सीमा दिखती रहती है।',
+      'अपने-आप हिलने वाले बैनर, विज्ञापन, वीडियो और चित्र रोकता है। चलती घड़ी ढकी जाती है और समय आसान शब्दों में दिखता है। परीक्षा, बुकिंग या भुगतान की समय सीमा दिखती रहती है।',
     stillAutoSave: 'मेरे लिखे फ़ॉर्म के जवाब इस डिवाइस पर सहेजें',
     stillSafety: 'बैंक, भुगतान और OTP पेज की घड़ियों को कभी नहीं बदला जाता।',
 

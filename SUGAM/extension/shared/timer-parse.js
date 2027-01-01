@@ -155,15 +155,15 @@ const SugamTimerParse = {
     return falls >= 2;
   },
 
-  /** Sorts a clock by the words near it. Real signs win, and "not sure" counts as real. */
+  /** Sorts a clock by the words near it. Real signs win, and without any sign it is "unsure". */
   kindOf({ nearby = '', page = '', host = '', longForm = false, secondsLeft = 0 }) {
     const REAL =
-      /\bseats?\b|session|\bexam|\bquiz|\bquestions?\b|booking|reserv|\bhold(ing)?\b|\bheld\b|checkout|payment|auction|\bbids?\b|log(ged)? ?out|परीक्षा|सत्र|भुगतान/i;
+      /\bseats?\b|session|\bexam|\bquiz|\bquestions?\b|booking|(?<!rights )reserv|\bhold(ing)?\b|\bheld\b|checkout|(complete|finish|make) (the |your )?payment|payment (window|session|time|expires)|pay (within|before)|auction|\bbids?\b|log(ged)? ?out|परीक्षा|सत्र|भुगतान/i;
     const SALE =
       /\bsales?\b|\boffers?\b|\bdeals?\b|discount|% ?off|coupon|hurry|[₹$€£] ?\d|₹|\brs\.? ?\d|\bprices?\b|\bbundles?\b|\bshipping\b|limited time|\border\b|\bsave\b|shop now|\bbuy\b|सेल|ऑफर|छूट/i;
     const EVENT =
       /launch|festival|olympi|new year|\bmatch\b|(starts?|begins?|opens?) in|ceremony|opening|\bgames\b|until|countdown to|नव वर्ष/i;
-    if (/(^|\.)(gov|nic)\.in$|(^|\.)gov$/.test(host) || longForm) return 'real';
+    if (/(^|\.)(gov|nic)\.in$|(^|\.)gov$/.test(host)) return 'real';
     // Something that is days away is no reason to hurry on this page, unless it is a deadline to apply.
     if (secondsLeft > 2 * 86400 && !/\bexam|regist|admission|appl(y|ication)|last date|परीक्षा|आवेदन/i.test(nearby)) {
       return SALE.test(nearby) ? 'sale' : 'event';
@@ -171,8 +171,9 @@ const SugamTimerParse = {
     if (REAL.test(nearby) || /\bexam\b|\bquiz\b|online[ -]test|mock[ -]?test|checkout|payment/i.test(page))
       return 'real';
     if (SALE.test(nearby)) return 'sale';
+    if (longForm) return 'real'; // someone may be filling in an application
     if (EVENT.test(`${nearby} ${page}`)) return 'event';
-    return 'real';
+    return 'unsure';
   },
 
   /**

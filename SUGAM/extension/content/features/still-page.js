@@ -302,7 +302,7 @@ SugamFeatures.stillPage = {
     const still = this.still;
     await this.clocksReady();
     if (this.still !== still || still.timersCleared) return false;
-    const limit = (this.clocks || []).some((clock) => clock.kind === 'real');
+    const limit = (this.clocks || []).some((clock) => clock.kind === 'real' || clock.kind === 'unsure');
     if (limit || this.mayShowLiveFigures() || isPageSensitive() || this.wizardModalElem || this.isReadingAloud)
       return false;
     const reply = await this.askBackground({ action: 'STILL_RUN', step: 'timers' });

@@ -58,19 +58,23 @@ test('a clock is recognised by numbers that fall, not by its name', () => {
   assert.equal(down('₹ 950', '₹ 720', '₹ 410'), false); // a price that changes
 });
 
-test('a clock counts as a real limit unless it is clearly a sale or an event', () => {
+test('a clock is a real limit only with a clear sign; without any sign SUGAM says it is unsure', () => {
   const kind = (nearby, more = {}) => SugamTimerParse.kindOf({ nearby, ...more });
   assert.equal(kind('Flash sale ends in 02:10:33 ₹499'), 'sale');
   assert.equal(kind('Opening ceremony starts in 02 days'), 'event');
   assert.equal(kind('Your seats are held for 09:59. Offer price ₹499'), 'real');
-  assert.equal(kind('Time left 29:59'), 'real');
+  assert.equal(kind('Time left 29:59'), 'unsure');
+  assert.equal(kind('Time left 29:59', { page: 'Online test' }), 'real');
+  assert.equal(kind('Time left 29:59', { longForm: true }), 'real');
+  assert.equal(kind('Sale ends in 02:10:33. Easy payment plans. All rights reserved'), 'sale');
+  assert.equal(kind('Complete your payment in 04:59'), 'real');
   assert.equal(kind('Limited time deal. TIME LEFT: 20 : 14 : 03'), 'sale');
   assert.equal(kind('OMEGA 560 DAYS 23 HOURS', { secondsLeft: 560 * 86400 }), 'event');
   assert.equal(kind('Games to be held in July. 560 DAYS', { secondsLeft: 560 * 86400 }), 'event');
   assert.equal(kind('Exam in 5 days', { secondsLeft: 5 * 86400 }), 'real');
-  assert.equal(kind('12:00'), 'real');
+  assert.equal(kind('12:00'), 'unsure');
   assert.equal(kind('Sale ends in 02:10:33', { host: 'portal.gov.in' }), 'real');
-  assert.equal(kind('Sale ends in 02:10:33', { longForm: true }), 'real');
+  assert.equal(kind('Sale ends in 02:10:33', { longForm: true }), 'sale'); // a product page with many choices
   assert.equal(kind('Sale ends in 02:10:33', { page: 'Checkout' }), 'real');
 });
 
