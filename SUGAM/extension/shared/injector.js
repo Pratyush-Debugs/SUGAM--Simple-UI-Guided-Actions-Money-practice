@@ -21,6 +21,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/main-content.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
+  'shared/voice-commands.js',
   'shared/word-glossary.js',
   'shared/i18n.js',
   'content/page-safety.js',
@@ -36,6 +37,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/explain-word.js',
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
+  'content/features/voice.js',
   'content/content.js'
 ];
 const SUGAM_CONTENT_CSS = ['content/content.css'];

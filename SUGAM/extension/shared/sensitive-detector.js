@@ -141,6 +141,39 @@ const SensitiveDetector = {
   },
 
   /**
+   * The stricter rule for voice: no Speak button on bank, payment and password pages.
+   * Only boxes that can be seen count, as many sites keep a hidden sign-in box on every page.
+   */
+  isVoiceOff(doc = document, url = window.location.href) {
+    const { hostname, pathname } = new URL(url);
+    if (this.isSensitiveDomain(hostname) || /(^|\.)bank\.in$/.test(hostname)) return true;
+    if (/(^|[./])(net-?banking|i-?banking|payments?|pay|checkout|upi)([./]|$)/i.test(hostname + pathname)) return true;
+    const isSeen = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true);
+    return [...doc.querySelectorAll('input, textarea')].some((el) => this.asksForSecret(el) && isSeen(el));
+  },
+
+  /** Also knows names written together, such as txtOTP or userMpin, and the words of the box's label. */
+  asksForSecret(element) {
+    const attribute = (name) => element.getAttribute(name) || '';
+    const type = attribute('type').toLowerCase();
+    if (type === 'password') return true;
+    if (/^(hidden|submit|button|checkbox|radio|image|reset|file)$/.test(type)) return false;
+    if (/\bcc-|current-password/.test(attribute('autocomplete'))) return true;
+    const words = [
+      ...['name', 'id', 'placeholder', 'aria-label'].map(attribute),
+      ...[...(element.labels || [])].map((label) => label.textContent)
+    ]
+      .join(' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}]+/gu, ' ')
+      .replace(/(postal|area|zip) pin|pin ?code/g, ' ');
+    return /(^| )(txt|user|sms|enter|login|mobile|upi|atm|card)?([mt]?pin|otp|cvv|cvc|passwd|password|passcode)( |$)|one time (password|code)|card ?(number|num|no)( |$)|ओटीपी|पासवर्ड/.test(
+      words
+    );
+  },
+
+  /**
    * Checks if the current document is sensitive.
    * Returns { isSensitive: boolean, reason: string }
    */

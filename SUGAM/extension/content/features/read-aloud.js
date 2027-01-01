@@ -228,7 +228,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       if (!bar) return;
       bar.remove();
       // With SUGAM off, nothing of it may stay on the page.
-      if (!this.isMasterOn && !this.wizardModalElem && !this.explainCardElem) {
+      if (!this.isMasterOn && !this.wizardModalElem && !this.explainCardElem && !this.voiceCard) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;

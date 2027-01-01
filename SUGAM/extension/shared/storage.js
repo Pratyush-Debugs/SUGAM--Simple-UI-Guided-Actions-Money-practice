@@ -118,6 +118,11 @@ const SUGAM_DEFAULT_SETTINGS = {
     chunkDigits: true
   },
 
+  // Speak button (spoken commands); switched on once the microphone is allowed
+  voice: {
+    enabled: false
+  },
+
   // 5.7 Where was I (memory breadcrumb)
   whereWasI: {
     enabled: false,

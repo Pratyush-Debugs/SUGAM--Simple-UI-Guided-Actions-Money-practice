@@ -225,3 +225,15 @@ test('the popup shows what the page really does', async ({ page, context, server
   await bar(page).getByRole('button', { name: 'Stop' }).click();
   await expect(tile).toHaveAttribute('aria-pressed', 'false'); // stopped on the page, shown in the popup
 });
+
+test('the reading waits while the person speaks', async ({ page, server, sugam, serviceWorker, setSettings }) => {
+  await setSettings({ voice: { enabled: true } });
+  await page.goto(`${server}/sample-article.html`); // the other page has a password box, so no voice
+  await waitForSugam(sugam);
+  await fakeVoice(serviceWorker);
+  await sugam({ action: 'TRIGGER_READ_ALOUD' });
+  await expect.poll(async () => (await state(serviceWorker)).isSpeaking).toBe(true);
+  await sugam({ action: 'START_VOICE' });
+  await expect.poll(async () => (await state(serviceWorker)).isSpeaking).toBe(false);
+  await expect(bar(page).getByRole('button', { name: 'Continue' })).toHaveCount(1);
+});

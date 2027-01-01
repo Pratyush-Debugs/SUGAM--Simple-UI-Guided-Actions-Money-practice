@@ -3,7 +3,13 @@
  * Handles installation, commands, context menus, and sidePanel routing.
  */
 
-importScripts('../shared/storage.js', '../shared/injector.js', '../shared/offline-dict.js', 'still-page.js');
+importScripts(
+  '../shared/storage.js',
+  '../shared/injector.js',
+  '../shared/offline-dict.js',
+  'still-page.js',
+  'voice.js'
+);
 
 const sugamDictCache = new Map();
 
@@ -26,6 +32,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
         chrome.storage.sync.set({ sugamSettings: SUGAM_DEFAULT_SETTINGS });
       }
     });
+    SugamVoiceWorker.openSetup();
   } else if (details.reason === 'update') {
     // Reading settings migrates older data (e.g. removes settings from older versions).
     await SugamStorage.getSettings();
@@ -89,6 +96,8 @@ chrome.commands.onCommand.addListener(async (command) => {
     SugamInjector.send(tab.id, { action: 'TOGGLE_MASTER_SWITCH' });
   } else if (command === 'trigger-calm-moment') {
     SugamInjector.send(tab.id, { action: 'TRIGGER_CALM_MOMENT' });
+  } else if (command === 'speak') {
+    SugamInjector.send(tab.id, { action: 'START_VOICE' });
   }
 });
 
@@ -115,6 +124,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .then(() => sendResponse({ success: true }))
       .catch(() => sendResponse({ success: false }));
     return true; // keep the channel open for the async response
+  }
+
+  const voice = SugamVoiceWorker.handle(request, sender.tab);
+  if (voice) {
+    voice.then(sendResponse).catch(() => sendResponse(null));
+    return true;
   }
 
   // "Stop the movement" on the sender's own tab.

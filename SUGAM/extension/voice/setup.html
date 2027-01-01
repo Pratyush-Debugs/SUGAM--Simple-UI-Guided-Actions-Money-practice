@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUGAM - Speak</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="en">English</button>
+      <button data-lang="hi">हिंदी</button>
+    </div>
+    <h1><span aria-hidden="true">🎤</span> <span data-i18n="vsTitle">Speak to SUGAM</span></h1>
+    <p data-i18n="vsIntro">Press Speak, say one thing, and the helper opens. Set it up once here.</p>
+
+    <section id="step-microphone" aria-labelledby="h-microphone">
+      <h2 id="h-microphone" data-i18n="vsStep1">1. Allow the microphone</h2>
+      <div id="ask">
+        <p data-i18n="vsChoose">Chrome will ask a question. Choose the first answer:</p>
+        <div class="prompt" aria-hidden="true">
+          <div class="answer chosen"><span>Allow while visiting the site</span><b>👈</b></div>
+          <div class="answer">Allow this time</div>
+          <div class="answer">Never allow</div>
+        </div>
+        <button class="main" id="btn-allow" data-i18n="vsAllow">Allow the microphone</button>
+      </div>
+      <p class="done" id="microphone-done" data-i18n="vsAllowed" hidden>The microphone is allowed.</p>
+      <p class="problem" id="problem" role="alert"></p>
+      <p class="small" data-i18n="vsPrivate">The words spoken to this button are understood on this computer. They are not saved or sent anywhere.</p>
+    </section>
+
+    <section id="step-sites" aria-labelledby="h-sites">
+      <h2 id="h-sites" data-i18n="vsStep2">2. Show the Speak button on every website</h2>
+      <p data-i18n="vsSites">Without this, open SUGAM on a page first. The button never appears on bank, payment and password pages.</p>
+      <button class="main" id="btn-sites" data-i18n="vsSitesAllow">Show it on every website</button>
+      <p class="done" id="sites-done" data-i18n="vsSitesDone" hidden>The Speak button is on every website.</p>
+    </section>
+
+    <p class="ready" id="ready" role="status"></p>
+  </main>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/injector.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

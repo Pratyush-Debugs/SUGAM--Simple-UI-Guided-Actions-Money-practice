@@ -13,12 +13,14 @@ A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI
 - **Form Wizard:** turns long forms into one calm question at a time. It never submits a form and never touches passwords, PINs or OTPs.
 - **Stop the movement:** sliders, autoplay videos, GIFs and moving adverts are stopped or covered, and sale clocks are covered with the day the offer ends. Real time limits stay in view.
 - **Take a break:** a calm screen with one tap to a trusted person or the 1930 Cyber Helpline.
+- **Speak:** press one button and say what is needed in Hindi or Hinglish ("padhkar sunao", "timer hatao"). The right helper starts, with Undo. Every command also has a picture to tap. Voice never pays, submits or fills in a box, and it is off on bank, payment and password pages.
 - **Safe UPI practice:** a pretend phone with play money (₹2,500, PIN 1 2 3 4) and scam-spotter lessons: fake refunds, "scan to receive" QR codes and fake KYC threats.
 
 ## Privacy and permissions
 
 - **No standing access to websites.** SUGAM runs on a page only when the user opens it there (popup, `Alt+Shift+S`, or the right-click menu). Turning on **"Use SUGAM on every website"** asks Chrome's permission first, and can be turned off at any time.
-- **Nothing leaves the device.** SUGAM has no server, no account and no cloud AI. Summaries, the dictionary, reading aloud and the UPI practice all run in the browser. Banking, payment and password pages are never summarised. One exception to know about: voice answers in the Form Wizard use Chrome's own speech recognition, which may send the spoken words to Google to turn them into text. Typing works without it.
+- **Nothing leaves the device.** SUGAM has no server, no account and no cloud AI. Summaries, the dictionary, reading aloud and the UPI practice all run in the browser. Banking, payment and password pages are never summarised. One exception to know about: voice answers in the Form Wizard use Chrome's own speech recognition, which may send the spoken words to Google to turn them into text. Typing works without it. The **Speak** button does not use it: its commands are understood on the computer, and no sound or words are saved or sent.
+- **The microphone** is allowed once, on a set-up page, and is open only from the press of Speak until the answer.
 - **Translate works on the page itself, with no key.** Turning on Translate replaces the English words on the page with Hindi, right where they stand (and Hindi with English), using Chrome's own on-device translator (Chrome 138 or newer; a one-time language pack is downloaded when Translate is first turned on). The page text never leaves the device, banking and password pages are never changed, and turning Translate off brings back every original word.
 - **The caregiver PIN is never stored.** Only a salted hash of it is kept.
 - **Zero residue.** Switching SUGAM off restores the page exactly as the website rendered it.
@@ -39,6 +41,7 @@ A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI
 | `SUGAM/extension/content/` | Page helpers: `content.js` core plus one file per feature in `features/` |
 | `SUGAM/extension/shared/` | Storage, translations (`i18n.js`), safe DOM helpers, sensitive-site rules, on-device summariser, injector |
 | `SUGAM/extension/popup/`, `sidepanel/`, `sandbox/` | Popup, easy-read side panel, UPI practice |
+| `SUGAM/extension/voice/` | Speak: microphone set-up, the hidden listener page, and the speech engine with its Hindi model (about 50 MB) |
 | `SUGAM/extension/fonts/` | Bundled fonts (SIL Open Font License) |
 | `SUGAM/extension/tests/` | Unit tests, browser tests and sample pages |
 

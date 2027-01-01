@@ -66,6 +66,10 @@ const test = base.extend({
   serviceWorker: async ({ context, grantTestSite }, use) => {
     let [worker] = context.serviceWorkers();
     if (!worker) worker = await context.waitForEvent('serviceworker');
+    // The microphone set-up page opens on install. It would stay in front of the page under test.
+    const isSetup = (page) => page.url().endsWith('/voice/setup.html');
+    await expect.poll(() => context.pages().some(isSetup)).toBe(true);
+    await context.pages().find(isSetup).close();
     if (grantTestSite) {
       // On first install SUGAM registers itself for granted sites; wait so the first page load gets it.
       await expect

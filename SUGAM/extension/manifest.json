@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SUGAM - Simple UI, Guided Actions & Money practice",
   "short_name": "SUGAM",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Accessible browsing, reading comfort, form guidance, and safe UPI practice for people with cognitive and learning differences.",
   "default_locale": "en",
   "icons": {
@@ -33,7 +33,7 @@
       "matches": ["<all_urls>"]
     }
   ],
-  "permissions": ["activeTab", "scripting", "storage", "sidePanel", "contextMenus"],
+  "permissions": ["activeTab", "scripting", "storage", "sidePanel", "contextMenus", "offscreen"],
   "commands": {
     "toggle-master-switch": {
       "suggested_key": {
@@ -48,7 +48,18 @@
         "mac": "Alt+Shift+M"
       },
       "description": "Take a break (quiet screen)"
+    },
+    "speak": {
+      "suggested_key": {
+        "default": "Alt+Shift+V",
+        "mac": "Alt+Shift+V"
+      },
+      "description": "Speak: ask for a helper by voice"
     }
   },
-  "optional_host_permissions": ["<all_urls>"]
+  "optional_host_permissions": ["<all_urls>"],
+  "minimum_chrome_version": "116",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
 }

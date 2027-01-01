@@ -72,8 +72,11 @@
           if (this.readingRulerElem) this.teardownRuler();
           if (this.explainCardElem) this.dismissWordExplanation();
           if (this.isReading()) this.teardownReadAloud();
+          this.closeVoiceCard();
         }
       });
+
+      this.watchVoiceSetting();
 
       // Apply initial state if master switch is ON
       if (this.isMasterOn) {
@@ -118,7 +121,9 @@
             const keepWizard = !!this.wizardModalElem;
             // Nor may it set the page moving again.
             const keepStill = !!(this.still || this.countdownInterval) && !!this.settings.stillPage?.enabled;
-            this.teardownAllHelpers({ keepSpeech, keepWizard, keepStill });
+            // Nor may it close the card of the Speak button.
+            const keepVoice = !!this.voiceCard;
+            this.teardownAllHelpers({ keepSpeech, keepWizard, keepStill, keepVoice });
             this.applyAllHelpers();
           }
           sendResponse({ success: true });
@@ -126,6 +131,11 @@
 
         case 'TRIGGER_CALM_MOMENT':
           this.triggerCalmMoment();
+          sendResponse({ success: true });
+          break;
+
+        case 'START_VOICE':
+          this.startVoice();
           sendResponse({ success: true });
           break;
 
@@ -185,7 +195,7 @@
         // spoken, then remove it so SUGAM leaves nothing behind on the page.
         setTimeout(() => {
           // Leave a Form Wizard that was opened in the meantime alone.
-          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem) {
+          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem && !this.voiceCard) {
             this.shadowHost.remove();
             this.shadowHost = null;
             this.shadowRoot = null;
@@ -402,6 +412,11 @@
         this.setupTranslatePage(this.settings.translate);
       }
 
+      // Speak button
+      if (this.settings.voice?.enabled) {
+        this.setupVoiceButton();
+      }
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -409,7 +424,7 @@
     /**
      * Complete teardown: Leaves ZERO trace in DOM or styles.
      */
-    teardownAllHelpers({ keepSpeech = false, keepWizard = false, keepStill = false } = {}) {
+    teardownAllHelpers({ keepSpeech = false, keepWizard = false, keepStill = false, keepVoice = false } = {}) {
       // Remove class from html
       document.documentElement.classList.remove(
         'sugam-active',
@@ -473,11 +488,13 @@
       // Teardown Explain This Word
       this.teardownWordExplanation();
 
+      this.teardownVoice({ keepVoice });
+
       // Remove Calm overlay if open
       this.dismissCalmMoment();
 
-      // Completely remove shadow root container from page (unless the open wizard, the reading bar or the still-page notes live in it)
-      if (this.shadowHost && !keepWizard && !keepStill && !keepSpeech) {
+      // Completely remove shadow root container from page (unless something that is kept lives in it)
+      if (this.shadowHost && !keepWizard && !keepStill && !keepSpeech && !keepVoice) {
         this.shadowHost.remove();
         this.shadowHost = null;
         this.shadowRoot = null;

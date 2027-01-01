@@ -38,7 +38,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 4. **On-Device Summaries:**
    - An on-device summariser picks the most useful sentences (the first one, those with numbers, ₹ amounts and words like *date*, *fee*, *apply*) and shows at most 8 as easy-read cards with Indian context pictograms (Rupee, UPI, QR, OTP, Bank, Bill).
    - No page text is sent anywhere: SUGAM has no server and no cloud AI. Sensitive pages (banking, payment, passwords) are never summarised.
-   - The one feature that may use the internet is voice answers in the Form Wizard: Chrome's own speech recognition may send the spoken words to Google to turn them into text.
+   - The one feature that may send spoken words is voice answers in the Form Wizard (not the Speak button): Chrome's own speech recognition may send the spoken words to Google to turn them into text.
 5. **Machine Output Labels:**
    - Each summary says where it was made: *"Made on this device. Nothing was sent to the internet."*
    - *"Computer translation. Check amounts and dates in the original."*
@@ -101,6 +101,14 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - Transforms intimidating web forms into one question per screen.
 - Clear hints, dictation support, friendly specific errors.
 - "Check your answers" review screen. SUGAM never submits forms.
+
+### Speak (voice commands)
+- One **Speak** button on the page (or `Alt+Shift+V`). It understands a fixed list of 13 commands in Hindi and Hinglish, in `shared/voice-commands.js`.
+- **Only a whole phrase starts a helper.** Anything less shows pictures to choose from. "Turn everything off" asks first, and changes have an Undo.
+- Requests to pay, submit, or fill in an OTP or password are refused.
+- There is no button on bank, payment and password pages (`SensitiveDetector.isVoiceOff`).
+- The words are understood on the computer by Vosk with a small Hindi model (`voice/engine/`, Apache License 2.0). The listener page closes after 10 minutes without use.
+- The microphone is allowed once on `voice/setup.html`, because Chrome cannot ask from the popup.
 
 ### 9. Safe UPI & Money Practice (`5.1` MUST)
 - Dedicated interactive smartphone sandbox (`sandbox/upi-practice.html`).

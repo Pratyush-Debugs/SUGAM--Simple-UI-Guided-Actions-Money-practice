@@ -38,7 +38,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     translate: 'translate',
     moneyPractice: 'moneyPractice',
     explainWord: 'explainWord',
-    numbersHelper: 'numbersHelper'
+    numbersHelper: 'numbersHelper',
+    voice: 'voice'
   };
 
   let isReading = false; // what the page is doing now, not a saved setting
@@ -208,7 +209,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['txt-tile-translate', 'tileTranslate'],
       ['txt-tile-moneypractice', 'tileMoneyPractice'],
       ['txt-tile-explainword', 'tileExplainWord'],
-      ['txt-tile-numbers', 'tileNumbersHelper']
+      ['txt-tile-numbers', 'tileNumbersHelper'],
+      ['txt-tile-voice', 'tileVoice']
     ];
 
     tileIds.forEach(([domId, i18nKey]) => {
@@ -293,6 +295,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (feature === 'formWizard') nextVal = true;
       if (feature === 'translate' && nextVal) {
         nextVal = await prepareTranslation(settings.translate?.targetLanguage || 'hi');
+      }
+      if (feature === 'voice' && nextVal) {
+        // The microphone is allowed once, on a page of its own: Chrome cannot ask from this popup.
+        const { state } = await navigator.permissions.query({ name: 'microphone' });
+        if (state !== 'granted') {
+          await chrome.runtime.sendMessage({ action: 'VOICE_SETUP' });
+          window.close();
+          return;
+        }
       }
       settings[feature].enabled = nextVal;
 

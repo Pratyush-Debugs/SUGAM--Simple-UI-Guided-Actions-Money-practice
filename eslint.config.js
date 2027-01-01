@@ -24,6 +24,9 @@ const sharedGlobals = {
   SugamStill: 'readonly',
   SugamCovers: 'readonly',
   SugamStillWorker: 'readonly',
+  SugamVoiceWorker: 'readonly',
+  SugamVoiceCommands: 'readonly',
+  Vosk: 'readonly',
   // content/page-safety.js
   isPageSensitive: 'readonly',
   isFieldSensitive: 'readonly',
@@ -32,7 +35,7 @@ const sharedGlobals = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', 'coverage/', 'dist/'] },
+  { ignores: ['node_modules/', 'coverage/', 'dist/', 'SUGAM/extension/voice/engine/'] },
   js.configs.recommended,
   {
     files: ['SUGAM/extension/**/*.js'],
@@ -61,7 +64,7 @@ module.exports = [
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },
   {
-    files: ['SUGAM/extension/background/still-page.js'],
+    files: ['still-page', 'voice'].map((name) => `SUGAM/extension/background/${name}.js`),
     languageOptions: { globals: { ...globals.node } },
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },
