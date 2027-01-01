@@ -181,10 +181,17 @@ const SugamNumberWords = {
         const next = /\d/.test(plain[start] || '') ? this.readAmount(plain, start) : null;
         const isYear = next && !nextSign && !next.multiplier && /^(?:19|20)\d\d$/.test(String(next.number));
         if (next && !isYear) {
-          if (!first.multiplier && next.multiplier && first.number < this.SMALLEST) {
-            // "7.57 - 8.96 Lakh" shares its unit. With a second ₹, or a first number that is larger, it is unclear.
-            if (nextSign || first.number >= next.number) unclear = true;
-            else first.value = Math.round(first.number * next.multiplier * 100) / 100;
+          if (!first.multiplier && next.multiplier) {
+            // "7.57 - 8.96 Lakh" and "1,882–1,943 crore" share their unit. "Rs. 40,000 to Rs. 75 lakh" does not:
+            // the second has its own sign and the first number is larger. Anything else is unclear.
+            const isSmaller = first.number < next.number;
+            if (isSmaller && !nextSign) {
+              first.multiplier = next.multiplier;
+              first.isIndian = /lakh|lac|crore|thousand|लाख|करोड|हज/i.test(plain.slice(start, next.end));
+              first.value = Math.round(first.number * next.multiplier * 100) / 100;
+            } else if (isSmaller || !nextSign || first.number < this.SMALLEST) {
+              unclear = true;
+            }
           }
           if (next.value > first.value || unclear) {
             second = next;

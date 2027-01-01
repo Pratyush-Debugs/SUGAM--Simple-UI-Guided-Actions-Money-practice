@@ -55,6 +55,10 @@ test('ranges: a shared unit, separate units, and unclear ones', () => {
   says('Rs.10,000 to 15,000', '10 thousand to 15 thousand rupees');
   says('₹2,000 - 3 months', '2 thousand rupees');
   says('₹1,500 to 2024', '1 thousand 500 rupees');
+  // Film pages on Wikipedia: the crore belongs to both numbers.
+  silent('₹1,882–1,943 crore', '₹850–852 crore');
+  says('₹1,622–1,800.5 crore', '1,622 crore to 1,800 crore 50 lakh rupees');
+  silent('₹1,882 – ₹1,943 crore', 'Rs. 40,000 to 75 lakh');
   silent('₹500 - 2 Lakh', '₹10 - ₹15.5 Lakh', '₹10-20 के नोट');
 });
 
