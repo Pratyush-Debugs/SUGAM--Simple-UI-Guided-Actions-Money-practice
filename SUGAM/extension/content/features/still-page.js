@@ -439,23 +439,23 @@ SugamFeatures.stillPage = {
           display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
         }
         .sugam-note {
-          position: relative; width: min(330px, 90vw); background: #FAF8F5; color: #29252D; border: 2px solid #59366E;
+          position: relative; width: min(330px, 90vw); background: #FAF9F6; color: #1E1E1E; border: 2px solid #1E5A3E;
           border-radius: 12px; padding: 8px 12px 12px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); font-size: 15px; line-height: 1.5;
         }
-        .sugam-note-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #59366E; }
+        .sugam-note-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #1E5A3E; }
         .sugam-note strong { display: block; font-size: 18px; }
         .sugam-note button {
-          width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; background: none; color: #59366E;
+          width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; background: none; color: #1E5A3E;
           font-size: 18px; font-weight: 600; cursor: pointer;
         }
-        .sugam-note button:hover { background: #E7DDF0; }
-        .sugam-note button:focus-visible { outline: 3px solid #59366E; outline-offset: 2px; }
+        .sugam-note button:hover { background: #EAF3ED; }
+        .sugam-note button:focus-visible { outline: 3px solid #1E5A3E; outline-offset: 2px; }
         .sugam-note.small { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
         .sugam-note.small .sugam-note-head span, .sugam-note.small .sugam-note-words { display: none; }
         .sugam-note.small.nothing-to-put-back { display: none; }
         .sugam-note.small button:is(:hover, :focus-visible)::after {
           content: attr(aria-label); position: absolute; right: 46px; top: 2px; padding: 4px 12px; white-space: nowrap;
-          background: #FAF8F5; color: #29252D; border: 2px solid #59366E; border-radius: 8px; font-size: 14px;
+          background: #FAF9F6; color: #1E1E1E; border: 2px solid #1E5A3E; border-radius: 8px; font-size: 14px;
         }
       </style>`;
       shadow.appendChild(notes);
@@ -596,11 +596,11 @@ SugamFeatures.stillPage = {
     host.style.cssText = 'position:fixed; top:16px; right:16px; z-index:2147483647;';
     host.attachShadow({ mode: 'open' }).innerHTML = `
       <style>
-        div { width: min(320px, 90vw); box-sizing: border-box; background: #FAF8F5; color: #29252D; border: 2px solid #59366E;
+        div { width: min(320px, 90vw); box-sizing: border-box; background: #FAF9F6; color: #1E1E1E; border: 2px solid #1E5A3E;
           border-radius: 12px; padding: 14px 16px; font: 15px/1.5 "Segoe UI", "Noto Sans Devanagari", sans-serif; }
         button { margin: 10px 8px 0 0; padding: 8px 14px; min-height: 36px; border: none; border-radius: 8px;
-          background: #59366E; color: #FAF8F5; font-size: 14px; font-weight: 600; cursor: pointer; }
-        button + button { background: #E7DDF0; color: #59366E; }
+          background: #1E5A3E; color: #FAF9F6; font-size: 14px; font-weight: 600; cursor: pointer; }
+        button + button { background: #EAF3ED; color: #1E5A3E; }
       </style>
       <div role="status">${t('stillRefreshNote')}<br>
         <button id="refresh">${t('stillRefresh')}</button><button id="later">${t('close')}</button>

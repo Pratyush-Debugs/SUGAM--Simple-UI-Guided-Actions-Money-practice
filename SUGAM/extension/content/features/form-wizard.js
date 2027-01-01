@@ -225,10 +225,10 @@ SugamFeatures.formWizard = {
     notice.setAttribute('role', 'status');
     notice.style.cssText =
       'position:fixed; top:24px; left:50%; transform:translateX(-50%); width:min(440px, 92vw); padding:18px 20px;' +
-      'background:#FAF8F5; color:#29252D; border:2.5px solid #59366E; border-radius:14px; font-size:16px;' +
+      'background:#FAF9F6; color:#1E1E1E; border:2.5px solid #1E5A3E; border-radius:14px; font-size:16px;' +
       'line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,0.3); z-index:2147483646;';
     notice.innerHTML = `
-      <strong style="color:#59366E;">📝 ${t('wzName')}</strong>
+      <strong style="color:#1E5A3E;">📝 ${t('wzName')}</strong>
       <div style="margin:6px 0 12px;">${html}</div>
       <button class="sugam-badge-btn" id="sugam-notice-close" style="min-height:40px;">${t('close')}</button>
     `;
@@ -308,7 +308,7 @@ SugamFeatures.formWizard = {
           left: 0;
           width: 100vw;
           height: 100vh;
-          background: rgba(41, 37, 45, 0.8);
+          background: rgba(30, 30, 30, 0.8);
           backdrop-filter: blur(5px);
           z-index: 2147483647;
           display: flex;
@@ -317,13 +317,13 @@ SugamFeatures.formWizard = {
           padding: 20px;
         }
         .sugam-wz-card {
-          background: #FAF8F5;
-          color: #29252D;
+          background: #FAF9F6;
+          color: #1E1E1E;
           border-radius: 20px;
           padding: 32px;
           max-width: 600px;
           width: 100%;
-          border: 3.5px solid #59366E;
+          border: 3.5px solid #1E5A3E;
           box-shadow: 0 16px 40px rgba(0,0,0,0.35);
           display: flex;
           flex-direction: column;
@@ -339,35 +339,35 @@ SugamFeatures.formWizard = {
         .sugam-wz-step {
           font-size: 14px;
           font-weight: 800;
-          color: #59366E;
-          background: #E7DDF0;
+          color: #1E5A3E;
+          background: #EAF3ED;
           padding: 6px 14px;
           border-radius: 999px;
         }
         .sugam-progress-bar {
           width: 100%;
           height: 8px;
-          background: #E7DDF0;
+          background: #EAF3ED;
           border-radius: 999px;
           overflow: hidden;
           margin-bottom: 24px;
         }
         .sugam-progress-fill {
           height: 100%;
-          background: #59366E;
+          background: #1E5A3E;
           transition: width 0.3s ease;
         }
         .sugam-wz-label {
           font-size: 22px;
           font-weight: 800;
-          color: #29252D;
+          color: #1E1E1E;
           margin-bottom: 8px;
           display: block;
           line-height: 1.3;
         }
         .sugam-wz-hint {
           font-size: 15px;
-          color: #555;
+          color: #4F4D47;
           margin-bottom: 16px;
         }
         .sugam-input-row {
@@ -379,22 +379,22 @@ SugamFeatures.formWizard = {
         .sugam-wz-input, .sugam-wz-select, .sugam-wz-textarea {
           width: 100%;
           padding: 14px 16px;
-          border: 2.5px solid #59366E;
+          border: 2.5px solid #1E5A3E;
           border-radius: 12px;
           font-size: 18px;
-          color: #29252D;
+          color: #1E1E1E;
           background: #FFFFFF;
           min-height: 52px;
           font-family: inherit;
         }
         .sugam-wz-input:focus, .sugam-wz-select:focus, .sugam-wz-textarea:focus {
-          outline: 3px solid #59366E;
+          outline: 3px solid #1E5A3E;
           outline-offset: 2px;
         }
         .sugam-mic-btn {
-          background: #E7DDF0;
-          color: #59366E;
-          border: 2px solid #59366E;
+          background: #EAF3ED;
+          color: #1E5A3E;
+          border: 2px solid #1E5A3E;
           border-radius: 12px;
           padding: 12px 16px;
           font-weight: 700;
@@ -406,7 +406,7 @@ SugamFeatures.formWizard = {
           align-items: center;
           gap: 6px;
         }
-        .sugam-mic-btn:hover { background: #FAF8F5; }
+        .sugam-mic-btn:hover { background: #FAF9F6; }
         .sugam-val-hint {
           font-size: 14px;
           font-weight: 700;
@@ -414,14 +414,14 @@ SugamFeatures.formWizard = {
           min-height: 20px;
         }
         .sugam-val-hint.error { color: #C62828; }
-        .sugam-val-hint.ok { color: #2E7D32; }
+        .sugam-val-hint.ok { color: #1E5A3E; }
         .sugam-wz-btns {
           display: flex;
           justify-content: space-between;
           align-items: center;
           gap: 12px;
           margin-top: 24px;
-          border-top: 1.5px solid #E7DDF0;
+          border-top: 1.5px solid #AECAB8;
           padding-top: 20px;
         }
         .sugam-wz-btn {
@@ -432,11 +432,11 @@ SugamFeatures.formWizard = {
           cursor: pointer;
           min-height: 48px;
         }
-        .sugam-wz-btn-primary { background: #59366E; color: #FAF8F5; border: none; }
-        .sugam-wz-btn-primary:hover { background: #432854; }
-        .sugam-wz-btn-secondary { background: #E7DDF0; color: #59366E; border: 2px solid #59366E; }
-        .sugam-wz-btn-link { background: transparent; border: none; color: #666; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
-        .sugam-wz-btn-link:hover { color: #59366E; }
+        .sugam-wz-btn-primary { background: #1E5A3E; color: #FAF9F6; border: none; }
+        .sugam-wz-btn-primary:hover { background: #164530; }
+        .sugam-wz-btn-secondary { background: #EAF3ED; color: #1E5A3E; border: 2px solid #1E5A3E; }
+        .sugam-wz-btn-link { background: transparent; border: none; color: #4F4D47; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
+        .sugam-wz-btn-link:hover { color: #1E5A3E; }
         .sugam-review-list {
           max-height: 320px;
           overflow-y: auto;
@@ -447,7 +447,7 @@ SugamFeatures.formWizard = {
         }
         .sugam-review-item {
           background: #FFFFFF;
-          border: 1.5px solid #E7DDF0;
+          border: 1.5px solid #AECAB8;
           border-radius: 10px;
           padding: 12px 16px;
           display: flex;
@@ -461,21 +461,21 @@ SugamFeatures.formWizard = {
           align-items: center;
           gap: 12px;
           padding: 14px 16px;
-          border: 2px solid #E7DDF0;
+          border: 2px solid #AECAB8;
           border-radius: 12px;
           margin-bottom: 10px;
           font-size: 18px;
           cursor: pointer;
           background: #FFFFFF;
         }
-        .sugam-wz-choice:focus-within { outline: 3px solid #59366E; outline-offset: 2px; }
-        .sugam-wz-choice input { width: 22px; height: 22px; accent-color: #59366E; flex: none; }
-        .sugam-review-item strong { color: #59366E; font-size: 15px; }
-        .sugam-review-item span { color: #29252D; font-size: 15px; }
+        .sugam-wz-choice:focus-within { outline: 3px solid #1E5A3E; outline-offset: 2px; }
+        .sugam-wz-choice input { width: 22px; height: 22px; accent-color: #1E5A3E; flex: none; }
+        .sugam-review-item strong { color: #1E5A3E; font-size: 15px; }
+        .sugam-review-item span { color: #1E1E1E; font-size: 15px; }
         .sugam-btn-change {
-          background: #E7DDF0;
-          color: #59366E;
-          border: 1.5px solid #59366E;
+          background: #EAF3ED;
+          color: #1E5A3E;
+          border: 1.5px solid #1E5A3E;
           border-radius: 8px;
           padding: 6px 14px;
           font-weight: 700;
@@ -630,8 +630,8 @@ SugamFeatures.formWizard = {
         let reqListHtml = '';
         if (requiredItems.length > 0) {
           reqListHtml = `
-            <div style="background:#E7DDF0; border-radius:12px; padding:16px; margin:16px 0;">
-              <strong style="color:#59366E; font-size:16px; display:block; margin-bottom:8px;">${t('wzItemsNeeded')}</strong>
+            <div style="background:#EAF3ED; border:1px solid #AECAB8; border-radius:12px; padding:16px; margin:16px 0;">
+              <strong style="color:#1E5A3E; font-size:16px; display:block; margin-bottom:8px;">${t('wzItemsNeeded')}</strong>
               <ul style="padding-left:20px; line-height:1.6; font-size:15px;">
                 ${requiredItems.map((q) => `<li>${esc(q.label)}</li>`).join('')}
               </ul>
@@ -645,7 +645,7 @@ SugamFeatures.formWizard = {
             ${questions.length === 1 ? t('wzIntroOne') : t('wzIntro', { n: questions.length })}
           </p>
           ${reqListHtml}
-          <div style="font-size:14px; color:#59366E; margin-top:8px;">
+          <div style="font-size:14px; color:#1E5A3E; margin-top:8px;">
             ${t('wzPromise')}
           </div>
         `;
@@ -700,7 +700,7 @@ SugamFeatures.formWizard = {
           <h2 class="sugam-wz-label">${t('wizardCheckAnswers')}</h2>
           <p class="sugam-wz-hint">${t('wzReviewHint')}</p>
           <div class="sugam-review-list">${reviewItemsHtml}</div>
-          <div style="background:#FFF3E0; border:1.5px solid #FF9800; border-radius:10px; padding:12px; font-size:14px; color:#29252D;">
+          <div style="background:#FDF6E7; border:1.5px solid #E2BE6B; border-radius:10px; padding:12px; font-size:14px; color:#1E1E1E;">
             ${t('wzFillNote')}
           </div>
         `;
@@ -741,7 +741,7 @@ SugamFeatures.formWizard = {
           const submit = 'button[type="submit"], input[type="submit"], button:not([type])';
           const target = last.closest('form')?.querySelector(submit) || last;
           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          target.style.outline = '4px solid #59366E';
+          target.style.outline = '4px solid #1E5A3E';
           target.style.outlineOffset = '4px';
           target.focus();
           this.announceToScreenReader(t('wizardDoneHandoff'));

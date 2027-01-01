@@ -109,9 +109,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         cardsContainer.replaceChildren();
         const sensitiveBox = document.createElement('div');
         sensitiveBox.className = 'sp-disclaimer';
-        sensitiveBox.style.borderColor = '#59366E';
-        sensitiveBox.style.color = '#59366E';
-        sensitiveBox.style.backgroundColor = '#F3EDF7';
+        sensitiveBox.style.borderColor = '#1E5A3E';
+        sensitiveBox.style.color = '#1E5A3E';
+        sensitiveBox.style.backgroundColor = '#EAF3ED';
 
         const titleDiv = document.createElement('div');
         titleDiv.style.fontWeight = '800';
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const descP = document.createElement('p');
         descP.style.fontSize = '13px';
         descP.style.lineHeight = '1.4';
-        descP.style.color = '#29252D';
+        descP.style.color = '#1E1E1E';
         descP.textContent =
           'This page contains sensitive password, PIN, or payment fields. To protect your financial security, summaries are never created on sensitive pages.';
 
@@ -273,14 +273,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const entry = document.createElement('div');
       entry.style.cssText =
-        'background:#FFF; border:1.5px solid #E7DDF0; border-radius:10px; padding:12px; margin-bottom:8px;';
+        'background:#FFF; border:1.5px solid #AECAB8; border-radius:10px; padding:12px; margin-bottom:8px;';
 
       const title = document.createElement('div');
-      title.style.cssText = 'font-weight:700; color:#59366E; margin-bottom:4px;';
+      title.style.cssText = 'font-weight:700; color:#1E5A3E; margin-bottom:4px;';
       title.textContent = item.title;
 
       const saved = document.createElement('div');
-      saved.style.cssText = 'font-size:12px; color:#666;';
+      saved.style.cssText = 'font-size:12px; color:#6E6B64;';
       saved.textContent = t('spSavedAt', { time: item.timestamp });
 
       const link = document.createElement('a');
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.style.cssText =
-        'display:inline-block; margin-top:6px; color:#59366E; font-weight:700; text-decoration:underline;';
+        'display:inline-block; margin-top:6px; color:#1E5A3E; font-weight:700; text-decoration:underline;';
       link.textContent = t('spResume');
 
       entry.append(title, saved, link);

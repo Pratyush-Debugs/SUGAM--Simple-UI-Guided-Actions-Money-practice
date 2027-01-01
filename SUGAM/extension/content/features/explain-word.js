@@ -183,12 +183,12 @@ SugamFeatures.explainWord = {
         left: 16px;
         width: 340px;
         max-width: calc(100vw - 24px);
-        background-color: #FAF8F5;
-        color: #29252D;
-        border: 2.5px solid #59366E;
+        background-color: #FAF9F6;
+        color: #1E1E1E;
+        border: 2.5px solid #1E5A3E;
         border-radius: 16px;
         padding: 16px 18px;
-        box-shadow: 0 10px 28px rgba(41, 37, 45, 0.24);
+        box-shadow: 0 10px 28px rgba(30, 30, 30, 0.22);
         z-index: 2147483646;
         font-size: 15px;
         line-height: 1.55;
@@ -211,22 +211,22 @@ SugamFeatures.explainWord = {
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #59366E;
+        color: #1E5A3E;
       }
       .sugam-explain-word {
         margin: 0;
         font-size: 19px;
         font-weight: 800;
-        color: #29252D;
+        color: #1E1E1E;
         word-break: break-word;
       }
       .sugam-explain-close {
         flex-shrink: 0;
         min-width: 44px;
         min-height: 44px;
-        background-color: #F3EDF7;
-        color: #59366E;
-        border: 1.5px solid #E7DDF0;
+        background-color: #EAF3ED;
+        color: #1E5A3E;
+        border: 1.5px solid #AECAB8;
         border-radius: 10px;
         font-size: 18px;
         font-weight: 700;
@@ -235,29 +235,29 @@ SugamFeatures.explainWord = {
         align-items: center;
         justify-content: center;
       }
-      .sugam-explain-close:hover { background-color: #E7DDF0; }
+      .sugam-explain-close:hover { background-color: #AECAB8; }
       .sugam-explain-close:focus-visible,
       .sugam-explain-listen:focus-visible {
-        outline: 3px solid #59366E;
+        outline: 3px solid #1E5A3E;
         outline-offset: 2px;
       }
       .sugam-explain-meaning {
         margin: 0 0 10px 0;
         font-size: 15.5px;
-        color: #29252D;
+        color: #1E1E1E;
       }
       .sugam-explain-example {
-        background-color: #F3EDF7;
-        border-left: 4px solid #59366E;
+        background-color: #EAF3ED;
+        border-left: 4px solid #1E5A3E;
         border-radius: 8px;
         padding: 8px 12px;
         margin-bottom: 10px;
         font-size: 14px;
-        color: #29252D;
+        color: #1E1E1E;
       }
       .sugam-explain-example-label {
         font-weight: 700;
-        color: #59366E;
+        color: #1E5A3E;
         margin-right: 4px;
       }
       .sugam-explain-footer {
@@ -271,8 +271,8 @@ SugamFeatures.explainWord = {
       .sugam-explain-listen {
         min-height: 44px;
         padding: 8px 14px;
-        background-color: #59366E;
-        color: #FAF8F5;
+        background-color: #1E5A3E;
+        color: #FAF9F6;
         border: none;
         border-radius: 10px;
         font-size: 14px;
@@ -282,10 +282,10 @@ SugamFeatures.explainWord = {
         align-items: center;
         gap: 6px;
       }
-      .sugam-explain-listen:hover { background-color: #432854; }
+      .sugam-explain-listen:hover { background-color: #164530; }
       .sugam-explain-source {
         font-size: 12px;
-        color: #5A5362;
+        color: #4F4D47;
       }
     `;
 

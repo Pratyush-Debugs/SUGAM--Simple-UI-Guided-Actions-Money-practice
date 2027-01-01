@@ -258,8 +258,8 @@
           position: fixed;
           bottom: 24px;
           right: 24px;
-          background-color: #59366E;
-          color: #FAF8F5;
+          background-color: #1E5A3E;
+          color: #FAF9F6;
           padding: 10px 16px;
           border-radius: 999px;
           font-size: 14px;
@@ -270,18 +270,18 @@
           gap: 12px;
           pointer-events: auto;
           cursor: pointer;
-          border: 2px solid #FAF8F5;
+          border: 2px solid #FAF9F6;
           transition: transform 0.15s ease;
           z-index: 2147483645;
         }
         .sugam-floating-badge:hover, .sugam-floating-badge:focus-visible {
           transform: translateY(-2px);
-          outline: 3px solid #FAF8F5;
+          outline: 3px solid #FAF9F6;
           outline-offset: 2px;
         }
         .sugam-badge-btn {
-          background-color: #E7DDF0;
-          color: #59366E;
+          background-color: #EAF3ED;
+          color: #1E5A3E;
           border: none;
           padding: 4px 12px;
           border-radius: 12px;
@@ -298,11 +298,11 @@
           left: 50%;
           transform: translateX(-50%);
           max-width: min(440px, calc(100vw - 32px));
-          background-color: #59366E;
-          color: #FAF8F5;
+          background-color: #1E5A3E;
+          color: #FAF9F6;
           padding: 10px 14px;
           border-radius: 18px;
-          border: 2px solid #FAF8F5;
+          border: 2px solid #FAF9F6;
           font-size: 15px;
           line-height: 1.5;
           box-shadow: 0 4px 16px rgba(0,0,0,0.25);
@@ -311,8 +311,8 @@
           z-index: 2147483646;
         }
         .sugam-read-btn {
-          background-color: #E7DDF0;
-          color: #59366E;
+          background-color: #EAF3ED;
+          color: #1E5A3E;
           border: none;
           min-width: 96px;
           min-height: 44px;
@@ -323,15 +323,15 @@
           cursor: pointer;
         }
         .sugam-read-btn:hover { background-color: #FFFFFF; }
-        .sugam-read-btn:focus-visible { outline: 3px solid #FAF8F5; outline-offset: 2px; }
+        .sugam-read-btn:focus-visible { outline: 3px solid #FAF9F6; outline-offset: 2px; }
 
         /* Floating Form Wizard Launcher Pill (Bottom Left) */
         .sugam-floating-wizard-pill {
           position: fixed;
           bottom: 24px;
           left: 24px;
-          background-color: #59366E;
-          color: #FAF8F5;
+          background-color: #1E5A3E;
+          color: #FAF9F6;
           padding: 12px 20px;
           border-radius: 999px;
           font-size: 15px;
@@ -342,14 +342,14 @@
           gap: 10px;
           pointer-events: auto;
           cursor: pointer;
-          border: 2.5px solid #FAF8F5;
+          border: 2.5px solid #FAF9F6;
           transition: transform 0.15s ease, background-color 0.15s ease;
           z-index: 2147483645;
         }
         .sugam-floating-wizard-pill:hover, .sugam-floating-wizard-pill:focus-visible {
           transform: translateY(-2px);
-          background-color: #432854;
-          outline: 3px solid #FAF8F5;
+          background-color: #164530;
+          outline: 3px solid #FAF9F6;
           outline-offset: 2px;
         }
       `;

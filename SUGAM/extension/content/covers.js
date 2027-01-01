@@ -86,14 +86,14 @@ const SugamCovers = {
         .cover {
           position: absolute; box-sizing: border-box; margin: 0; padding: 4px 8px; overflow: hidden; cursor: pointer;
           display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2px 8px;
-          background: #FAF8F5; color: #29252D; border: 2px solid #59366E; border-radius: 8px;
+          background: #FAF9F6; color: #1E1E1E; border: 2px solid #1E5A3E; border-radius: 8px;
           font: 600 15px/1.3 "SUGAM Lexend", Lexend, "Segoe UI", "Noto Sans Devanagari", sans-serif; text-align: center;
         }
         .cover[hidden] { display: none; }
-        .show { color: #59366E; text-decoration: underline; }
+        .show { color: #1E5A3E; text-decoration: underline; }
         .small { font-size: 12px; padding: 0 4px; border-width: 1px; }
         .small .show { display: none; }
-        .cover:focus-visible { outline: 3px solid #59366E; outline-offset: 2px; }
+        .cover:focus-visible { outline: 3px solid #1E5A3E; outline-offset: 2px; }
       </style>`;
     document.documentElement.append(this.host);
     this.onMove = () => this.place();

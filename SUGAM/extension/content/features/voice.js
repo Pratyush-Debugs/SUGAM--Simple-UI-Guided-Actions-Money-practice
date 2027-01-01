@@ -42,41 +42,41 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     .vo-speak {
       position: fixed; right: 24px; bottom: 84px; z-index: 2147483645; pointer-events: auto;
       display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 24px; cursor: pointer;
-      background: #59366E; color: #FAF8F5; border: 3px solid #FAF8F5; border-radius: 999px;
+      background: #1E5A3E; color: #FAF9F6; border: 3px solid #FAF9F6; border-radius: 999px;
       font-size: 20px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
     }
-    .vo-speak:hover { background: #432854; }
+    .vo-speak:hover { background: #164530; }
     .vo-card {
       position: fixed; right: 24px; bottom: 84px; z-index: 2147483647; pointer-events: auto;
       width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 110px); overflow-y: auto;
-      background: #FAF8F5; color: #29252D; border: 3px solid #59366E; border-radius: 18px;
+      background: #FAF9F6; color: #1E1E1E; border: 3px solid #1E5A3E; border-radius: 18px;
       padding: 14px 18px 18px; font-size: 17px; line-height: 1.5; box-shadow: 0 8px 28px rgba(0,0,0,0.3);
     }
     .vo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .vo-title { margin: 6px 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #59366E; }
+    .vo-title { margin: 6px 0 0; font-size: 21px; line-height: 1.4; font-weight: 700; color: #1E5A3E; }
     .vo-heard { margin: 2px 0 0; }
     .vo-close {
-      flex: none; width: 44px; height: 44px; border: none; border-radius: 10px; background: none; color: #59366E;
+      flex: none; width: 44px; height: 44px; border: none; border-radius: 10px; background: none; color: #1E5A3E;
       font-size: 20px; font-weight: 700; cursor: pointer;
     }
-    .vo-level { height: 10px; margin: 12px 0 0; border-radius: 5px; background: #E7DDF0; overflow: hidden; }
-    .vo-level div { height: 100%; width: 100%; background: #59366E; transform: scaleX(0); transform-origin: left; }
+    .vo-level { height: 10px; margin: 12px 0 0; border-radius: 5px; background: #EAF3ED; overflow: hidden; }
+    .vo-level div { height: 100%; width: 100%; background: #1E5A3E; transform: scaleX(0); transform-origin: left; }
     .vo-main {
       display: block; width: 100%; min-height: 52px; margin-top: 14px; padding: 10px 16px; cursor: pointer;
-      border: 2px solid #59366E; border-radius: 12px; background: #59366E; color: #FAF8F5;
+      border: 2px solid #1E5A3E; border-radius: 12px; background: #1E5A3E; color: #FAF9F6;
       font-size: 18px; font-weight: 700;
     }
-    .vo-main.vo-plain { background: #FAF8F5; color: #59366E; }
+    .vo-main.vo-plain { background: #FAF9F6; color: #1E5A3E; }
     .vo-pictures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .vo-picture {
       display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 104px; padding: 10px 6px;
-      cursor: pointer; text-align: center; background: #FFFFFF; color: #29252D; border: 2px solid #CDBBDB;
+      cursor: pointer; text-align: center; background: #FFFFFF; color: #1E1E1E; border: 2px solid #AECAB8;
       border-radius: 12px; font-size: 16px; font-weight: 700; line-height: 1.35;
     }
     .vo-picture .vo-icon { font-size: 30px; line-height: 1.2; }
     .vo-picture small { font-size: 14px; font-weight: 400; color: #5A5360; }
-    .vo-picture:hover { background: #E7DDF0; }
-    .vo-speak:focus-visible, .vo-card button:focus-visible { outline: 3px solid #29252D; outline-offset: 2px; }
+    .vo-picture:hover { background: #EAF3ED; }
+    .vo-speak:focus-visible, .vo-card button:focus-visible { outline: 3px solid #1E1E1E; outline-offset: 2px; }
   `;
 
   const element = (tag, className, text = '') => {

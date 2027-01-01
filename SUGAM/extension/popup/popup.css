@@ -5,14 +5,14 @@
  */
 
 :root {
-  --color-warm-white: #faf8f5;
-  --color-deep-plum: #59366e;
-  --color-lavender: #e7ddf0;
-  --color-pale-lilac: #f3edf7;
-  --color-charcoal: #29252d;
-  --color-active-green: #2e7d32;
-  --color-off-grey: #616161;
-  --focus-ring: 3px solid #59366e;
+  --color-warm-white: #faf9f6;
+  --color-deep-plum: #1e5a3e;
+  --color-lavender: #aecab8;
+  --color-pale-lilac: #eaf3ed;
+  --color-charcoal: #1e1e1e;
+  --color-active-green: #1e5a3e;
+  --color-off-grey: #6e6b64;
+  --focus-ring: 3px solid #1e5a3e;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -242,7 +242,7 @@ a:focus-visible,
   display: flex;
   position: relative;
   min-height: 100px;
-  box-shadow: 0 2px 8px rgba(89, 54, 110, 0.06);
+  box-shadow: 0 2px 8px rgba(30, 90, 62, 0.06);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease,
@@ -251,7 +251,7 @@ a:focus-visible,
 
 .helper-tile:hover {
   border-color: var(--color-deep-plum);
-  box-shadow: 0 4px 12px rgba(89, 54, 110, 0.12);
+  box-shadow: 0 4px 12px rgba(30, 90, 62, 0.12);
 }
 
 .helper-tile.tile-active {
@@ -312,7 +312,7 @@ a:focus-visible,
 }
 
 .status-practice {
-  background-color: #2e7d32;
+  background-color: #1e5a3e;
   color: #ffffff;
 }
 
@@ -393,7 +393,7 @@ a:focus-visible,
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(41, 37, 45, 0.65);
+  background-color: rgba(30, 30, 30, 0.65);
   backdrop-filter: blur(4px);
   z-index: 100;
   display: flex;
@@ -694,7 +694,7 @@ input[type='range'] {
 }
 
 .btn-modal-action:hover {
-  background-color: #432854;
+  background-color: #164530;
 }
 
 .btn-modal-action.secondary {
@@ -732,7 +732,7 @@ input[type='range'] {
   }
   50% {
     transform: scale(1.12);
-    background-color: #f3edf7;
+    background-color: #eaf3ed;
   }
 }
 

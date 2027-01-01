@@ -75,11 +75,11 @@
 }
 
 :root {
-  --sugam-plum: #59366e;
-  --sugam-lavender: #e7ddf0;
-  --sugam-pale-lilac: #f3edf7;
-  --sugam-charcoal: #29252d;
-  --sugam-warm-white: #faf8f5;
+  --sugam-plum: #1e5a3e;
+  --sugam-lavender: #aecab8;
+  --sugam-pale-lilac: #eaf3ed;
+  --sugam-charcoal: #1e1e1e;
+  --sugam-warm-white: #faf9f6;
 
   /* Comfort variables applied when active */
   --sugam-font-family: inherit;
@@ -89,9 +89,9 @@
   --sugam-word-spacing: normal;
   --sugam-paragraph-spacing: 1.5em;
   --sugam-max-width: 65ch;
-  --sugam-bg-color: #faf8f5;
-  --sugam-text-color: #29252d;
-  --sugam-link-color: #59366e;
+  --sugam-bg-color: #faf9f6;
+  --sugam-text-color: #1e1e1e;
+  --sugam-link-color: #1e5a3e;
 }
 
 /* Each part applies only when the person chose it: SUGAM being on must not change how a page looks. */
@@ -172,13 +172,13 @@ html.sugam-hide-popups .sugam-hidden-distraction {
 /* Read Aloud: the sentence being read */
 ::highlight(sugam-reading) {
   background-color: #ffe9a8;
-  color: #29252d;
+  color: #1e1e1e;
 }
 
 /* Theme presets */
 html.sugam-theme-cream {
-  --sugam-bg-color: #fffdf7;
-  --sugam-text-color: #29252d;
+  --sugam-bg-color: #faf9f6;
+  --sugam-text-color: #1e1e1e;
 }
 html.sugam-theme-blue {
   --sugam-bg-color: #f0f4f8;
@@ -190,10 +190,10 @@ html.sugam-theme-grey {
 }
 html.sugam-theme-dark {
   --sugam-bg-color: #1f1d2b;
-  --sugam-text-color: #faf8f5;
+  --sugam-text-color: #faf9f6;
 }
 html.sugam-theme-dark a {
-  color: #e7ddf0 !important;
+  color: #aecab8 !important;
 }
 html.sugam-theme-high-contrast {
   --sugam-bg-color: #000000;

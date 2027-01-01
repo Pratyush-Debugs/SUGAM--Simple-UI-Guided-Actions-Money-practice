@@ -322,57 +322,57 @@ SugamFeatures.takeYourTime = {
           left: 0;
           width: 100vw;
           height: 100vh;
-          background: rgba(41, 37, 45, 0.88);
+          background: rgba(30, 30, 30, 0.88);
           backdrop-filter: blur(8px);
           z-index: 2147483647;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #FAF8F5;
+          color: #FAF9F6;
           padding: 24px;
           pointer-events: auto;
         }
         .sugam-calm-card {
-          background: #FAF8F5;
-          color: #29252D;
+          background: #FAF9F6;
+          color: #1E1E1E;
           border-radius: 20px;
           padding: 36px 32px;
           max-width: 520px;
           width: 100%;
           text-align: center;
           box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-          border: 3px solid #59366E;
+          border: 3px solid #1E5A3E;
         }
         .sugam-calm-title {
           font-size: 26px;
           font-weight: 800;
-          color: #59366E;
+          color: #1E5A3E;
           margin-bottom: 8px;
         }
         .sugam-calm-sub {
           font-size: 18px;
           margin-bottom: 24px;
           line-height: 1.5;
-          color: #29252D;
+          color: #1E1E1E;
         }
         .sugam-breathing-circle {
           width: 120px;
           height: 120px;
           border-radius: 50%;
-          background: #E7DDF0;
-          border: 4px solid #59366E;
+          background: #AECAB8;
+          border: 4px solid #1E5A3E;
           margin: 0 auto 20px auto;
           display: flex;
           align-items: center;
           justify-content: center;
           font-size: 16px;
           font-weight: 700;
-          color: #59366E;
+          color: #1E5A3E;
           animation: sugamBreathe 8s ease-in-out infinite;
         }
         @keyframes sugamBreathe {
           0%, 100% { transform: scale(0.9); }
-          50% { transform: scale(1.15); background: #F3EDF7; }
+          50% { transform: scale(1.15); background: #EAF3ED; }
         }
         @media (prefers-reduced-motion: reduce) {
           .sugam-breathing-circle { animation: none !important; }
@@ -384,8 +384,8 @@ SugamFeatures.takeYourTime = {
           margin-top: 24px;
         }
         .sugam-btn-primary {
-          background: #59366E;
-          color: #FAF8F5;
+          background: #1E5A3E;
+          color: #FAF9F6;
           border: none;
           padding: 14px 20px;
           border-radius: 12px;
@@ -395,9 +395,9 @@ SugamFeatures.takeYourTime = {
           min-height: 48px;
         }
         .sugam-btn-secondary {
-          background: #E7DDF0;
-          color: #59366E;
-          border: 2px solid #59366E;
+          background: #EAF3ED;
+          color: #1E5A3E;
+          border: 2px solid #1E5A3E;
           padding: 12px 20px;
           border-radius: 12px;
           font-size: 16px;
@@ -406,7 +406,7 @@ SugamFeatures.takeYourTime = {
           min-height: 48px;
         }
         .sugam-btn-primary:focus-visible, .sugam-btn-secondary:focus-visible {
-          outline: 3px solid #59366E;
+          outline: 3px solid #1E5A3E;
           outline-offset: 3px;
         }
       </style>

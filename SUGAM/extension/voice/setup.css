@@ -6,8 +6,8 @@
 }
 body {
   margin: 0;
-  background: #faf8f5;
-  color: #29252d;
+  background: #faf9f6;
+  color: #1e1e1e;
   font:
     19px/1.6 Lexend,
     'Segoe UI',
@@ -23,12 +23,12 @@ main {
 h1 {
   margin: 12px 0 0;
   font-size: 32px;
-  color: #59366e;
+  color: #1e5a3e;
 }
 h2 {
   margin: 0 0 8px;
   font-size: 23px;
-  color: #59366e;
+  color: #1e5a3e;
 }
 p {
   margin: 8px 0;
@@ -37,7 +37,7 @@ section {
   margin-top: 22px;
   padding: 20px 24px;
   background: #ffffff;
-  border: 2px solid #cdbbdb;
+  border: 2px solid #aecab8;
   border-radius: 16px;
 }
 button {
@@ -45,7 +45,7 @@ button {
   cursor: pointer;
 }
 button:focus-visible {
-  outline: 3px solid #29252d;
+  outline: 3px solid #1e1e1e;
   outline-offset: 3px;
 }
 .lang {
@@ -56,14 +56,14 @@ button:focus-visible {
 .lang button {
   min-height: 44px;
   padding: 4px 16px;
-  border: 2px solid #59366e;
+  border: 2px solid #1e5a3e;
   border-radius: 10px;
   background: #ffffff;
-  color: #59366e;
+  color: #1e5a3e;
 }
 .lang button[aria-pressed='true'] {
-  background: #59366e;
-  color: #faf8f5;
+  background: #1e5a3e;
+  color: #faf9f6;
 }
 .prompt {
   width: 320px;
@@ -91,7 +91,7 @@ button:focus-visible {
   justify-content: center;
   gap: 8px;
   background: #ffffff;
-  color: #29252d;
+  color: #1e1e1e;
   font-weight: 700;
   outline: 4px solid #2e7d4f;
 }
@@ -101,8 +101,8 @@ button:focus-visible {
   padding: 10px 26px;
   border: none;
   border-radius: 12px;
-  background: #59366e;
-  color: #faf8f5;
+  background: #1e5a3e;
+  color: #faf9f6;
   font-size: 20px;
   font-weight: 700;
 }
@@ -129,7 +129,7 @@ button:focus-visible {
   margin-top: 22px;
   padding: 18px 24px;
   border-radius: 16px;
-  background: #e7ddf0;
+  background: #eaf3ed;
   font-size: 21px;
   font-weight: 700;
 }

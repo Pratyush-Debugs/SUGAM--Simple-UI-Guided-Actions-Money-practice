@@ -14,7 +14,7 @@ A cognitive and neuro-inclusive accessibility layer for the web, with a safe UPI
 - **Stop the movement:** sliders, autoplay videos, GIFs and moving adverts are stopped or covered, and sale clocks are covered with the day the offer ends. Real time limits stay in view.
 - **Take a break:** a calm screen with one tap to a trusted person or the 1930 Cyber Helpline.
 - **Speak:** press one button and say what is needed in Hindi or Hinglish ("padhkar sunao", "timer hatao"). The right helper starts, with Undo. Every command also has a picture to tap. Voice never pays, submits or fills in a box, and it is off on bank, payment and password pages.
-- **Safe UPI practice:** a pretend phone with play money (₹2,500, PIN 1 2 3 4) and scam-spotter lessons: fake refunds, "scan to receive" QR codes and fake KYC threats.
+- **Safe UPI practice (SafePay Trainer):** 13 short lessons on a pretend phone, in English and Hindi: paying safely, spotting scams (fake refunds, "scan to receive" QR codes, fake KYC and "digital arrest" calls) and what to do after a scam.
 
 ## Privacy and permissions
 

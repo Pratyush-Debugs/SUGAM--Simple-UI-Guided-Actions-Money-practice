@@ -11,11 +11,11 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 | Name | Hex | Usage |
 | :--- | :--- | :--- |
-| **Warm white** | `#FAF8F5` | Primary body background |
-| **Deep plum** | `#59366E` | Primary branding, buttons, active states, focus rings |
-| **Lavender** | `#E7DDF0` | Soft containers, borders, chip backgrounds |
-| **Pale lilac** | `#F3EDF7` | Header background, card tints, breathing circle |
-| **Charcoal** | `#29252D` | Primary readable high-contrast text |
+| **Warm paper** | `#FAF9F6` | Primary body background |
+| **Forest green** | `#1E5A3E` | Primary branding, buttons, active states, focus rings |
+| **Sage border** | `#AECAB8` | Soft containers, borders, chip backgrounds |
+| **Soft sage** | `#EAF3ED` | Header background, card tints, breathing circle |
+| **Charcoal** | `#1E1E1E` | Primary readable high-contrast text |
 
 ---
 
@@ -111,15 +111,11 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - The microphone is allowed once on `voice/setup.html`, because Chrome cannot ask from the popup.
 
 ### 9. Safe UPI & Money Practice (`5.1` MUST)
-- Dedicated interactive smartphone sandbox (`sandbox/upi-practice.html`).
-- Practice balance: ₹2,500 demo money.
-- Practice PIN: `1234`.
-- Guided steps: Choose person → Amount in words → Review → PIN → Success receipt.
-- **Scam Spotter Scenarios:**
-  1. Fake refund request (*"Enter PIN to receive ₹5,000 refund"* → Teaches: **Never enter PIN to receive money!**)
-  2. Scan-to-receive QR scam (*"Scan QR to claim lottery"* → Teaches: **Scanning QR always sends money!**)
-  3. Fake KYC SMS link (*"Urgent: Account blocked in 2 hours"* → Teaches: **Banks never threaten via links!**)
-  4. Genuine grocery store payment (*Safe verified QR pay*).
+- SafePay Trainer (`sandbox/index.html`): 13 short lessons in 3 tracks (safe payments, scams, what to do after a scam). Each has a rule, an example, a practice and a recap.
+- **No real money, account or PIN.** Any 4 digits work as the practice PIN.
+- **Nothing moves by itself:** no countdown and no fading. The recap opens only after the practice.
+- **English and Hindi.** The lessons are in `sandbox/data/lessons.js`, the Hindi in `sandbox/data/hindi.js`. A test fails when a text has no Hindi.
+- Also used by the website, where its language can be chosen at the top of the page.
 
 ### 10. Consistent Help (`5.4`)
 - Persistent Help button opens quick caregiver calling, SMS, and **1930 National Cyber Fraud Helpline**.

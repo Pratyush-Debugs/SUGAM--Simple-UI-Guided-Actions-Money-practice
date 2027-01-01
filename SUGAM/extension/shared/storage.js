@@ -57,7 +57,7 @@ const SUGAM_DEFAULT_SETTINGS = {
   readingRuler: {
     enabled: false,
     height: 70, // pixels
-    tintColor: 'rgba(231, 221, 240, 0.45)', // Pale lilac tint
+    tintColor: 'rgba(234, 243, 237, 0.45)', // Soft sage tint
     dimmingStrength: 0.3 // 0.1 to 0.8
   },
 

@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainBtn.addEventListener('click', async () => {
       // Money practice: Open dedicated interactive sandbox page
       if (feature === 'moneyPractice') {
-        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
         return;
       }
 
@@ -996,23 +996,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
     } else if (feature === 'moneyPractice') {
-      const currentBal = settings.moneyPractice?.demoBalance ?? 2500;
       body.innerHTML = `
         ${workHeaderHtml}
-        <div class="form-group">
-          <label class="group-label">Current Practice Balance</label>
-          <div style="font-size:22px; font-weight:800; color:#2E7D32;">
-            ₹${currentBal.toLocaleString('en-IN')}
-          </div>
-          <p style="font-size:12px; color:#666;">
-            Your safe practice PIN is: <b>1 2 3 4</b>
-          </p>
-        </div>
-        <div class="form-group">
-          <button class="btn-modal-action secondary" id="btn-reset-demo-bal">
-            🔄 Reset Balance to ₹2,500
-          </button>
-        </div>
         <div class="info-callout warning">
           💡 <b>Golden Safety Rule:</b> You NEVER type a UPI PIN to receive money! A PIN is only typed when you are SENDING money.
         </div>
@@ -1020,20 +1005,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           📱 Launch UPI Practice Sandbox
         </button>
       `;
-      const btnReset = body.querySelector('#btn-reset-demo-bal');
       const btnSandbox = body.querySelector('#btn-launch-sandbox');
 
-      if (btnReset) {
-        btnReset.addEventListener('click', async () => {
-          settings.moneyPractice.demoBalance = 2500;
-          await SugamStorage.saveSettings(settings);
-          announce('Demo balance reset to ₹2,500');
-          openFeatureOptionsModal('moneyPractice');
-        });
-      }
       if (btnSandbox) {
         btnSandbox.addEventListener('click', () => {
-          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
           window.close();
         });
       }

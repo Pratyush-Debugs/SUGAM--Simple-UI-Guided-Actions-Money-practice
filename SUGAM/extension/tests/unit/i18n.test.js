@@ -25,7 +25,7 @@ test('every translation is non-empty and keeps the same {placeholders}', () => {
 });
 
 test('every data-i18n key used in an extension page exists', () => {
-  const pages = ['popup/popup.html', 'sidepanel/sidepanel.html', 'sandbox/upi-practice.html'];
+  const pages = ['popup/popup.html', 'sidepanel/sidepanel.html'];
   for (const page of pages) {
     const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
     for (const [, key] of html.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)) {

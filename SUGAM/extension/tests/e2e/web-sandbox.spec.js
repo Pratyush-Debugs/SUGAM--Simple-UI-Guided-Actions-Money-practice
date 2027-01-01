@@ -6,7 +6,13 @@ const path = require('node:path');
 // The landing page links straight to the UPI practice, so it must work as a plain web page too
 // (no extension, no chrome.storage).
 const EXTENSION = path.resolve(__dirname, '../..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2'
+};
 
 test('UPI practice works as a plain web page, outside the extension', async ({ browser }) => {
   const server = http.createServer((req, res) => {
@@ -23,21 +29,19 @@ test('UPI practice works as a plain web page, outside the extension', async ({ b
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('dialog', (d) => d.dismiss());
-  await page.goto(`http://127.0.0.1:${server.address().port}/sandbox/upi-practice.html`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/sandbox/index.html`);
 
-  await page.locator('.contact-item[data-contact="Mom"]').click();
-  await page.locator('#inp-amount').fill('100');
-  await page.locator('#btn-proceed-to-review').click();
-  await page.locator('#btn-proceed-to-pin').click();
-  for (const key of ['1', '2', '3', '4']) await page.locator(`.key-btn[data-key="${key}"]`).click();
-  await page.locator('#key-submit').click();
-  await expect(page.locator('.receipt-status')).toHaveText('Payment Successful!');
-  await expect(page.locator('#phone-balance')).toHaveText('Play Balance: ₹2,400');
+  await expect(page.locator('h1')).toHaveText('SafePay Trainer');
 
-  // The play balance is remembered on reload.
+  // There is no popup here, so Hindi is chosen on the page. It is remembered on reload.
+  await page.locator('[data-lang="hi"]').click();
+  await expect(page.locator('h1')).toHaveText('सुरक्षित भुगतान अभ्यास');
   await page.reload();
-  await expect(page.locator('#phone-balance')).toHaveText('Play Balance: ₹2,400');
+  await expect(page.locator('h1')).toHaveText('सुरक्षित भुगतान अभ्यास');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  expect(
+    await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some((f) => f.status === 'loaded')))
+  ).toBe(true);
   expect(errors).toEqual([]);
 
   server.closeAllConnections();
