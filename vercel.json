@@ -4,9 +4,10 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/sandbox", "destination": "/sandbox/upi-practice.html" },
+    { "source": "/sandbox", "destination": "/sandbox/index.html" },
     { "source": "/showcase", "destination": "/sandbox/showcase/index.html" },
-    { "source": "/SUGAM/extension/sandbox/upi-practice.html", "destination": "/sandbox/upi-practice.html" },
+    { "source": "/SUGAM/extension/sandbox/upi-practice.html", "destination": "/sandbox/index.html" },
+    { "source": "/SUGAM/extension/sandbox/index.html", "destination": "/sandbox/index.html" },
     { "source": "/download", "destination": "/sugam-extension.zip" }
   ],
   "headers": [

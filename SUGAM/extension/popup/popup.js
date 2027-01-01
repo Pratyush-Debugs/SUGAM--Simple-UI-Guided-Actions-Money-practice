@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainBtn.addEventListener('click', async () => {
       // Money practice: Open dedicated interactive sandbox page
       if (feature === 'moneyPractice') {
-        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+        chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
         return;
       }
 
@@ -1003,7 +1003,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (btnSandbox) {
         btnSandbox.addEventListener('click', () => {
-          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+          chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
           window.close();
         });
       }

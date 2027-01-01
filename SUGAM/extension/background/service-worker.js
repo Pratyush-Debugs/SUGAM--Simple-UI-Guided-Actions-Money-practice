@@ -151,7 +151,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.action === 'OPEN_UPI_PRACTICE') {
-    chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/upi-practice.html') });
+    chrome.tabs.create({ url: chrome.runtime.getURL('sandbox/index.html') });
     sendResponse({ success: true });
     return false;
   }
