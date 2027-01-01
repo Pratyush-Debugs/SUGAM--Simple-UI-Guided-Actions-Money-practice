@@ -151,16 +151,19 @@ async function runTests() {
   await test('5. Touch Target Sizes (>= 48px) & Palette Consistency', () => {
     const popupCss = fs.readFileSync(path.join(ROOT, 'popup/popup.css'), 'utf8');
     const contentCss = fs.readFileSync(path.join(ROOT, 'content/content.css'), 'utf8');
-    const sandboxCss = fs.readFileSync(path.join(ROOT, 'sandbox/upi-practice.css'), 'utf8');
+    const sandboxCss = fs.readFileSync(path.join(ROOT, 'sandbox/styles.css'), 'utf8');
 
-    // Check color palette: #FAF8F5, #59366E, #E7DDF0, #F3EDF7, #29252D
-    const palette = ['#FAF8F5', '#59366E', '#E7DDF0', '#F3EDF7', '#29252D'];
+    // Check synced SafePay / website color palette: #FAF9F6, #1E5A3E, #AECAB8, #EAF3ED, #1E1E1E
+    const palette = ['#FAF9F6', '#1E5A3E', '#EAF3ED', '#1E1E1E'];
     palette.forEach((color) => {
       const regex = new RegExp(color, 'i');
       assert(popupCss.match(regex), `Popup CSS must utilize ${color}`);
       assert(contentCss.match(regex), `Content CSS must utilize ${color}`);
       assert(sandboxCss.match(regex), `Sandbox CSS must utilize ${color}`);
     });
+    assert(popupCss.match(/#AECAB8/i), 'Popup CSS must utilize #AECAB8');
+    assert(contentCss.match(/#AECAB8/i), 'Content CSS must utilize #AECAB8');
+    assert(sandboxCss.match(/#AECAB8/i), 'Sandbox CSS must utilize #AECAB8');
 
     // Check 48px minimum touch targets
     assert(

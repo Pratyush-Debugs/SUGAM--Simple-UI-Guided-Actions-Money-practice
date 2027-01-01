@@ -11,11 +11,11 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 | Name | Hex | Usage |
 | :--- | :--- | :--- |
-| **Warm white** | `#FAF8F5` | Primary body background |
-| **Deep plum** | `#59366E` | Primary branding, buttons, active states, focus rings |
-| **Lavender** | `#E7DDF0` | Soft containers, borders, chip backgrounds |
-| **Pale lilac** | `#F3EDF7` | Header background, card tints, breathing circle |
-| **Charcoal** | `#29252D` | Primary readable high-contrast text |
+| **Warm paper** | `#FAF9F6` | Primary body background |
+| **Forest green** | `#1E5A3E` | Primary branding, buttons, active states, focus rings |
+| **Sage border** | `#AECAB8` | Soft containers, borders, chip backgrounds |
+| **Soft sage** | `#EAF3ED` | Header background, card tints, breathing circle |
+| **Charcoal** | `#1E1E1E` | Primary readable high-contrast text |
 
 ---
 

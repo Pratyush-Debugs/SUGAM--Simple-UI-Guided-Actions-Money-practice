@@ -971,7 +971,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ${workHeaderHtml}
         <div class="form-group">
           <label class="group-label">Current Practice Balance</label>
-          <div style="font-size:22px; font-weight:800; color:#2E7D32;">
+          <div style="font-size:22px; font-weight:800; color:#1E5A3E;">
             ₹${currentBal.toLocaleString('en-IN')}
           </div>
           <p style="font-size:12px; color:#666;">
