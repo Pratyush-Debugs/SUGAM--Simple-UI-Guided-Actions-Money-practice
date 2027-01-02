@@ -19,6 +19,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/number-words.js',
   'shared/speech.js',
   'shared/main-content.js',
+  'shared/page-map.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
   'shared/voice-commands.js',
@@ -32,12 +33,14 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/bionic-read.js',
   'content/features/take-your-time.js',
   'content/features/still-page.js',
+  'content/features/cookie-banner.js',
   'content/features/read-aloud.js',
   'content/features/form-wizard.js',
   'content/features/explain-word.js',
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
   'content/features/voice.js',
+  'content/features/find-way.js',
   'content/content.js'
 ];
 const SUGAM_CONTENT_CSS = ['content/content.css'];
@@ -108,6 +111,14 @@ const SugamInjector = {
 
   async removeAllSites() {
     return chrome.permissions.remove({ origins: SUGAM_ALL_SITES });
+  },
+
+  /** Chrome starts registered scripts only when a page loads, so pages that are already open are started here. */
+  async startInOpenTabs() {
+    const { origins = [] } = await chrome.permissions.getAll();
+    if (!origins.length) return;
+    const tabs = await chrome.tabs.query({ url: origins, discarded: false });
+    await Promise.all(tabs.filter(({ url }) => this.canRunOn(url)).map(({ id }) => this.ensure(id)));
   },
 
   /** Registers automatic injection for exactly the sites the user has granted (service worker). */

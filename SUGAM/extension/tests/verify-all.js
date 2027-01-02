@@ -227,23 +227,10 @@ async function runTests() {
 
   // 9. Popup Script Execution & Event Binding
   await test('9. Popup Execution & Event Binding Verification', async () => {
-    const mockEl = {
-      textContent: '',
-      setAttribute: () => {},
-      classList: { add: () => {}, remove: () => {}, toggle: () => {} },
-      dataset: { feature: 'stillPage', lang: 'en', close: 'modal-comfort' },
-      addEventListener: (evt, fn) => {},
-      querySelector: () => mockEl,
-      closest: () => mockEl
-    };
-    mockEl.querySelector = () => mockEl;
-    mockEl.closest = () => mockEl;
-
-    global.document = {
-      getElementById: (id) => mockEl,
-      querySelector: () => mockEl,
-      querySelectorAll: () => [mockEl]
-    };
+    const { JSDOM } = require('jsdom');
+    const { window } = new JSDOM(fs.readFileSync(path.join(ROOT, 'popup/popup.html'), 'utf8'));
+    global.window = window;
+    global.document = window.document;
     global.chrome = {
       storage: {
         sync: { get: (k, cb) => cb({ sugamSettings: {} }), set: (o, cb) => cb && cb(), remove: (k, cb) => cb && cb() },
@@ -254,9 +241,10 @@ async function runTests() {
       permissions: { contains: async () => false, request: async () => false, remove: async () => true },
       scripting: { insertCSS: async () => {}, executeScript: async () => {} }
     };
-    const { SugamStorage } = require(path.join(ROOT, 'shared/storage.js'));
+    const { SugamStorage, sugamDeepMerge } = require(path.join(ROOT, 'shared/storage.js'));
     const { SugamI18n } = require(path.join(ROOT, 'shared/i18n.js'));
     global.SugamStorage = SugamStorage;
+    global.sugamDeepMerge = sugamDeepMerge;
     global.SugamI18n = SugamI18n;
     global.SugamInjector = require(path.join(ROOT, 'shared/injector.js')).SugamInjector;
 
@@ -269,7 +257,11 @@ async function runTests() {
         '})'
     );
     await runner();
-    assert(true, 'popup.js must initialize without TDZ or reference errors');
+    document.querySelector('[data-feature="bionicRead"] .tile-gear-btn').click();
+    assert(
+      !document.getElementById('modal-feature-options').classList.contains('hidden'),
+      'popup.js must start without errors, and its buttons must work'
+    );
   });
 
   // 10. Form Wizard Comprehensive Conformance

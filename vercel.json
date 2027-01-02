@@ -6,9 +6,11 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/sandbox", "destination": "/sandbox/index.html" },
-    { "source": "/showcase", "destination": "/sandbox/showcase/index.html" },
-    { "source": "/SUGAM/extension/sandbox/upi-practice.html", "destination": "/sandbox/index.html" },
-    { "source": "/SUGAM/extension/sandbox/index.html", "destination": "/sandbox/index.html" },
+    { "source": "/showcase", "destination": "/sandbox/showcase" },
+    { "source": "/sandbox/upi-practice", "destination": "/sandbox" },
+    { "source": "/SUGAM/extension/sandbox", "destination": "/sandbox" },
+    { "source": "/SUGAM/extension/sandbox/index", "destination": "/sandbox" },
+    { "source": "/SUGAM/extension/sandbox/upi-practice", "destination": "/sandbox" },
     { "source": "/download", "destination": "/sugam-extension.zip" }
   ],
   "headers": [

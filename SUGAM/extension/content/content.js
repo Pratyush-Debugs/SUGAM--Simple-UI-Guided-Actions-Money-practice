@@ -19,6 +19,7 @@
   // SUGAM Engine State
   const SugamEngine = {
     settings: null,
+    isReplaced: false, // true in a copy left behind by an update, once the new copy has started
     isMasterOn: false,
     isSiteDisabled: false,
     activeHelpers: new Set(),
@@ -32,6 +33,7 @@
     hiddenDistractions: [],
 
     async init() {
+      this.takeOver();
       // Remember whether the site itself set these, so teardown can leave <html> exactly as it was.
       this.siteHadHtmlClass = document.documentElement.hasAttribute('class');
       this.siteHadHtmlStyle = document.documentElement.hasAttribute('style');
@@ -56,6 +58,7 @@
 
       // Keyboard shortcuts
       window.addEventListener('keydown', (e) => {
+        if (this.isReplaced) return;
         // Alt+Shift+S: Master Switch Toggle
         if (e.altKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
           e.preventDefault();
@@ -73,15 +76,40 @@
           if (this.explainCardElem) this.dismissWordExplanation();
           if (this.isReading()) this.teardownReadAloud();
           this.closeVoiceCard();
+          this.escapeWay();
+          this.removeWayBar();
         }
       });
 
       this.watchVoiceSetting();
+      // Another tab or the popup changed a setting: this tab must not later work from its old copy.
+      chrome.storage.onChanged.addListener((changes, area) => {
+        const next = area === 'sync' && changes.sugamSettings?.newValue;
+        if (next) this.settings = next;
+      });
 
       // Apply initial state if master switch is ON
       if (this.isMasterOn) {
         this.applyAllHelpers();
       }
+    },
+
+    /**
+     * After an update, Chrome leaves the old copy of SUGAM in pages that were open: its buttons stay but do
+     * nothing. The new copy asks the old one to clean up. Only a copy that Chrome has cut off listens.
+     */
+    takeOver() {
+      document.dispatchEvent(new CustomEvent('sugam-replaced'));
+      document.addEventListener('sugam-replaced', () => {
+        if (this.isReplaced || chrome.runtime?.id) return;
+        this.isReplaced = true;
+        this.isMasterOn = false;
+        try {
+          this.teardownAllHelpers();
+        } finally {
+          this.shadowHost?.remove();
+        }
+      });
     },
 
     getStorageData(keys) {
@@ -94,9 +122,11 @@
       });
     },
 
-    saveStorageSettings(updated) {
+    /** Saves one setting. The rest is read first, because another tab or the popup may have changed it. */
+    async saveSetting(key, value) {
       try {
-        return chrome.storage.sync.set({ sugamSettings: updated });
+        const saved = (await this.getStorageData(['sugamSettings']))?.sugamSettings || this.settings;
+        await chrome.storage.sync.set({ sugamSettings: { ...saved, [key]: value } });
       } catch (e) {
         console.warn('Storage sync failed', e);
       }
@@ -134,6 +164,11 @@
           sendResponse({ success: true });
           break;
 
+        case 'OPEN_FIND_WAY':
+          this.openFindWay();
+          sendResponse({ success: true });
+          break;
+
         case 'START_VOICE':
           this.startVoice();
           sendResponse({ success: true });
@@ -146,6 +181,10 @@
         case 'STOP_READ_ALOUD':
           this.teardownReadAloud();
           sendResponse({ reading: false });
+          break;
+
+        case 'TRANSLATE_STATUS':
+          this.translateStatus().then(sendResponse);
           break;
 
         case 'READ_ALOUD_STATUS':
@@ -165,7 +204,7 @@
           break;
 
         case 'TOGGLE_SITE_DISABLED':
-          this.toggleSiteDisabled();
+          this.setSiteDisabled(msg.isDisabled);
           sendResponse({ isSiteDisabled: this.isSiteDisabled });
           break;
 
@@ -183,7 +222,7 @@
       const nextState = typeof forceValue === 'boolean' ? forceValue : !this.isMasterOn;
       this.isMasterOn = nextState;
       this.settings.masterSwitch = nextState;
-      this.saveStorageSettings(this.settings);
+      this.saveSetting('masterSwitch', nextState);
 
       if (this.isMasterOn) {
         this.applyAllHelpers();
@@ -193,31 +232,31 @@
         this.announceToScreenReader('SUGAM helpers off');
         // The announcement needs a live region, so keep the host just long enough for it to be
         // spoken, then remove it so SUGAM leaves nothing behind on the page.
-        setTimeout(() => {
-          // Leave a Form Wizard that was opened in the meantime alone.
-          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem && !this.voiceCard) {
-            this.shadowHost.remove();
-            this.shadowHost = null;
-            this.shadowRoot = null;
-          }
-        }, 2500);
+        setTimeout(() => this.releaseShadowHost(), 2500);
       }
     },
 
-    toggleSiteDisabled() {
-      const host = window.location.hostname;
-      const list = new Set(this.settings.disabledSites || []);
-      if (list.has(host)) {
-        list.delete(host);
-        this.isSiteDisabled = false;
-        this.isMasterOn = this.settings.masterSwitch !== false;
-      } else {
-        list.add(host);
-        this.isSiteDisabled = true;
-        this.isMasterOn = false;
-      }
-      this.settings.disabledSites = Array.from(list);
-      this.saveStorageSettings(this.settings);
+    /** With SUGAM off, nothing of it may stay on the page, except what the person has opened meanwhile. */
+    releaseShadowHost() {
+      const isUsed =
+        this.wizardModalElem ||
+        this.explainCardElem ||
+        this.voiceCard ||
+        this.reader ||
+        this.calmOverlayElem ||
+        this.wayCard ||
+        this.wayDot ||
+        this.wayBarElem;
+      if (this.isMasterOn || isUsed || !this.shadowHost) return;
+      this.shadowHost.remove();
+      this.shadowHost = null;
+      this.shadowRoot = null;
+    },
+
+    /** The popup has already saved the choice. */
+    setSiteDisabled(isDisabled) {
+      this.isSiteDisabled = isDisabled;
+      this.isMasterOn = !isDisabled && this.settings.masterSwitch !== false;
 
       if (this.isSiteDisabled) {
         this.teardownAllHelpers();
@@ -382,14 +421,15 @@
         this.setupRuler(this.settings.readingRuler);
       }
 
-      // 4.6 Bionic Read
-      if (this.settings.bionicRead?.enabled) {
+      // 4.6 Bionic Read (not with Translate: the translator would get only the second half of each word)
+      if (this.settings.bionicRead?.enabled && !this.settings.translate?.enabled) {
         this.applyBionicRead(this.settings.bionicRead.strength);
       }
 
       // 4.3 Stop the movement (also explains ticking clocks and keeps form drafts)
       if (this.settings.stillPage?.enabled) {
         this.setupStillPage();
+        this.setupCookieBanner();
       }
 
       // 5.5 Explain this word (selection listener)
@@ -417,6 +457,9 @@
         this.setupVoiceButton();
       }
 
+      // Find my way: the first press of Tab, and "You were here"
+      this.setupFindWay();
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -438,9 +481,7 @@
         'sugam-hide-popups',
         'sugam-theme-cream',
         'sugam-theme-blue',
-        'sugam-theme-grey',
-        'sugam-theme-dark',
-        'sugam-theme-high-contrast'
+        'sugam-theme-grey'
       );
 
       // Reset CSS custom variables
@@ -469,6 +510,7 @@
         const wasOn = !!(this.still || this.countdownInterval);
         this.teardownStillPage();
         this.teardownTimerDetection();
+        this.teardownCookieBanner();
         this.putBack = {};
         if (wasOn && this.needsRefresh) this.offerRefresh();
       }
@@ -489,6 +531,7 @@
       this.teardownWordExplanation();
 
       this.teardownVoice({ keepVoice });
+      this.teardownFindWay();
 
       // Remove Calm overlay if open
       this.dismissCalmMoment();

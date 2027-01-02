@@ -96,13 +96,13 @@ window.SUGAM_DATA = {
           title: 'Pending, Failed & No Internet',
           goldenRule: 'If a payment says Pending, wait and check your history—never pay a second time right away.',
           exampleText:
-            'Sometimes the mobile network is slow. A yellow Pending screen means the bank is still checking. A Failed screen means the money was not sent.',
+            'Sometimes the mobile network is slow. A yellow Pending screen means the bank is still checking. A Failed screen means the payment did not go through. If money still left your account, it must come back.',
           exampleMock: {
             kind: 'status-compare',
             pendingTitle: 'Pending',
             pendingDetail: 'Wait and check your history before trying again.',
             failedTitle: 'Failed',
-            failedDetail: 'Money was not sent. Check history to be sure.'
+            failedDetail: 'The payment did not go through. Check history to see if money left your account.'
           },
           practiceType: 'status-choice',
           practiceConfig: {
@@ -156,7 +156,7 @@ window.SUGAM_DATA = {
           },
           recap: [
             'Pending means wait and check later.',
-            'Failed means money was not sent.',
+            'Failed, but money left? If you sent it to a person, it must come back by the next day. To a shop, within 5 days. If not, tell your bank.',
             'Always check your history before retrying.'
           ]
         },

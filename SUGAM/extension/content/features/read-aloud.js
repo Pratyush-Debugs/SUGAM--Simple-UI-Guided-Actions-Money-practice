@@ -11,6 +11,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
   const MARK = 'sugam-reading';
   const NO_START = 5000; // a muted tab gives neither sound nor an error
   const NOTE_TIME = 8000;
+  const LONG_NOTE_TIME = 30000; // for steps to follow
 
   class Reader {
     /** @param parts [{ text, lang, voice, at }], `at` being the place of each letter on the page */
@@ -218,7 +219,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       const bar = this.readBar();
       bar.setAttribute('role', 'status');
       bar.textContent = message;
-      this.readNoteTimer = setTimeout(() => this.removeReadBar(), NOTE_TIME);
+      this.readNoteTimer = setTimeout(() => this.removeReadBar(), message.length > 120 ? LONG_NOTE_TIME : NOTE_TIME);
       return { reading: false };
     },
 
@@ -227,12 +228,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       const bar = this.shadowRoot?.getElementById('sugam-read-bar');
       if (!bar) return;
       bar.remove();
-      // With SUGAM off, nothing of it may stay on the page.
-      if (!this.isMasterOn && !this.wizardModalElem && !this.explainCardElem && !this.voiceCard) {
-        this.shadowHost.remove();
-        this.shadowHost = null;
-        this.shadowRoot = null;
-      }
+      this.releaseShadowHost();
     }
   };
 })();

@@ -103,3 +103,55 @@ test('a language that is no longer offered falls back instead of breaking the ex
   assert.equal(settings.language, 'en');
   assert.equal(settings.translate.targetLanguage, 'hi');
 });
+
+test('the trusted person and the last pages move from synced storage to this computer', async () => {
+  const fake = installFakeChrome();
+  const old = JSON.parse(JSON.stringify(SUGAM_DEFAULT_SETTINGS));
+  old.trustedPerson = { name: 'Asha', phone: '9000000001' };
+  old.whereWasI = { enabled: true, lastVisited: [{ url: 'https://private.example/', title: 'Private' }] };
+  fake.storage.sync.data.sugamSettings = old;
+
+  const settings = await SugamStorage.getSettings();
+  assert.equal(settings.trustedPerson.phone, '9000000001');
+  assert.equal(settings.whereWasI.lastVisited.length, 1);
+  const synced = JSON.stringify(fake.storage.sync.data);
+  assert.equal(synced.includes('9000000001') || synced.includes('private.example'), false);
+  const again = await SugamStorage.getSettings();
+  assert.deepEqual([again.trustedPerson.phone, again.whereWasI.lastVisited.length], ['9000000001', 1]);
+});
+
+test('two changes at the same time are both kept, also beside a change from elsewhere', async () => {
+  const fake = installFakeChrome();
+  await SugamStorage.getSettings();
+  await Promise.all([
+    SugamStorage.updateSettings({ language: 'hi' }),
+    SugamStorage.updateSettings({ readingRuler: { enabled: true } })
+  ]);
+  fake.storage.sync.data.sugamSettings.masterSwitch = false; // another tab
+  await SugamStorage.updateSettings({ readingRuler: { height: 60 } });
+  const saved = fake.storage.sync.data.sugamSettings;
+  assert.deepEqual(
+    [saved.language, saved.readingRuler.enabled, saved.readingRuler.height, saved.masterSwitch],
+    ['hi', true, 60, false]
+  );
+});
+
+test('a saved Dark or High contrast becomes Cream', async () => {
+  const fake = installFakeChrome();
+  for (const colorTheme of ['dark', 'high-contrast']) {
+    fake.storage.sync.data.sugamSettings = { visualComfort: { colorTheme } };
+    assert.equal((await SugamStorage.getSettings()).visualComfort.colorTheme, 'cream');
+  }
+});
+
+test('typed text saved by an older version is removed, and nothing else', async () => {
+  const fake = installFakeChrome();
+  Object.assign(fake.storage.local.data, {
+    'sugam_draft_/': { a: 1 },
+    'sugam_wz_answers_/form': { a: 1 },
+    'sugam_wz_answers_https://a.example/form': { a: 1 },
+    sugamPrivate: {}
+  });
+  await SugamStorage.removeOldDrafts();
+  assert.deepEqual(Object.keys(fake.storage.local.data), ['sugam_wz_answers_https://a.example/form', 'sugamPrivate']);
+});

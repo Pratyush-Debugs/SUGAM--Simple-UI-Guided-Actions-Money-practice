@@ -48,6 +48,12 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 ## 📱 Core Features
 
+### The panel
+- **Four helpers at a time.** The button under them, a step of the mouse wheel, a swipe or the keyboard brings the next four (`tests/e2e/panel.spec.js`). The order never changes by itself.
+- **Always in view:** the on/off switch, the language button, Comfort settings, Take a break, Find my way and Help.
+- A helper that is on is dark green **with a tick and the word "On"**. The other card colours are decoration only.
+- Every word is in `shared/i18n.js`, in English and Hindi. Icons: [Lucide](https://lucide.dev) (`icons/LICENSE-Lucide.txt`).
+
 ### 1. Visual Comfort Mode (`4.1`)
 - **Controls:** Text size (100% to 200%), Line spacing (1.5 to 2.0), Letter & word spacing up to WCAG 1.4.12 values, Left-align text override, Max line length (50-75ch).
 - **Themes:** Cream, Soft Blue, Soft Grey, Dark, High Contrast.
@@ -61,6 +67,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - **Live numbers** (share prices, scores) keep updating and are never frozen, because an old price that looks live could mislead someone.
 - The messages work like notifications: one for the movement, one for the countdown. After a few seconds each shrinks to a small **✕**. One click on a cross puts that part back. If that needs a page refresh, SUGAM does it, and asks first only when something typed could be lost.
 - **The time is never hidden.** The label in the clock's place always tells the time left in plain words. Only the ticking is hidden.
+- **Cookie messages** are hidden, also when they come late (`content/features/cookie-banner.js`). SUGAM presses nothing, so no choice is made and this is not a privacy protection. A short note offers **Show it**. The message stays on bank, payment and password pages, where the page shows nothing without a choice, and where the choice is to pay.
 - Saves non-sensitive form drafts on this device.
 - **Not every movement can be found.** The note says how many parts are still moving.
 
@@ -74,9 +81,19 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ### Take a break
 - Full-page calm screen with a breathing guide, and one-tap contact to a trusted helper or the 1930 Cyber Helpline.
 
+### Find my way
+- A short list on the page: **Go to the main part**, the page's own headings with **You are here**, the website's search box, its home page, and **How I got here** (the last pages of this tab). After a choice the list closes and one small round button stays in the top right corner for the next choice, also on the next pages of the same website. **Back to where I was** is then in the list.
+- **The round button hides while the person reads on.** Scrolling up a little, the end of the page, or the mouse in that corner brings it back. A note says so once. The ✕ on the list removes the button.
+- **First press of Tab:** "Go to the main part" appears, unless the website has its own working skip link or there is little to skip.
+- **You were here:** after a minute or more away, a note names the part that was on the screen. SUGAM cannot know where the person was reading.
+- Places are found by how the page is built (`shared/page-map.js`), never by a list of websites. A page without headings gets a plain message, not guessed headings.
+- **Presses nothing and fills in nothing.** It asks before leaving a page where something was typed.
+- "How I got here" stays in the browser's memory until the tab closes or SUGAM is turned off. It is never sent. Bank, payment and password pages are left out. Only pages where SUGAM was running are in it.
+
 ### 3. Dyslexia-Friendly Font (`4.4`)
 - Choose between **Lexend**, **Atkinson Hyperlegible**, **OpenDyslexic**, and System Sans-Serif.
 - Unicode-range protection ensures Hindi text falls back to **Noto Sans Devanagari**.
+- SUGAM's own panel, side panel and Speak page always use Lexend (`shared/fonts.css`), with no text under 16px and no words in capitals. `tests/e2e/easy-to-read.spec.js` checks this in English and Hindi.
 
 ### 4. Reading Ruler (`4.5`)
 - Gentle horizontal reading band that follows mouse or arrow keys.
@@ -85,7 +102,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ### 5. Bionic Read (`4.6`)
 - Bolds the first ~40% of words in main content paragraphs. Latin only; leaves Hindi and other Indian-script text untouched.
 
-### 6. Summarise with Pictures (`4.7` & Side Panel)
+### 6. Quick read (`4.7` & Side Panel)
 - Extracts main content and creates at most 8 short, plain cards.
 - Matches key concepts to open SVG pictograms (₹, UPI, QR, OTP, Bank, Bill, Doctor, Bus, etc.).
 - Audio listen button on each card.
@@ -103,8 +120,9 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - "Check your answers" review screen. SUGAM never submits forms.
 
 ### Speak (voice commands)
-- One **Speak** button on the page (or `Alt+Shift+V`). It understands a fixed list of 13 commands in Hindi and Hinglish, in `shared/voice-commands.js`.
-- **Only a whole phrase starts a helper.** Anything less shows pictures to choose from. "Turn everything off" asks first, and changes have an Undo.
+- One **Speak** button on the page (or `Alt+Shift+V`). The shortcut starts listening at once, and the helper opens without a click.
+- **People use their own words**, in Hindi or Hinglish. There is no list of sentences to match: a small language model on the computer (`voice/meaning.js`) works out which of 13 helpers is meant. How it is trained: `scripts/voice-meaning/README.md`.
+- When it is not sure, it shows pictures to choose from. "Turn everything off" asks first, and changes have an Undo.
 - Requests to pay, submit, or fill in an OTP or password are refused.
 - There is no button on bank, payment and password pages (`SensitiveDetector.isVoiceOff`).
 - The words are understood on the computer by Vosk with a small Hindi model (`voice/engine/`, Apache License 2.0). The listener page closes after 10 minutes without use.

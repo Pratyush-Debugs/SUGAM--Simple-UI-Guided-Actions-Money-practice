@@ -106,7 +106,32 @@ html.sugam-spacing main {
   word-spacing: var(--sugam-word-spacing) !important;
 }
 
-html.sugam-font body {
+/*
+ * Many sites set a font on inner parts, so the chosen font goes on those too. Icons, code and formulas are
+ * drawn with their own font and would turn into wrong letters, so they keep it.
+ */
+html.sugam-font body,
+html.sugam-font
+  body
+  :not(
+    i,
+    svg,
+    svg *,
+    math,
+    math *,
+    code,
+    code *,
+    pre,
+    pre *,
+    kbd,
+    samp,
+    [aria-hidden='true'],
+    [class*='icon' i],
+    [class*='fa-'],
+    [class*='material-symbols'],
+    [class*='katex' i],
+    [class*='katex' i] *
+  ) {
   font-family:
     var(--sugam-font-family),
     system-ui,
@@ -175,6 +200,12 @@ html.sugam-hide-popups .sugam-hidden-distraction {
   color: #1e1e1e;
 }
 
+/* Find my way: the place the person went to */
+::highlight(sugam-place) {
+  background-color: #ffe9a8;
+  color: #1e1e1e;
+}
+
 /* Theme presets */
 html.sugam-theme-cream {
   --sugam-bg-color: #faf9f6;
@@ -187,29 +218,4 @@ html.sugam-theme-blue {
 html.sugam-theme-grey {
   --sugam-bg-color: #f5f5f5;
   --sugam-text-color: #222222;
-}
-html.sugam-theme-dark {
-  --sugam-bg-color: #1f1d2b;
-  --sugam-text-color: #faf9f6;
-}
-html.sugam-theme-dark a {
-  color: #aecab8 !important;
-}
-html.sugam-theme-high-contrast {
-  --sugam-bg-color: #000000;
-  --sugam-text-color: #ffffff;
-}
-html.sugam-theme-high-contrast a {
-  color: #ffff00 !important;
-}
-
-/* Exclude code, icons, and preformatted blocks from font changes */
-html.sugam-active code,
-html.sugam-active pre,
-html.sugam-active kbd,
-html.sugam-active svg,
-html.sugam-active [class*='icon'],
-html.sugam-active [class*='fa-'],
-html.sugam-active .material-icons {
-  font-family: monospace, inherit !important;
 }

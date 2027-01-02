@@ -29,16 +29,19 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // Populate defaults
     chrome.storage.sync.get(['sugamSettings'], (res) => {
       if (!res.sugamSettings) {
-        chrome.storage.sync.set({ sugamSettings: SUGAM_DEFAULT_SETTINGS });
+        SugamStorage.saveSettings(SUGAM_DEFAULT_SETTINGS);
       }
     });
     SugamVoiceWorker.openSetup();
   } else if (details.reason === 'update') {
     // Reading settings migrates older data (e.g. removes settings from older versions).
     await SugamStorage.getSettings();
+    await SugamStorage.removeOldDrafts();
   }
 
   await SugamInjector.syncRegistration();
+  // Chrome leaves the old copy of SUGAM in pages that were open during an update. It no longer works.
+  await SugamInjector.startInOpenTabs();
 
   // Set sidepanel behavior
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
@@ -55,7 +58,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
     chrome.contextMenus.create({
       id: 'sugam-summarise-page',
-      title: '🖼️ Summarise page with pictures',
+      title: '🖼️ Quick read: main points with pictures',
       contexts: ['page']
     });
 
@@ -69,7 +72,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 // Automatic injection follows what the user has granted ("Use SUGAM on every website").
 chrome.runtime.onStartup.addListener(() => SugamInjector.syncRegistration());
-chrome.permissions.onAdded.addListener(() => SugamInjector.syncRegistration());
+chrome.permissions.onAdded.addListener(async () => {
+  await SugamInjector.syncRegistration();
+  await SugamInjector.startInOpenTabs();
+});
 chrome.permissions.onRemoved.addListener(() => SugamInjector.syncRegistration());
 
 // Handle Context Menu Clicks
@@ -106,6 +112,69 @@ chrome.tabs.onUpdated.addListener(async (tabId, change) => {
   if (change.status !== 'complete') return;
   const key = `putBack${tabId}`;
   if ((await chrome.storage.session.get(key))[key]) SugamInjector.ensure(tabId);
+});
+
+/*
+ * "How I got here": the last pages of each tab, for Find my way. In the browser's memory only, until the tab closes.
+ * Changes wait for each other, because two pages can report at the same moment.
+ */
+const SugamTrail = {
+  MAX: 6, // this page and five before it
+  waiting: Promise.resolve(),
+  key: (tabId) => `trail${tabId}`,
+
+  async read(tabId) {
+    const key = this.key(tabId);
+    return (await chrome.storage.session.get(key))[key] || [];
+  },
+
+  change(run) {
+    this.waiting = this.waiting.then(run).catch(() => {});
+    return this.waiting;
+  },
+
+  visit({ id: tabId, openerTabId }, { url, title, from }) {
+    return this.change(async () => {
+      const page = (address) => address.split('#')[0];
+      let trail = await this.read(tabId);
+      // A link that opened a new tab: the way here began in the other tab.
+      if (!trail.length && openerTabId && from) {
+        const opener = await this.read(openerTabId);
+        if (opener.length && new URL(opener.at(-1).url).origin === new URL(from).origin) trail = opener;
+      }
+      // Back on an earlier page: what came after it did not lead here.
+      const earlier = trail.findIndex((one) => page(one.url) === page(url));
+      if (earlier >= 0) trail = trail.slice(0, earlier);
+      await chrome.storage.session.set({ [this.key(tabId)]: [...trail, { url, title }].slice(-this.MAX) });
+    });
+  },
+
+  forget(keys) {
+    return this.change(() => chrome.storage.session.remove(keys));
+  },
+
+  /** The website on which the round button of Find my way stays in this tab, page after page. */
+  stay(tab, stays) {
+    const key = `wayStay${tab.id}`;
+    return stays ? chrome.storage.session.set({ [key]: new URL(tab.url).origin }) : chrome.storage.session.remove(key);
+  },
+
+  async stays(tab) {
+    const key = `wayStay${tab.id}`;
+    const origin = (await chrome.storage.session.get(key))[key];
+    const isHere = !!origin && origin === new URL(tab.url).origin;
+    if (origin && !isHere) await chrome.storage.session.remove(key); // it does not follow to another website
+    return isHere;
+  },
+
+  async forgetAll() {
+    const all = await chrome.storage.session.get(null);
+    await this.forget(Object.keys(all).filter((key) => /^(trail|wayStay)/.test(key)));
+  }
+};
+chrome.tabs.onRemoved.addListener((tabId) => SugamTrail.forget([SugamTrail.key(tabId), `wayStay${tabId}`]));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.sugamSettings?.newValue?.masterSwitch === false) SugamTrail.forgetAll();
 });
 
 // Message Relay
@@ -162,6 +231,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     SugamStillWorker.look(sender.tab, request)
       .then((boxes) => sendResponse({ boxes }))
       .catch(() => sendResponse({ boxes: null }));
+    return true;
+  }
+
+  if (request.action === 'WAY_VISIT' && sender.tab?.id) {
+    SugamTrail.visit(sender.tab, request).then(() => sendResponse(true));
+    return true;
+  }
+  if (/^WAY_STAYS?$/.test(request.action) && sender.tab?.id) {
+    const tab = { id: sender.tab.id, url: sender.url };
+    (request.action === 'WAY_STAY' ? SugamTrail.stay(tab, request.stays) : SugamTrail.stays(tab))
+      .then(sendResponse)
+      .catch(() => sendResponse(false));
+    return true;
+  }
+  if (request.action === 'WAY_TRAIL' && sender.tab?.id) {
+    SugamTrail.change(() => {})
+      .then(() => SugamTrail.read(sender.tab.id))
+      .then(sendResponse)
+      .catch(() => sendResponse([]));
     return true;
   }
 

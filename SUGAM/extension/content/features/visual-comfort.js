@@ -37,9 +37,10 @@ SugamFeatures.visualComfort = {
     // Link visibility & focus
     root.classList.add('sugam-enhanced-links');
 
-    // Theme
+    // Theme. Dark and High contrast are not offered for now: they made the text of many websites unreadable.
     if (vc.colorTheme && vc.colorTheme !== 'default') {
-      root.classList.add('sugam-colours', `sugam-theme-${vc.colorTheme}`);
+      const theme = ['cream', 'blue', 'grey'].includes(vc.colorTheme) ? vc.colorTheme : 'cream';
+      root.classList.add('sugam-colours', `sugam-theme-${theme}`);
     }
 
     // Hide popups & floating banners (with restore note)
@@ -62,6 +63,8 @@ SugamFeatures.visualComfort = {
       '[id*="chat-widget"]'
     ];
     document.querySelectorAll(selectors.join(',')).forEach((el) => {
+      // Some sites put a class such as "cookies-not-set" on the whole page.
+      if (el.matches('html, body, main') || el.querySelector('main')) return;
       if (el.id !== 'sugam-root' && !el.classList.contains('sugam-hidden-distraction')) {
         el.classList.add('sugam-hidden-distraction');
         this.hiddenDistractions.push(el);
