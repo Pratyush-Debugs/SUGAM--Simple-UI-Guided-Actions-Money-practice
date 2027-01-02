@@ -7,7 +7,9 @@
 document.addEventListener('DOMContentLoaded', async () => {
   // DOM Element References (Queried safely once DOM is loaded)
   const masterToggle = document.getElementById('master-toggle');
-  const masterStatusText = document.getElementById('master-status-text');
+  const btnLanguage = document.getElementById('btn-language');
+  const masterLabel = document.getElementById('txt-master-label');
+  const t = (key, values) => SugamI18n.get(key, values);
   const liveAnnouncer = document.getElementById('aria-live-status');
   const btnComfortSettings = document.getElementById('btn-comfort-settings');
   const btnHelp = document.getElementById('btn-help');
@@ -112,6 +114,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     note.hidden = !why;
   }
 
+  function showCannotRun() {
+    hideModal('modal-feature-options'); // the note is under it
+    const note = document.getElementById('page-note');
+    note.textContent = t('pageCannotRun');
+    note.hidden = false;
+  }
+
   function isSiteDisabled() {
     return !!currentTab?.url && settings.disabledSites.includes(new URL(currentTab.url).hostname);
   }
@@ -133,9 +142,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.close(); // the bar, or a note, is on the page under this popup
       return;
     }
-    const status = document.getElementById('status-readaloud');
-    if (status) status.textContent = SugamI18n.get('wzCannotRun');
-    announce(SugamI18n.get('wzCannotRun'));
+    showCannotRun();
   }
 
   // Closes SUGAM's side panel. Newer Chrome can close it directly; older Chrome can only hide it by
@@ -200,16 +207,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // UI Update Functions
   function updateMasterSwitchUI() {
     updatePageNote();
-    if (!masterToggle || !masterStatusText) return;
     const isOn = settings.masterSwitch !== false;
-    masterToggle.setAttribute('aria-checked', isOn.toString());
-    if (isOn) {
-      masterToggle.classList.add('active');
-      masterStatusText.textContent = SugamI18n.get('statusOn');
-    } else {
-      masterToggle.classList.remove('active');
-      masterStatusText.textContent = SugamI18n.get('statusOff');
-    }
+    masterToggle.setAttribute('aria-checked', String(isOn));
+    masterLabel.textContent = t(isOn ? 'helpersOn' : 'helpersOff');
   }
 
   function updateTilesUI() {
@@ -220,97 +220,65 @@ document.addEventListener('DOMContentLoaded', async () => {
       const badge = tile.querySelector('.tile-status-badge');
       const mainBtn = tile.querySelector('.tile-main-btn');
 
-      if (key === 'moneyPractice') {
-        if (badge) {
-          badge.textContent = 'Open';
-          badge.className = 'tile-status-badge status-practice';
-        }
-        return;
-      }
+      if (key === 'moneyPractice') return; // it opens a page, so it is never on or off
 
-      if (isOn(key)) {
-        tile.classList.add('tile-active');
-        if (mainBtn) mainBtn.setAttribute('aria-pressed', 'true');
-        if (badge) {
-          badge.textContent = SugamI18n.get('statusOn');
-          badge.className = 'tile-status-badge status-on';
-        }
-      } else {
-        tile.classList.remove('tile-active');
-        if (mainBtn) mainBtn.setAttribute('aria-pressed', 'false');
-        if (badge) {
-          badge.textContent = SugamI18n.get('statusOff');
-          badge.className = 'tile-status-badge status-off';
-        }
-      }
+      const on = isOn(key);
+      tile.classList.toggle('tile-active', on);
+      mainBtn.setAttribute('aria-pressed', String(on));
+      badge.textContent = t(on ? 'statusOn' : 'statusOff');
     });
   }
 
   function applyTranslations() {
-    const elTagline = document.getElementById('txt-app-tagline');
-    const elComfort = document.getElementById('txt-comfort-btn');
-    const elMaster = document.getElementById('txt-master-label');
-    const elCalm = document.getElementById('txt-calm-moment');
-    const elHelp = document.getElementById('txt-help-btn');
-
-    if (elTagline) elTagline.textContent = SugamI18n.get('appSubtitle');
-    if (elComfort) elComfort.textContent = SugamI18n.get('comfortSettings');
-    if (elMaster) elMaster.textContent = SugamI18n.get('turnOffAll');
-    if (elCalm) elCalm.textContent = SugamI18n.get('takeABreak');
-    if (elHelp) elHelp.textContent = SugamI18n.get('help');
-
-    // Tile labels
-    const tileIds = [
-      ['txt-tile-still', 'tileStill'],
-      ['txt-tile-font', 'tileFont'],
-      ['txt-tile-ruler', 'tileRuler'],
-      ['txt-tile-bionic', 'tileBionic'],
-      ['txt-tile-summariser', 'tileSummarise'],
-      ['txt-tile-readaloud', 'tileReadAloud'],
-      ['txt-tile-formwizard', 'tileFormWizard'],
-      ['txt-tile-translate', 'tileTranslate'],
-      ['txt-tile-moneypractice', 'tileMoneyPractice'],
-      ['txt-tile-explainword', 'tileExplainWord'],
-      ['txt-tile-numbers', 'tileNumbersHelper'],
-      ['txt-tile-voice', 'tileVoice']
-    ];
-
-    tileIds.forEach(([domId, i18nKey]) => {
-      const el = document.getElementById(domId);
-      if (el) el.textContent = SugamI18n.get(i18nKey);
+    SugamI18n.translatePage(document);
+    // The button names the other language, in that language.
+    btnLanguage.textContent = SugamI18n.currentLang === 'hi' ? 'English' : 'हिंदी';
+    btnLanguage.lang = SugamI18n.currentLang === 'hi' ? 'en' : 'hi';
+    document.querySelectorAll('.tile-gear-btn').forEach((btn) => {
+      const name = btn.closest('.helper-tile').querySelector('.tile-title').textContent;
+      btn.setAttribute('aria-label', t('optionsFor', { name }));
     });
-
     updateMasterSwitchUI();
     updateTilesUI();
+    updateMore();
   }
+
+  // The helpers show four at a time. This button brings the next four, then goes back to the top.
+  const grid = document.getElementById('tiles-grid');
+  const btnMore = document.getElementById('btn-more');
+  const isAtEnd = () => grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 8;
+  function updateMore() {
+    btnMore.classList.toggle('is-last', isAtEnd());
+    document.getElementById('txt-more').textContent = t(isAtEnd() ? 'backToTop' : 'moreHelpers');
+  }
+  grid.addEventListener('scroll', updateMore);
+  const turn = (views) => grid.scrollBy({ top: views * grid.clientHeight });
+  btnMore.addEventListener('click', () => (isAtEnd() ? grid.scrollTo({ top: 0 }) : turn(1)));
+
+  // One step of a mouse wheel is too short to reach the next four, and the view would spring back.
+  // So one step, or one swipe with all the small moves that follow it, brings exactly one view.
+  let lastWheel = -Infinity;
+  grid.addEventListener(
+    'wheel',
+    (event) => {
+      if (event.ctrlKey || !event.deltaY) return; // zooming, or sideways
+      event.preventDefault();
+      if (event.timeStamp - lastWheel > 150) turn(Math.sign(event.deltaY));
+      lastWheel = event.timeStamp;
+    },
+    { passive: false }
+  );
 
   // Set Language and Update Text
   SugamI18n.setLanguage(settings.language || 'en');
   applyTranslations();
 
-  // 1. Language Selector Buttons
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      document.querySelectorAll('.lang-btn').forEach((b) => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
-
-      const lang = btn.dataset.lang;
-      SugamI18n.setLanguage(lang);
-      await save({ language: lang });
-      applyTranslations();
-      announce(`Language set to ${lang.toUpperCase()}`);
-    });
-  });
-
-  // Highlight active language button
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    const isActive = btn.dataset.lang === settings.language;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-pressed', isActive.toString());
+  // 1. Language button
+  btnLanguage.addEventListener('click', async () => {
+    const language = SugamI18n.currentLang === 'hi' ? 'en' : 'hi';
+    SugamI18n.setLanguage(language);
+    applyTranslations();
+    await save({ language });
   });
 
   // 2. Master Switch Toggle Listener
@@ -321,8 +289,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateMasterSwitchUI();
       notifyContentScript('TOGGLE_MASTER_SWITCH', { value: nextState });
 
-      const msg = nextState ? 'SUGAM helpers turned on' : 'SUGAM helpers off';
-      announce(msg);
+      announce(t(nextState ? 'helpersOn' : 'helpersOff'));
     });
   }
 
@@ -400,10 +367,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      const titleEl = tile.querySelector('.tile-title');
-      const titleText = titleEl ? titleEl.textContent : feature;
-      const stateWord = nextVal ? SugamI18n.get('statusOn') : SugamI18n.get('statusOff');
-      announce(`${titleText} is now ${stateWord}`);
+      announce(t(nextVal ? 'isNowOn' : 'isNowOff', { name: tile.querySelector('.tile-title').textContent }));
     });
   });
 
@@ -413,9 +377,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.close();
       return;
     }
-    const status = document.getElementById('status-formwizard');
-    if (status) status.textContent = SugamI18n.get('wzCannotRun');
-    announce(SugamI18n.get('wzCannotRun'));
+    showCannotRun();
   }
 
   // Modal helpers
@@ -459,7 +421,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const doneBtn = document.getElementById('btn-calm-done');
     const helperBtn = document.getElementById('btn-calm-call-helper');
 
-    if (title) title.textContent = `🌿 ${SugamI18n.get('calmTitle')}`;
+    if (title) title.textContent = SugamI18n.get('calmTitle');
     if (sub) sub.textContent = SugamI18n.get('calmSubtitle');
     if (breathe) breathe.textContent = SugamI18n.get('calmBreathe');
     if (doneBtn) doneBtn.textContent = SugamI18n.get('returnToPage');
@@ -469,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const name = settings.trustedPerson?.name || SugamI18n.get('calmHelper');
       if (phone && phone !== '1930') {
         helperBtn.style.display = 'flex';
-        helperBtn.textContent = `📞 ${SugamI18n.get('calmCallName', { name, phone })}`;
+        helperBtn.textContent = SugamI18n.get('calmCallName', { name, phone });
         helperBtn.onclick = () => {
           window.open(`tel:${phone}`);
         };
@@ -563,69 +525,49 @@ document.addEventListener('DOMContentLoaded', async () => {
       notifyContentScript('TOGGLE_SITE_DISABLED', { isDisabled });
       showSiteButton();
       updatePageNote();
-      announce(isDisabled ? 'SUGAM disabled on this site' : 'SUGAM enabled on this site');
+      announce(btnToggleSite.textContent);
     });
   }
 
   // 8. Help Dialog Binding
   function loadHelpUI() {
     const phone = settings.trustedPerson?.phone || '';
-    const txt = document.getElementById('txt-trusted-contact');
-    const input = document.getElementById('input-trusted-phone');
-    if (txt) {
-      txt.textContent = phone ? `Phone: ${phone}` : 'No phone number saved yet. Enter caregiver number below:';
-    }
-    if (input) input.value = phone;
+    document.getElementById('txt-trusted-contact').textContent = phone ? t('hePhoneSaved', { phone }) : t('helpNotSet');
+    document.getElementById('input-trusted-phone').value = phone;
+    showHelpNote('help-note', '');
+    showHelpNote('copy-note', '');
   }
 
-  const btnSavePhone = document.getElementById('btn-save-phone');
-  if (btnSavePhone) {
-    btnSavePhone.addEventListener('click', async () => {
-      const input = document.getElementById('input-trusted-phone');
-      const val = input ? input.value.trim() : '';
-      settings = await SugamStorage.updateSettings({ trustedPerson: { phone: val } });
-      loadHelpUI();
-      announce('Caregiver phone number saved');
-    });
+  function showHelpNote(id, message) {
+    const note = document.getElementById(id);
+    note.textContent = message;
+    note.hidden = !message;
   }
 
-  const btnCallHelper = document.getElementById('btn-call-helper');
-  if (btnCallHelper) {
-    btnCallHelper.addEventListener('click', () => {
-      const phone = settings.trustedPerson?.phone;
-      if (phone) {
-        window.open(`tel:${phone}`);
-      } else {
-        alert('Please enter a phone number below and click Save.');
-      }
-    });
-  }
+  document.getElementById('btn-save-phone').addEventListener('click', async () => {
+    const phone = document.getElementById('input-trusted-phone').value.trim();
+    settings = await SugamStorage.updateSettings({ trustedPerson: { phone } });
+    loadHelpUI();
+    if (phone) showHelpNote('help-note', t('heSaved'));
+  });
 
-  const btnMsgHelper = document.getElementById('btn-msg-helper');
-  if (btnMsgHelper) {
-    btnMsgHelper.addEventListener('click', () => {
-      const phone = settings.trustedPerson?.phone;
-      if (phone) {
-        window.open(`sms:${phone}?body=Hi, I need help with this webpage.`);
-      } else {
-        alert('Please enter a phone number below and click Save.');
-      }
-    });
+  /** @param {(phone: string) => string} linkTo */
+  function contactHelper(linkTo) {
+    const phone = settings.trustedPerson?.phone;
+    if (phone) window.open(linkTo(phone));
+    else showHelpNote('help-note', t('heNeedsNumber'));
   }
+  document.getElementById('btn-call-helper').addEventListener('click', () => contactHelper((phone) => `tel:${phone}`));
+  document
+    .getElementById('btn-msg-helper')
+    .addEventListener('click', () => contactHelper((phone) => `sms:${phone}?body=${encodeURIComponent(t('heSms'))}`));
 
-  const btnCopySummary = document.getElementById('btn-copy-summary');
-  if (btnCopySummary) {
-    btnCopySummary.addEventListener('click', () => {
-      if (currentTab?.id) {
-        notifyContentScript('EXTRACT_PAGE_CONTENT').then((resp) => {
-          const text = resp?.content?.slice(0, 500) || 'Could not read page text.';
-          const summaryText = `Help needed on this page (${currentTab.title || 'Webpage'}):\n"${text}..."`;
-          navigator.clipboard.writeText(summaryText);
-          alert(SugamI18n.get('helpSummaryCopied'));
-        });
-      }
-    });
-  }
+  document.getElementById('btn-copy-summary').addEventListener('click', async () => {
+    const text = (await notifyContentScript('EXTRACT_PAGE_CONTENT'))?.content?.slice(0, 500);
+    if (!text) return showHelpNote('copy-note', t('heNoText'));
+    await navigator.clipboard.writeText(`${t('heCopyStart')} (${currentTab.title}):\n"${text}..."`);
+    showHelpNote('copy-note', t('heCopied'));
+  });
 
   // "Use SUGAM on every website": asks Chrome for access to all sites. Off by default.
   const chkAllSites = document.getElementById('chk-all-sites');
@@ -661,66 +603,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       settings[feature] = {};
     }
 
-    // Work summaries (plain 5th-grade explanation for cognitive accessibility)
-    const workDescriptions = {
-      stillPage: {
-        title: `✋ ${SugamI18n.get('tileStill')}`,
-        work: SugamI18n.get('stillAbout')
-      },
-      dyslexiaFont: {
-        title: '🔤 Dyslexia-Friendly Font',
-        work: 'Standard website fonts can look crowded, causing letters to mirror, swap, or blur. This helper replaces page text with specialized dyslexia fonts featuring heavier baselines and distinct letter shapes to make reading effortless.'
-      },
-      readingRuler: {
-        title: '📏 Reading Ruler',
-        work: 'Dense lines of text can make you skip sentences or lose your place. The reading ruler creates a gentle colored focus strip that follows your cursor or finger, while softly shading the surrounding page.'
-      },
-      bionicRead: {
-        title: '👁️ Bionic Read',
-        work: 'Bolds the first few letters of each word. Your eyes lock onto the bold letters while your brain naturally completes the word, guiding smooth eye movement and reducing visual fatigue.'
-      },
-      summariser: {
-        title: '🖼️ Summarise',
-        work: 'Converts long, complex articles and official notices into a maximum of 8 plain sentences with helpful pictograms, displayed in an easy-read side panel.'
-      },
-      readAloud: {
-        title: '🔊 Read Aloud',
-        work: 'Reads webpage text aloud in a calm, clear voice using speech synthesis. The sentence being read is marked on the page, and a small bar lets you pause or stop. Amounts are said in words (₹49,999 as "49 thousand 999 rupees"). Only voices on this computer are used, so the text is not sent anywhere.'
-      },
-      formWizard: {
-        title: '📝 Form Wizard',
-        work: 'Government portals and application forms often have dozens of crowded fields. The Form Wizard breaks them into one calm question at a time on full-screen cards, with large buttons and voice dictation.'
-      },
-      translate: {
-        title: '🌐 Translate',
-        work: 'Turns the English words on the page into Hindi, right where they are (or Hindi into English). It works on your device, so nothing is sent anywhere, and turning it off brings the original words back.'
-      },
-      moneyPractice: {
-        title: '💳 Money Practice (UPI Sandbox)',
-        work: 'A completely safe, risk-free training simulator with play money. Practice scanning QR codes, entering demo PINs, paying simulated bills, and learning how to spot real-world payment scams before touching real banking apps.'
-      },
-      explainWord: {
-        title: '💡 Explain This Word',
-        work: 'Government, banking, and legal websites are filled with difficult jargon. Simply highlight or tap any confusing word or phrase on the page to see an instant, 5th-grade plain-language definition.'
-      },
-      numbersHelper: {
-        title: '🔢 Numbers Helper',
-        work: 'Large amounts such as ₹12,50,000 are hard to read at a glance. This helper shows rupee amounts of ₹1,000 or more in plain words under the price, and long phone or account numbers in small groups. The page’s own numbers stay as they are.'
-      }
-    };
+    const about = {
+      stillPage: 'stillAbout',
+      dyslexiaFont: 'opFont',
+      readingRuler: 'opRuler',
+      bionicRead: 'opBionic',
+      summariser: 'opQuick',
+      readAloud: 'opRead',
+      formWizard: 'opForm',
+      translate: 'opTranslate',
+      moneyPractice: 'opMoney',
+      explainWord: 'opWord',
+      numbersHelper: 'opNumbers'
+    }[feature];
+    title.textContent = document.querySelector(`[data-feature="${feature}"] .tile-title`).textContent;
 
-    const descInfo = workDescriptions[feature] || {
-      title: `${feature} Options`,
-      work: 'Options for this helper are tuned for maximum clarity and cognitive comfort.'
-    };
-
-    title.textContent = descInfo.title;
-
-    // Common "work in short" header block
+    // Only SUGAM's own words and numbers go into this HTML.
     const workHeaderHtml = `
       <div class="feature-work-card">
-        <span class="feature-work-badge">What this helper does</span>
-        <p class="feature-work-desc">${descInfo.work}</p>
+        <span class="feature-work-badge">${t('opAbout')}</span>
+        <p class="feature-work-desc">${t(about)}</p>
       </div>
     `;
 
@@ -733,7 +635,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <span>${SugamI18n.get('stillAutoSave')}</span>
           </label>
         </div>
-        <div class="info-callout privacy">🔒 ${SugamI18n.get('stillSafety')}</div>
+        <div class="info-callout privacy">${SugamI18n.get('stillSafety')}</div>
       `;
       const chkAutosave = body.querySelector('#chk-still-autosave');
       if (chkAutosave) {
@@ -746,22 +648,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-font-family" class="group-label">Font Family</label>
+          <label for="sel-font-family" class="group-label">${t('opFontChoose')}</label>
           <select id="sel-font-family" class="form-control-select">
-            <option value="Lexend">Lexend (Clear &amp; modern, reduces crowding)</option>
-            <option value="Atkinson">Atkinson Hyperlegible (Distinguishable letterforms)</option>
-            <option value="OpenDyslexic">OpenDyslexic (Weighted bottoms prevent flipping)</option>
-            <option value="System">System Sans-Serif (Standard clean Arial / Verdana)</option>
+            <option value="Lexend">${t('opFontLexend')}</option>
+            <option value="Atkinson">${t('opFontAtkinson')}</option>
+            <option value="OpenDyslexic">${t('opFontDyslexic')}</option>
+            <option value="System">${t('opFontSystem')}</option>
           </select>
         </div>
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-font-spacing">
-            <span>Apply relaxed letter and word spacing for easier tracking</span>
+            <span>${t('opFontSpace')}</span>
           </label>
         </div>
         <div class="info-callout">
-          🇮🇳 <b>Regional Support:</b> Hindi text automatically uses Noto Sans Devanagari.
+          ${t('opFontHindi')}
         </div>
       `;
       const sel = body.querySelector('#sel-font-family');
@@ -782,20 +684,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="range-ruler-h" class="range-label">Ruler Height: <span id="val-ruler-h">${settings.readingRuler?.height || 70}px</span></label>
+          <label for="range-ruler-h" class="range-label">${t('opRulerHeight')} <span id="val-ruler-h">${settings.readingRuler?.height || 70}px</span></label>
           <input type="range" id="range-ruler-h" min="40" max="140" value="${settings.readingRuler?.height || 70}">
         </div>
         <div class="form-group">
-          <label for="range-ruler-dim" class="range-label">Dimming Strength: <span id="val-ruler-dim">${Math.round((settings.readingRuler?.dimmingStrength || 0.45) * 100)}%</span></label>
+          <label for="range-ruler-dim" class="range-label">${t('opRulerDim')} <span id="val-ruler-dim">${Math.round((settings.readingRuler?.dimmingStrength || 0.45) * 100)}%</span></label>
           <input type="range" id="range-ruler-dim" min="10" max="80" value="${Math.round((settings.readingRuler?.dimmingStrength || 0.45) * 100)}">
         </div>
         <div class="form-group">
-          <label for="sel-ruler-tint" class="group-label">Highlight Tint Color</label>
+          <label for="sel-ruler-tint" class="group-label">${t('opRulerColour')}</label>
           <select id="sel-ruler-tint" class="form-control-select">
-            <option value="rgba(231, 221, 240, 0.45)">Pale Lilac (Calming)</option>
-            <option value="rgba(255, 249, 196, 0.45)">Soft Yellow (High comfort)</option>
-            <option value="rgba(227, 242, 253, 0.45)">Soft Blue (Cool &amp; clear)</option>
-            <option value="rgba(232, 245, 233, 0.45)">Mint Green (Gentle)</option>
+            <option value="rgba(231, 221, 240, 0.45)">${t('opLilac')}</option>
+            <option value="rgba(255, 249, 196, 0.45)">${t('opYellow')}</option>
+            <option value="rgba(227, 242, 253, 0.45)">${t('opBlue')}</option>
+            <option value="rgba(234, 243, 237, 0.45)">${t('opGreen')}</option>
           </select>
         </div>
       `;
@@ -810,7 +712,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         readingRuler: { dimmingStrength: parseInt(value, 10) / 100 }
       }));
       if (selTint) {
-        selTint.value = settings.readingRuler?.tintColor || 'rgba(231, 221, 240, 0.45)';
+        selTint.value = settings.readingRuler.tintColor;
+        if (!selTint.value) selTint.value = 'rgba(234, 243, 237, 0.45)'; // an older green
         selTint.addEventListener('change', async (e) => {
           await save({ readingRuler: { tintColor: e.target.value } });
         });
@@ -819,15 +722,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-bionic-strength" class="group-label">Fixation Boldness Strength</label>
+          <label for="sel-bionic-strength" class="group-label">${t('opBionicHow')}</label>
           <select id="sel-bionic-strength" class="form-control-select">
-            <option value="light">Light (bolds first ~30% of each word)</option>
-            <option value="medium">Medium (bolds first ~45% of each word - Recommended)</option>
-            <option value="strong">Strong (bolds first ~60% of each word)</option>
+            <option value="light">${t('opLight')}</option>
+            <option value="medium">${t('opMedium')}</option>
+            <option value="strong">${t('opStrong')}</option>
           </select>
-        </div>
-        <div class="info-callout">
-          💡 <b>Reading Tip:</b> Let your eyes glide over the bolded letters. Your brain will automatically recognize the words.
         </div>
       `;
       const selStrength = body.querySelector('#sel-bionic-strength');
@@ -841,10 +741,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="info-callout privacy" style="margin-top: 6px;">
-          🔒 <b>100% Private &amp; On-Device:</b> Summaries are generated locally on this device. Page text is never sent to external computers or cloud services.
+          ${t('opQuickPrivate')}
         </div>
         <button class="btn-modal-action" id="btn-open-sidepanel">
-          📖 Open Summariser in Side Panel
+          ${t('opQuickOpen')}
         </button>
       `;
       const btnSidepanel = body.querySelector('#btn-open-sidepanel');
@@ -853,7 +753,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (chrome.sidePanel?.open && currentTab?.id) {
             chrome.sidePanel.open({ tabId: currentTab.id }).catch(() => {});
           }
-          // The panel is open, so Summarise shows as on (and its tile can turn it off).
+          // The panel is open, so Quick read shows as on (and its tile can turn it off).
           await SugamStorage.updateSettings({ summariser: { enabled: true } });
           window.close();
         });
@@ -862,25 +762,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="select-read-rate" class="range-label">Reading speed</label>
+          <label for="select-read-rate" class="range-label">${t('opSpeed')}</label>
           <select id="select-read-rate" class="form-control-select">
-            <option value="0.6">Slow</option>
-            <option value="0.9">Normal</option>
-            <option value="1.6">Fast</option>
+            <option value="0.6">${t('opSlow')}</option>
+            <option value="0.9">${t('opNormal')}</option>
+            <option value="1.6">${t('opFast')}</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="range-read-pitch" class="range-label">Voice Pitch: <span id="val-read-pitch">${settings.readAloud?.pitch || 1.0}</span></label>
+          <label for="range-read-pitch" class="range-label">${t('opPitch')} <span id="val-read-pitch">${settings.readAloud?.pitch || 1.0}</span></label>
           <input type="range" id="range-read-pitch" min="0.8" max="1.2" step="0.05" value="${settings.readAloud?.pitch || 1.0}">
         </div>
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-read-rupees">
-            <span>Speak rupee amounts in full words (₹49,999 as "49 thousand 999 rupees")</span>
+            <span>${t('opReadWords')}</span>
           </label>
         </div>
         <button class="btn-modal-action" id="btn-trigger-speech">
-          🔊 Read Current Page Now
+          ${t('opReadNow')}
         </button>
       `;
       const selectRate = body.querySelector('#select-read-rate');
@@ -906,7 +806,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (btnSpeech) {
         btnSpeech.addEventListener('click', async () => {
-          hideModal('modal-comfort');
           startReading();
         });
       }
@@ -916,22 +815,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-wizard-button">
-            <span>Show the Form Wizard button on pages with a form</span>
+            <span>${t('opFormButton')}</span>
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-wizard-speak">
-            <span>Read each question aloud automatically</span>
+            <span>${t('opFormSpeak')}</span>
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-wizard-chunk">
-            <span>Add friendly spaces to long phone and account numbers</span>
+            <span>${t('opFormSpaces')}</span>
           </label>
         </div>
         <button class="btn-modal-action" id="btn-launch-wz-direct">
-          📝 Open Form Wizard on This Page
+          ${t('opFormOpen')}
         </button>
         <div class="info-callout privacy">
-          🔒 <b>Non-Negotiable Privacy:</b> SUGAM never submits forms for you, and never touches passwords, PINs, or OTPs.
+          ${t('opFormSafe')}
         </div>
       `;
       const chkSpeak = body.querySelector('#chk-wizard-speak');
@@ -965,14 +864,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-target-lang" class="group-label">Preferred Translation Language</label>
+          <label for="sel-target-lang" class="group-label">${t('opTranslateTo')}</label>
           <select id="sel-target-lang" class="form-control-select">
             <option value="hi">हिन्दी (Hindi)</option>
             <option value="en">English</option>
           </select>
         </div>
         <div class="info-callout warning">
-          ⚠️ <b>Important Check:</b> Computer translations may make mistakes with technical terms. Always check original numbers and dates.
+          ${t('disclaimerTranslation')}
         </div>
       `;
       const selTarget = body.querySelector('#sel-target-lang');
@@ -990,10 +889,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="info-callout warning">
-          💡 <b>Golden Safety Rule:</b> You NEVER type a UPI PIN to receive money! A PIN is only typed when you are SENDING money.
+          ${t('opMoneyRule')}
         </div>
         <button class="btn-modal-action" id="btn-launch-sandbox">
-          📱 Launch UPI Practice Sandbox
+          ${t('opMoneyOpen')}
         </button>
       `;
       const btnSandbox = body.querySelector('#btn-launch-sandbox');
@@ -1008,14 +907,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       body.innerHTML = `
         ${workHeaderHtml}
         <div class="form-group">
-          <label for="sel-explain-lang" class="group-label">Explanation Language</label>
+          <label for="sel-explain-lang" class="group-label">${t('opWordLanguage')}</label>
           <select id="sel-explain-lang" class="form-control-select">
-            <option value="match">Match extension language (English / Hindi)</option>
-            <option value="simple-en">Always Simple English</option>
+            <option value="match">${t('opWordSame')}</option>
+            <option value="simple-en">${t('opWordEnglish')}</option>
           </select>
-        </div>
-        <div class="info-callout">
-          💡 <b>How to use:</b> Turn on "Explain this word" in the popup, then simply highlight any confusing word on the page with your mouse. A simple meaning card will pop up beside it.
         </div>
       `;
       const selExplainLang = body.querySelector('#sel-explain-lang');
@@ -1031,15 +927,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="form-group">
           <label class="checkbox-row">
             <input type="checkbox" id="chk-num-words">
-            <span>Show Indian amounts in words (e.g. ₹1,50,000 → "1 lakh 50 thousand rupees")</span>
+            <span>${t('opNumbersWords')}</span>
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="chk-num-chunks">
-            <span>Show long phone and account numbers in small groups (e.g. 98765 43210)</span>
+            <span>${t('opNumbersGroups')}</span>
           </label>
-        </div>
-        <div class="info-callout">
-          🇮🇳 <b>Numbering Standard:</b> Uses lakh and crore, as people in India say them.
         </div>
       `;
       const chkWords = body.querySelector('#chk-num-words');
@@ -1057,11 +950,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           await save({ numbersHelper: { chunkDigits: e.target.checked } });
         });
       }
-    } else {
-      body.innerHTML = `
-        ${workHeaderHtml}
-        <p>Options for this helper are automatically tuned for maximum clarity and cognitive comfort.</p>
-      `;
     }
 
     showModal('modal-feature-options');

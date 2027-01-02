@@ -39,6 +39,8 @@ for (const language of ['en', 'hi']) {
       for (let n = 0; n < (await buttons.count()); n++) {
         await buttons.nth(n).evaluate((button) => button.click());
         await expect(page.locator('.modal-overlay:not(.hidden)').first()).toBeVisible();
+        for (const list of await page.locator('.modal-overlay:not(.hidden) select').all())
+          await expect(list).not.toHaveValue(''); // it shows what is chosen now
         expect({ n, ...(await look(page)) }).toEqual({ n, faults: [], hasLetters: true });
         await page.keyboard.press('Escape');
       }

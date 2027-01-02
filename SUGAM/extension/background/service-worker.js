@@ -58,7 +58,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
     chrome.contextMenus.create({
       id: 'sugam-summarise-page',
-      title: '🖼️ Summarise page with pictures',
+      title: '🖼️ Quick read: main points with pictures',
       contexts: ['page']
     });
 

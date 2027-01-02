@@ -48,6 +48,12 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 ## 📱 Core Features
 
+### The panel
+- **Four helpers at a time.** The button under them, a step of the mouse wheel, a swipe or the keyboard brings the next four (`tests/e2e/panel.spec.js`). The order never changes by itself.
+- **Always in view:** the on/off switch, the language button, Comfort settings, Take a break and Help.
+- A helper that is on is dark green **with a tick and the word "On"**. The other card colours are decoration only.
+- Every word is in `shared/i18n.js`, in English and Hindi. Icons: [Lucide](https://lucide.dev) (`icons/LICENSE-Lucide.txt`).
+
 ### 1. Visual Comfort Mode (`4.1`)
 - **Controls:** Text size (100% to 200%), Line spacing (1.5 to 2.0), Letter & word spacing up to WCAG 1.4.12 values, Left-align text override, Max line length (50-75ch).
 - **Themes:** Cream, Soft Blue, Soft Grey, Dark, High Contrast.
@@ -87,7 +93,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ### 5. Bionic Read (`4.6`)
 - Bolds the first ~40% of words in main content paragraphs. Latin only; leaves Hindi and other Indian-script text untouched.
 
-### 6. Summarise with Pictures (`4.7` & Side Panel)
+### 6. Quick read (`4.7` & Side Panel)
 - Extracts main content and creates at most 8 short, plain cards.
 - Matches key concepts to open SVG pictograms (₹, UPI, QR, OTP, Bank, Bill, Doctor, Bus, etc.).
 - Audio listen button on each card.
