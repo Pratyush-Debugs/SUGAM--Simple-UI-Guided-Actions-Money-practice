@@ -370,7 +370,9 @@ a:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 0 6px;
+  white-space: nowrap;
   background-color: var(--color-pale-lilac);
   color: var(--color-deep-plum);
   border: none;

@@ -50,7 +50,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 ### The panel
 - **Four helpers at a time.** The button under them, a step of the mouse wheel, a swipe or the keyboard brings the next four (`tests/e2e/panel.spec.js`). The order never changes by itself.
-- **Always in view:** the on/off switch, the language button, Comfort settings, Take a break and Help.
+- **Always in view:** the on/off switch, the language button, Comfort settings, Take a break, Find my way and Help.
 - A helper that is on is dark green **with a tick and the word "On"**. The other card colours are decoration only.
 - Every word is in `shared/i18n.js`, in English and Hindi. Icons: [Lucide](https://lucide.dev) (`icons/LICENSE-Lucide.txt`).
 
@@ -80,6 +80,14 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 
 ### Take a break
 - Full-page calm screen with a breathing guide, and one-tap contact to a trusted helper or the 1930 Cyber Helpline.
+
+### Find my way
+- A short list on the page: **Go to the main part**, the page's own headings with **You are here**, the website's search box, its home page, and **How I got here** (the last pages of this tab). After a jump, **Back to where I was** returns to the same place.
+- **First press of Tab:** "Go to the main part" appears, unless the website has its own working skip link or there is little to skip.
+- **You were here:** after a minute or more away, a note names the part that was on the screen. SUGAM cannot know where the person was reading.
+- Places are found by how the page is built (`shared/page-map.js`), never by a list of websites. A page without headings gets a plain message, not guessed headings.
+- **Presses nothing and fills in nothing.** It asks before leaving a page where something was typed.
+- "How I got here" stays in the browser's memory until the tab closes or SUGAM is turned off. It is never sent. Bank, payment and password pages are left out. Only pages where SUGAM was running are in it.
 
 ### 3. Dyslexia-Friendly Font (`4.4`)
 - Choose between **Lexend**, **Atkinson Hyperlegible**, **OpenDyslexic**, and System Sans-Serif.

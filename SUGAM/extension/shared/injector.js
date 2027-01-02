@@ -19,6 +19,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'shared/number-words.js',
   'shared/speech.js',
   'shared/main-content.js',
+  'shared/page-map.js',
   'shared/local-translate.js',
   'shared/sensitive-detector.js',
   'shared/voice-commands.js',
@@ -39,6 +40,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/numbers-helper.js',
   'content/features/translate-page.js',
   'content/features/voice.js',
+  'content/features/find-way.js',
   'content/content.js'
 ];
 const SUGAM_CONTENT_CSS = ['content/content.css'];

@@ -468,12 +468,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       if (this.isMasterOn) {
         if (this.settings.voice?.enabled) this.updateVoiceButton();
         if (hadFocus) this.shadowRoot?.getElementById('sugam-speak')?.focus();
-      } else if (this.shadowHost && !this.wizardModalElem && !this.reader) {
-        // With SUGAM off, nothing of it may stay on the page.
-        this.shadowHost.remove();
-        this.shadowHost = null;
-        this.shadowRoot = null;
-      }
+      } else this.releaseShadowHost();
     }
   };
 })();

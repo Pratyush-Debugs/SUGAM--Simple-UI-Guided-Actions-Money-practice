@@ -76,6 +76,8 @@
           if (this.explainCardElem) this.dismissWordExplanation();
           if (this.isReading()) this.teardownReadAloud();
           this.closeVoiceCard();
+          this.closeWay();
+          this.removeWayBar();
         }
       });
 
@@ -162,6 +164,11 @@
           sendResponse({ success: true });
           break;
 
+        case 'OPEN_FIND_WAY':
+          this.openFindWay();
+          sendResponse({ success: true });
+          break;
+
         case 'START_VOICE':
           this.startVoice();
           sendResponse({ success: true });
@@ -225,15 +232,24 @@
         this.announceToScreenReader('SUGAM helpers off');
         // The announcement needs a live region, so keep the host just long enough for it to be
         // spoken, then remove it so SUGAM leaves nothing behind on the page.
-        setTimeout(() => {
-          // Leave a Form Wizard that was opened in the meantime alone.
-          if (!this.isMasterOn && this.shadowHost && !this.wizardModalElem && !this.voiceCard) {
-            this.shadowHost.remove();
-            this.shadowHost = null;
-            this.shadowRoot = null;
-          }
-        }, 2500);
+        setTimeout(() => this.releaseShadowHost(), 2500);
       }
+    },
+
+    /** With SUGAM off, nothing of it may stay on the page, except what the person has opened meanwhile. */
+    releaseShadowHost() {
+      const isUsed =
+        this.wizardModalElem ||
+        this.explainCardElem ||
+        this.voiceCard ||
+        this.reader ||
+        this.calmOverlayElem ||
+        this.wayCard ||
+        this.wayBarElem;
+      if (this.isMasterOn || isUsed || !this.shadowHost) return;
+      this.shadowHost.remove();
+      this.shadowHost = null;
+      this.shadowRoot = null;
     },
 
     /** The popup has already saved the choice. */
@@ -440,6 +456,9 @@
         this.setupVoiceButton();
       }
 
+      // Find my way: the first press of Tab, and "You were here"
+      this.setupFindWay();
+
       // Render floating "SUGAM is on: Turn off" badge
       this.renderFloatingBadge();
     },
@@ -511,6 +530,7 @@
       this.teardownWordExplanation();
 
       this.teardownVoice({ keepVoice });
+      this.teardownFindWay();
 
       // Remove Calm overlay if open
       this.dismissCalmMoment();

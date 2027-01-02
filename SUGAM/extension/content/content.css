@@ -200,6 +200,12 @@ html.sugam-hide-popups .sugam-hidden-distraction {
   color: #1e1e1e;
 }
 
+/* Find my way: the place the person went to */
+::highlight(sugam-place) {
+  background-color: #ffe9a8;
+  color: #1e1e1e;
+}
+
 /* Theme presets */
 html.sugam-theme-cream {
   --sugam-bg-color: #faf9f6;

@@ -453,6 +453,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  document.getElementById('btn-find-way').addEventListener('click', async () => {
+    if (await notifyContentScript('OPEN_FIND_WAY'))
+      window.close(); // the list is on the page under this popup
+    else showCannotRun();
+  });
+
   // 7. Comfort Settings UI Binding
   function loadComfortSettingsUI() {
     const vc = settings.visualComfort || {};

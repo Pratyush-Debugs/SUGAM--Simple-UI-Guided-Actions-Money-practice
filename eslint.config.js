@@ -11,6 +11,7 @@ const sharedGlobals = {
   SugamSpeech: 'readonly',
   SugamLocalTranslate: 'readonly',
   SugamMainContent: 'readonly',
+  SugamPageMap: 'readonly',
   SugamStorage: 'readonly',
   SugamSummariser: 'readonly',
   SugamI18n: 'readonly',
