@@ -3,61 +3,79 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { SugamVoiceCommands } = require('../../shared/voice-commands.js');
+const { SugamMeaning } = require('../../voice/meaning.js');
 
-/** voice/listener.js with no microphone. `say` gives it results in the form the speech engine gives them. */
-function listen(...results) {
+const read = (file) => fs.readFileSync(path.resolve(__dirname, '../../voice', file));
+const meaning = new SugamMeaning(
+  JSON.parse(read('meaning/model.json')),
+  new Int8Array(new Uint8Array(read('meaning/vectors.bin')).buffer)
+);
+
+/** voice/listener.js with no microphone. Each ear can be given words in the form the speech engine gives them. */
+function open() {
   const sandbox = {
-    SugamVoiceCommands,
+    SugamMeaning,
     performance,
     setTimeout: () => 0,
     clearTimeout() {},
     clearInterval() {},
     chrome: { runtime: { onConnect: { addListener() {} } } }
   };
-  const code = fs.readFileSync(path.resolve(__dirname, '../../voice/listener.js'), 'utf8');
-  const Session = vm.runInNewContext(`${code}; Session`, sandbox);
+  const { Session, Ear } = vm.runInNewContext(`${read('listener.js')}; ({ Session, Ear })`, sandbox);
   const sent = [];
   const session = new Session((message) => sent.push(message));
-  session.recognizer = { retrieveFinalResult() {}, remove() {} };
-  for (const words of results) {
-    if (session.isOver) break;
-    session.onResult({
-      text: words.map(([word]) => word).join(' '),
-      result: words.map(([word, conf]) => ({ word, conf }))
-    });
-  }
-  if (!session.isOver) {
-    session.finish();
-    session.answer(session.wholeCommand());
-  }
-  return sent.at(-1);
+  const ear = () => {
+    const on = {};
+    const recognizer = { on: (name, handler) => (on[name] = handler), retrieveFinalResult() {}, remove() {} };
+    session.ears.push(new Ear(session, recognizer));
+    return {
+      partial: (partial) => on.partialresult({ result: { partial } }),
+      result: (text) => on.result({ result: { text } })
+    };
+  };
+  session.meaning = meaning;
+  return { session, free: ear(), leaning: ear(), answer: () => sent.find(({ type }) => type === 'heard') };
 }
 
-// A phrase the listener knows for some helper.
-const phrase = SugamVoiceCommands.grammar.find((words) => words.includes(' ') && SugamVoiceCommands.actionFor(words));
-const words = (text, conf = 1) => text.split(' ').map((word) => [word, conf]);
-
-test('a clear command starts its helper', () => {
-  assert.equal(listen(words(phrase)).action, SugamVoiceCommands.actionFor(phrase));
+test('a clear request starts its helper without "I have finished"', () => {
+  const { free, leaning, answer } = open();
+  free.result('फॉर्म भरने में हेल्प करो');
+  leaning.result('फॉर्म भरने में हेल्प करो');
+  assert.equal(answer().action, 'form');
+  assert.deepEqual([...answer().near], []);
 });
 
-test('a command said in two parts still counts', () => {
-  const [first, ...rest] = words(phrase);
-  assert.equal(listen([first], rest).action, SugamVoiceCommands.actionFor(phrase));
+test('nothing starts while the other ear is in the middle of a word', () => {
+  const { free, leaning, answer } = open();
+  leaning.partial('फॉर्म भरने में मदद करो');
+  free.result('फॉर्म भरने में मदद करो');
+  assert.equal(answer(), undefined);
+  leaning.result('फॉर्म भरने में मदद करो');
+  assert.equal(answer().action, 'form');
 });
 
-test('when the engine is not sure of a word, pictures are offered and nothing starts', () => {
-  const heard = listen(words(phrase).map(([word], i) => [word, i ? 1 : 0.5]));
-  assert.equal(heard.action, null);
-  assert.ok(heard.near.length);
+test('a request said in two parts still counts', () => {
+  const { session, free, leaning, answer } = open();
+  for (const ear of [free, leaning]) ear.result('फॉर्म');
+  session.finish();
+  for (const ear of [free, leaning]) ear.result('भरने में मदद करो');
+  assert.equal(answer().action, 'form');
 });
 
-test('a sure command after a sure noise word still counts, after an unsure one it does not', () => {
-  assert.equal(listen(words('गई', 0.9), words(phrase)).action, SugamVoiceCommands.actionFor(phrase));
-  assert.equal(listen(words('गई', 0.4), words(phrase)).action, null);
+test('a request after other words still counts', () => {
+  const { free, leaning, answer } = open();
+  for (const ear of [free, leaning]) ear.result('गई');
+  for (const ear of [free, leaning]) ear.result('पढ़कर सुनाओ');
+  assert.equal(answer().action, 'read');
 });
 
-test('words inside other talk start nothing', () => {
-  assert.equal(listen(words(`[unk] ${phrase} नहीं`)).action, null);
+test('when only one ear hears a request in ordinary talk, nothing starts', () => {
+  const { session, free, leaning, answer } = open();
+  free.result('राजधानी में आज बैठक हुई');
+  leaning.result('आज ब्रेक');
+  session.finish();
+  free.result('');
+  leaning.result('');
+  assert.equal(answer().action, null);
+  assert.equal(answer().text, 'राजधानी में आज बैठक हुई');
 });

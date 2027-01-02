@@ -124,6 +124,7 @@ const SUGAM_TRANSLATIONS = {
     vsSitesDone: 'The Speak button is on every website.',
     vsSitesNoMicrophone: 'Every website is allowed. The Speak button appears once the microphone is allowed too.',
     vsReady: 'Ready. Open any website and press Speak.',
+    vsShortcut: 'Or press {keys} on the keyboard, and say it in your own words.',
     vsReadyHere: 'Ready. Open a website, open SUGAM once, and press Speak.',
 
     // Calm Moment
@@ -684,6 +685,7 @@ const SUGAM_TRANSLATIONS = {
     vsSitesDone: 'बोलने का बटन हर वेबसाइट पर है।',
     vsSitesNoMicrophone: 'हर वेबसाइट की अनुमति मिल गई है। माइक की अनुमति के बाद बोलने का बटन दिखेगा।',
     vsReady: 'तैयार है। कोई भी वेबसाइट खोलें और “बोलें” दबाएं।',
+    vsShortcut: 'या कीबोर्ड पर {keys} दबाएं, और अपने शब्दों में बोलें।',
     vsReadyHere: 'तैयार है। कोई वेबसाइट खोलें, एक बार SUGAM खोलें, और “बोलें” दबाएं।',
     readPause: 'रोकें',
     readContinue: 'आगे पढ़ें',

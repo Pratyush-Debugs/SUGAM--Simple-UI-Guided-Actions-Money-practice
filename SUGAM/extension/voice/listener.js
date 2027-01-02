@@ -1,7 +1,8 @@
 /**
  * SUGAM - Listener (a hidden page of the extension)
- * Hears one spoken command on this computer. The microphone is open only from the press of Speak until
- * the answer. The sound is used at once and dropped: it is never saved and never sent anywhere.
+ * Hears one spoken request on this computer, in the person's own words, and works out the helper that is meant.
+ * The microphone is open only from the press of Speak until the answer. The sound is used at once and dropped: it is
+ * never saved and never sent anywhere.
  *
  * A page talks to it over a port: start, finish ("I have finished") and cancel go in;
  * loading, listening, level, heard, needs-microphone and failed come out.
@@ -9,9 +10,8 @@
 const RATE = 16000;
 const NOTHING_HEARD = 10000; // ms without any word
 const PAUSE = 4000; // ms of silence after the last word: people may need time in the middle
-const COMPLETE = 900; // ms of silence after a whole command
+const COMPLETE = 900; // ms of silence after a clear request
 const LONGEST = 30000;
-const SURE = 0.7; // how sure the engine must be of every word before a helper starts by itself
 const IDLE = 10 * 60 * 1000; // then the page closes and gives its memory back
 
 let loading = null;
@@ -19,7 +19,10 @@ let session = null;
 let idleTimer = null;
 
 function loadModel() {
-  loading ??= Vosk.createModel(chrome.runtime.getURL('voice/engine/hindi-model.tar.gz')).catch((error) => {
+  loading ??= Promise.all([
+    Vosk.createModel(chrome.runtime.getURL('voice/engine/hindi-model.tar.gz')),
+    SugamMeaning.load(chrome.runtime.getURL('voice/meaning'))
+  ]).catch((error) => {
     loading = null;
     throw error;
   });
@@ -31,12 +34,46 @@ function restartIdle() {
   idleTimer = setTimeout(() => (session ? restartIdle() : window.close()), IDLE);
 }
 
+/** One way of writing down the sound. */
+class Ear {
+  constructor(session, recognizer) {
+    Object.assign(this, { session, recognizer, parts: [], partial: '', isDone: false });
+    recognizer.on('partialresult', ({ result }) => this.onPartial(result.partial || ''));
+    recognizer.on('result', ({ result }) => this.onResult(result.text || ''));
+  }
+
+  get text() {
+    return [...this.parts, this.partial].join(' ').trim();
+  }
+
+  get last() {
+    return this.partial || this.parts.at(-1) || '';
+  }
+
+  onPartial(text) {
+    const words = SugamMeaning.plain(text);
+    if (words === this.partial) return;
+    this.partial = words;
+    if (words) this.session.lastWord = performance.now();
+  }
+
+  onResult(text) {
+    const words = SugamMeaning.plain(text);
+    this.partial = '';
+    if (words) this.parts.push(words);
+    this.isDone = this.session.isFinal;
+    this.session.onPart();
+  }
+}
+
+/**
+ * Two ears listen together. The first writes down any Hindi; it notices ordinary talk. The second leans towards words
+ * that are used to ask for a helper; it hears better in noise. A helper starts when the two together are sure.
+ */
 class Session {
   constructor(send) {
     this.send = (message) => !this.isOver && send(message);
-    this.parts = [];
-    this.isSure = true;
-    this.partial = '';
+    this.ears = [];
     this.lastWord = 0;
     this.began = 0;
   }
@@ -45,7 +82,8 @@ class Session {
     const { state } = await navigator.permissions.query({ name: 'microphone' });
     if (state !== 'granted') return this.close({ type: 'needs-microphone' });
     this.send({ type: 'loading' });
-    const model = await loadModel();
+    const [model, meaning] = await loadModel();
+    this.meaning = meaning;
     if (this.isOver) return;
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
     [this.track] = stream.getAudioTracks();
@@ -55,10 +93,10 @@ class Session {
     await this.sound.audioWorklet.addModule('mic-worklet.js');
     if (this.isOver) return;
 
-    this.recognizer = new model.KaldiRecognizer(RATE, JSON.stringify([...SugamVoiceCommands.grammar, '[unk]']));
-    this.recognizer.setWords(true); // gives a score for each word
-    this.recognizer.on('partialresult', ({ result }) => this.onPartial(result.partial || ''));
-    this.recognizer.on('result', ({ result }) => this.onResult(result));
+    this.ears = [
+      new Ear(this, new model.KaldiRecognizer(RATE)),
+      new Ear(this, new model.KaldiRecognizer(RATE, meaning.hints))
+    ];
 
     const microphone = new AudioWorkletNode(this.sound, 'mic');
     microphone.port.onmessage = ({ data }) => this.onSound(data);
@@ -68,7 +106,7 @@ class Session {
 
   onSound(block) {
     if (this.isOver || this.isFinal) return;
-    this.recognizer.acceptWaveformFloat(block, RATE);
+    for (const { recognizer } of this.ears) recognizer.acceptWaveformFloat(block, RATE);
     if (!this.began) {
       this.began = performance.now();
       this.send({ type: 'listening' }); // only now: words spoken earlier would be lost
@@ -76,47 +114,46 @@ class Session {
     this.send({ type: 'level', level: Math.max(...block.map(Math.abs)) });
   }
 
-  onPartial(text) {
-    const words = SugamVoiceCommands.plain(text);
-    if (words === this.partial) return;
-    this.partial = words;
-    if (words) this.lastWord = performance.now();
+  /** The helper that was surely asked for, or null. */
+  request() {
+    // People may start again, and a noise may come first, so the last part alone may also be the request.
+    return (
+      this.meaning.actionFor(...this.ears.map((ear) => ear.text)) ??
+      this.meaning.actionFor(...this.ears.map((ear) => ear.last))
+    );
   }
 
-  onResult({ text = '', result: scores = [] }) {
-    const words = text.replaceAll('[unk]', ' ').replace(/\s+/g, ' ').trim();
-    this.partial = '';
-    if (words) this.parts.push(words);
-    if (scores.some(({ conf }) => conf < SURE)) this.isSure = false;
-    // People may start again, and a noise may come first, so the last part alone may also be a whole command.
-    const action = this.wholeCommand(words);
+  /** One ear has finished a part of the sentence. */
+  onPart() {
+    // The other ear may still be in the middle of a word. Then the answer waits for it.
+    if (this.ears.some((ear) => (this.isFinal ? !ear.isDone : ear.partial))) return;
+    const action = this.request();
     if (action || this.isFinal) this.answer(action);
-  }
-
-  wholeCommand(last = '') {
-    return SugamVoiceCommands.actionFor([...this.parts, this.partial].join(' ')) ?? SugamVoiceCommands.actionFor(last);
   }
 
   onTick() {
     if (!this.began) return;
     const now = performance.now();
-    const silence = this.wholeCommand(this.partial) ? COMPLETE : PAUSE;
+    const silence = this.request() ? COMPLETE : PAUSE;
     const isQuiet = this.lastWord ? now - this.lastWord > silence : now - this.began > NOTHING_HEARD;
     if (isQuiet || now - this.began > LONGEST) this.finish();
   }
 
   finish() {
-    if (this.isFinal || this.isOver || !this.recognizer) return;
+    if (this.isFinal || this.isOver || !this.ears.length) return;
     this.isFinal = true;
-    this.recognizer.retrieveFinalResult();
-    setTimeout(() => this.answer(this.wholeCommand()), 3000); // if the engine gives no answer
+    for (const { recognizer } of this.ears) recognizer.retrieveFinalResult();
+    setTimeout(() => this.answer(this.request()), 3000); // if the engine gives no answer
   }
 
   answer(action) {
-    const text = this.parts.join(' ');
-    // When the engine is not sure, the person is asked with pictures.
-    if (action && this.isSure) this.close({ type: 'heard', text, action, near: [] });
-    else this.close({ type: 'heard', text, action: null, near: SugamVoiceCommands.near(text) });
+    const [free, leaning] = this.ears.map((ear) => ear.text);
+    this.close({
+      type: 'heard',
+      text: action ? leaning : free,
+      action,
+      near: action ? [] : this.meaning.near(free, leaning)
+    });
   }
 
   close(message) {
@@ -125,7 +162,7 @@ class Session {
     this.isOver = true;
     clearInterval(this.clock);
     this.track?.stop();
-    this.recognizer?.remove();
+    for (const { recognizer } of this.ears) recognizer.remove();
     this.sound?.close();
     if (session === this) session = null;
   }

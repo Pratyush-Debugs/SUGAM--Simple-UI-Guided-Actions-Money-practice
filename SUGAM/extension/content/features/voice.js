@@ -417,7 +417,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
         body.append(button);
       });
       if (!isChoice && pictures) {
-        const all = SugamVoiceCommands.choices.map(({ action }) => action);
+        const all = SugamVoiceCommands.LIST.map(({ action }) => action);
         body.append(this.voicePictures(all.slice(0, pictures)));
         if (pictures < all.length) {
           const more = element('button', 'vo-main vo-plain', t('voAll'));
@@ -444,8 +444,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     voicePictures(actions) {
       const grid = element('div', 'vo-pictures');
       for (const action of actions) {
-        const { icon, phrases } = SugamVoiceCommands.find(action);
-        const [hindi, latin] = phrases[0];
+        const { icon, example } = SugamVoiceCommands.find(action);
+        const [hindi, latin] = example;
         const picture = element('button', 'vo-picture');
         picture.dataset.action = action;
         const sign = element('span', 'vo-icon', icon);
