@@ -8,15 +8,17 @@ function makeArea() {
     data,
     get(keys, cb) {
       const out = {};
-      for (const k of [].concat(keys)) if (k in data) out[k] = JSON.parse(JSON.stringify(data[k]));
-      cb(out);
+      for (const k of keys === null ? Object.keys(data) : [].concat(keys))
+        if (k in data) out[k] = JSON.parse(JSON.stringify(data[k]));
+      if (cb) cb(out);
+      return Promise.resolve(out);
     },
     set(items, cb) {
       for (const [k, v] of Object.entries(items)) data[k] = JSON.parse(JSON.stringify(v));
       if (cb) cb();
     },
-    remove(key, cb) {
-      delete data[key];
+    remove(keys, cb) {
+      for (const k of [].concat(keys)) delete data[k];
       if (cb) cb();
     }
   };

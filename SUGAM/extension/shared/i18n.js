@@ -24,7 +24,9 @@ const SUGAM_TRANSLATIONS = {
     disclaimerTranslation: 'Computer translation. Check amounts and dates in the original.',
     disclaimerBionic: 'Some people find this easier. Studies have not shown it makes reading faster for most people.',
     floatingTurnOff: 'SUGAM is on: Turn off',
-    neverOnThisSite: 'Never run on this site',
+    neverOnThisSite: 'Never run on this website',
+    againOnThisSite: 'Run on this website again',
+    pageCannotRun: 'SUGAM cannot run on this page.',
     siteDisabled: 'SUGAM is turned off for this site.',
 
     // Tiles
@@ -45,6 +47,8 @@ const SUGAM_TRANSLATIONS = {
     readStop: 'Stop',
     readNoText: 'SUGAM found no text to read here.',
     readNoVoice: 'We are adding {language} voice support.',
+    readAddVoice:
+      'You can also add a voice in Windows: Settings > Time & language > Speech > Manage voices > Add voices > Hindi. Then close the browser and open it again.',
     readNoSound: 'The voice did not start. Please check that this tab is not muted.',
     readSecret: 'SUGAM does not read passwords, codes or card numbers aloud.',
     tileFormWizard: 'Form wizard',
@@ -94,7 +98,7 @@ const SUGAM_TRANSLATIONS = {
     voEasyPress: 'Press the button to see the easy cards.',
     voEasyOpen: 'Open easy cards',
     voHindiAlready: 'This page is already in Hindi.',
-    voHindiOnce: 'Chrome needs to get Hindi once.',
+    voHindiOnce: 'The browser needs one press on this website before it translates.',
     voHindiGet: 'Get Hindi',
     voEasy: 'Easy cards',
     voBigger: 'Bigger text',
@@ -118,6 +122,7 @@ const SUGAM_TRANSLATIONS = {
     vsSites: 'Without this, open SUGAM on a page first. The button never appears on bank, payment and password pages.',
     vsSitesAllow: 'Show it on every website',
     vsSitesDone: 'The Speak button is on every website.',
+    vsSitesNoMicrophone: 'Every website is allowed. The Speak button appears once the microphone is allowed too.',
     vsReady: 'Ready. Open any website and press Speak.',
     vsReadyHere: 'Ready. Open a website, open SUGAM once, and press Speak.',
 
@@ -511,6 +516,8 @@ const SUGAM_TRANSLATIONS = {
 
     wzDictateLabel: 'Dictate answer with voice',
 
+    wzDictateNote: 'Dictate uses the browser. It may send your voice to Google to turn it into text.',
+
     wzListening: 'Listening...',
 
     wzNoDictation: 'Speech dictation is not available in this browser window.',
@@ -561,7 +568,11 @@ const SUGAM_TRANSLATIONS = {
 
     translateDownloading: 'Getting the language pack for your device (one time only): {percent}%',
 
-    translateUnavailable: 'Chrome cannot translate on this device. Please update Chrome to version 138 or newer.',
+    translateUnavailable: 'This browser cannot translate on this computer.',
+
+    translateNotHere: 'This browser cannot translate this page.',
+
+    translateGetEnglish: 'Get English',
 
     ewTitle: 'Meaning',
     ewExample: 'Example:',
@@ -596,6 +607,8 @@ const SUGAM_TRANSLATIONS = {
       'कुछ लोगों को यह आसान लगता है। अध्ययनों में यह साबित नहीं हुआ है कि इससे सभी की पढ़ने की गति बढ़ती है।',
     floatingTurnOff: 'सुगम चालू है: बंद करें',
     neverOnThisSite: 'इस वेबसाइट पर कभी न चलाएं',
+    againOnThisSite: 'इस वेबसाइट पर फिर से चलाएं',
+    pageCannotRun: 'SUGAM इस पेज पर नहीं चल सकता।',
     siteDisabled: 'इस वेबसाइट के लिए सुगम बंद है।',
 
     // Tiles
@@ -645,7 +658,7 @@ const SUGAM_TRANSLATIONS = {
     voEasyPress: 'आसान कार्ड देखने के लिए बटन दबाएं।',
     voEasyOpen: 'आसान कार्ड खोलें',
     voHindiAlready: 'यह पेज पहले से हिंदी में है।',
-    voHindiOnce: 'Chrome को एक बार हिंदी लानी होगी।',
+    voHindiOnce: 'इस वेबसाइट पर अनुवाद के लिए ब्राउज़र को एक बार बटन दबाना ज़रूरी है।',
     voHindiGet: 'हिंदी लाएं',
     voEasy: 'आसान कार्ड',
     voBigger: 'बड़े अक्षर',
@@ -669,6 +682,7 @@ const SUGAM_TRANSLATIONS = {
     vsSites: 'इसके बिना, पहले पेज पर SUGAM खोलें। यह बटन बैंक, पेमेंट और पासवर्ड वाले पेज पर कभी नहीं आता।',
     vsSitesAllow: 'हर वेबसाइट पर दिखाएं',
     vsSitesDone: 'बोलने का बटन हर वेबसाइट पर है।',
+    vsSitesNoMicrophone: 'हर वेबसाइट की अनुमति मिल गई है। माइक की अनुमति के बाद बोलने का बटन दिखेगा।',
     vsReady: 'तैयार है। कोई भी वेबसाइट खोलें और “बोलें” दबाएं।',
     vsReadyHere: 'तैयार है। कोई वेबसाइट खोलें, एक बार SUGAM खोलें, और “बोलें” दबाएं।',
     readPause: 'रोकें',
@@ -676,6 +690,8 @@ const SUGAM_TRANSLATIONS = {
     readStop: 'बंद करें',
     readNoText: 'यहाँ पढ़ने के लिए कोई टेक्स्ट नहीं मिला।',
     readNoVoice: 'हम {language} आवाज़ की सुविधा जोड़ रहे हैं।',
+    readAddVoice:
+      'आप Windows में भी आवाज़ जोड़ सकते हैं: Settings > Time & language > Speech > Manage voices > Add voices > Hindi. फिर ब्राउज़र बंद करके दोबारा खोलें।',
     readNoSound: 'आवाज़ शुरू नहीं हुई। कृपया देखें कि यह टैब म्यूट तो नहीं है।',
     readSecret: 'SUGAM पासवर्ड, कोड या कार्ड नंबर ज़ोर से नहीं पढ़ता।',
     tileFormWizard: 'फॉर्म सहायक',
@@ -1080,6 +1096,8 @@ const SUGAM_TRANSLATIONS = {
 
     wzDictateLabel: 'उत्तर बोलकर लिखें',
 
+    wzDictateNote: 'बोलकर लिखने के लिए ब्राउज़र आपकी आवाज़ Google को भेज सकता है।',
+
     wzListening: 'सुन रहा है...',
 
     wzNoDictation: 'इस ब्राउज़र में बोलकर लिखने की सुविधा नहीं है।',
@@ -1129,7 +1147,11 @@ const SUGAM_TRANSLATIONS = {
 
     translateDownloading: 'आपके डिवाइस के लिए भाषा पैक आ रहा है (सिर्फ एक बार): {percent}%',
 
-    translateUnavailable: 'Chrome इस डिवाइस पर अनुवाद नहीं कर सकता। कृपया Chrome को 138 या नए संस्करण में अपडेट करें।',
+    translateUnavailable: 'यह ब्राउज़र इस कंप्यूटर पर अनुवाद नहीं कर सकता।',
+
+    translateNotHere: 'यह ब्राउज़र इस पेज का अनुवाद नहीं कर सकता।',
+
+    translateGetEnglish: 'अंग्रेज़ी लाएं',
 
     ewTitle: 'सरल अर्थ',
     ewExample: 'उदाहरण:',

@@ -67,7 +67,17 @@ const SensitiveDetector = {
     }
 
     hostname = hostname.toLowerCase();
+    // Since 2025 the banks of India have their own ending: sbi.bank.in, hdfc.bank.in.
+    if (/(^|\.)bank\.in$/.test(hostname)) return true;
     return SUGAM_SENSITIVE_DOMAINS.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
+  },
+
+  /** Takes out the PIN code of a postal address, which is not a secret. A "UPI PIN code" stays. */
+  withoutPostalPin(words) {
+    if (/(^|[^a-z])(upi|atm|card|sms|otp|login|security|secret|verification|4[ -]?digit)([^a-z]|$)/.test(words)) {
+      return words;
+    }
+    return words.replace(/(postal|area|zip)[\s_-]*pin(?![a-z])|(?<![a-z])pin[\s_-]*code/g, ' ');
   },
 
   /**
@@ -108,14 +118,16 @@ const SensitiveDetector = {
     }
 
     // Inspect name, id, placeholder, and aria-label
-    const checkString = [
-      element.getAttribute('name') || '',
-      element.getAttribute('id') || '',
-      element.getAttribute('placeholder') || '',
-      element.getAttribute('aria-label') || ''
-    ]
-      .join(' ')
-      .toLowerCase();
+    const checkString = this.withoutPostalPin(
+      [
+        element.getAttribute('name') || '',
+        element.getAttribute('id') || '',
+        element.getAttribute('placeholder') || '',
+        element.getAttribute('aria-label') || ''
+      ]
+        .join(' ')
+        .toLowerCase()
+    );
 
     const sensitiveKeywords = [
       'otp',
@@ -146,7 +158,7 @@ const SensitiveDetector = {
    */
   isVoiceOff(doc = document, url = window.location.href) {
     const { hostname, pathname } = new URL(url);
-    if (this.isSensitiveDomain(hostname) || /(^|\.)bank\.in$/.test(hostname)) return true;
+    if (this.isSensitiveDomain(hostname)) return true;
     if (/(^|[./])(net-?banking|i-?banking|payments?|pay|checkout|upi)([./]|$)/i.test(hostname + pathname)) return true;
     const isSeen = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true);
     return [...doc.querySelectorAll('input, textarea')].some((el) => this.asksForSecret(el) && isSeen(el));
@@ -159,15 +171,14 @@ const SensitiveDetector = {
     if (type === 'password') return true;
     if (/^(hidden|submit|button|checkbox|radio|image|reset|file)$/.test(type)) return false;
     if (/\bcc-|current-password/.test(attribute('autocomplete'))) return true;
-    const words = [
+    const text = [
       ...['name', 'id', 'placeholder', 'aria-label'].map(attribute),
       ...[...(element.labels || [])].map((label) => label.textContent)
     ]
       .join(' ')
       .replace(/([a-z])([A-Z])/g, '$1 $2')
-      .toLowerCase()
-      .replace(/[^\p{L}\p{M}]+/gu, ' ')
-      .replace(/(postal|area|zip) pin|pin ?code/g, ' ');
+      .toLowerCase();
+    const words = this.withoutPostalPin(text).replace(/[^\p{L}\p{M}]+/gu, ' ');
     return /(^| )(txt|user|sms|enter|login|mobile|upi|atm|card)?([mt]?pin|otp|cvv|cvc|passwd|password|passcode)( |$)|one time (password|code)|card ?(number|num|no)( |$)|ओटीपी|पासवर्ड/.test(
       words
     );

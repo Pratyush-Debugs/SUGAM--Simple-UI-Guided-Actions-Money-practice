@@ -538,7 +538,7 @@ SugamFeatures.stillPage = {
     const putBack = { ...this.putBack, [name]: true };
     const otherStays = name === 'movement' ? clocksCovered : !!this.still;
     if (!otherStays) this.settings.stillPage = { ...this.settings.stillPage, enabled: false };
-    const saved = otherStays ? null : this.saveStorageSettings(this.settings);
+    const saved = otherStays ? null : this.saveSetting('stillPage', this.settings.stillPage);
     // Cleared timers start again only with a refresh. SUGAM does that itself when nothing typed can be lost.
     if (refresh) {
       const mustAsk = this.hasAnswers || this.hasAnswersOnPage();
