@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       title.textContent = item.title;
 
       const saved = document.createElement('div');
-      saved.style.cssText = 'font-size:12px; color:#6E6B64;';
+      saved.style.cssText = 'font-size:16px; color:#6E6B64;';
       saved.textContent = t('spSavedAt', { time: item.timestamp });
 
       const link = document.createElement('a');

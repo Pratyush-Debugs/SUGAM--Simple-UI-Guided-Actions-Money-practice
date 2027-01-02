@@ -78,6 +78,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 ### 3. Dyslexia-Friendly Font (`4.4`)
 - Choose between **Lexend**, **Atkinson Hyperlegible**, **OpenDyslexic**, and System Sans-Serif.
 - Unicode-range protection ensures Hindi text falls back to **Noto Sans Devanagari**.
+- SUGAM's own panel, side panel and Speak page always use Lexend (`shared/fonts.css`), with no text under 16px and no words in capitals. `tests/e2e/easy-to-read.spec.js` checks this in English and Hindi.
 
 ### 4. Reading Ruler (`4.5`)
 - Gentle horizontal reading band that follows mouse or arrow keys.

@@ -1060,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       body.innerHTML = `
         ${workHeaderHtml}
-        <p style="font-size:14px;">Options for this helper are automatically tuned for maximum clarity and cognitive comfort.</p>
+        <p>Options for this helper are automatically tuned for maximum clarity and cognitive comfort.</p>
       `;
     }
 

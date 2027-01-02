@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SUGAM</title>
+  <link rel="stylesheet" href="../shared/fonts.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -13,7 +14,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <img src="../icons/icon32.png" alt="" class="app-logo" width="32" height="32" aria-hidden="true">
+      <img src="../icons/icon128.png" alt="" class="app-logo" width="56" height="56" aria-hidden="true">
       <div class="title-block">
         <h1 class="app-title">SUGAM</h1>
         <p class="app-tagline" id="txt-app-tagline">Simple UI, Guided Actions &amp; Money practice</p>
@@ -319,10 +320,10 @@
         </div>
 
         <!-- Caregiver setup -->
-        <div class="caregiver-setup-box">
+        <div class="form-group">
           <div class="group-label">Caregiver Phone Number</div>
-          <input type="tel" id="input-trusted-phone" class="text-input" placeholder="e.g. 9876543210">
-          <button class="btn-save-sm" id="btn-save-phone">Save Phone</button>
+          <input type="tel" id="input-trusted-phone" class="form-control-input" aria-label="Caregiver phone number" placeholder="e.g. 9876543210">
+          <button class="btn-modal-action secondary" id="btn-save-phone">Save Phone</button>
         </div>
       </div>
       <div class="modal-footer">

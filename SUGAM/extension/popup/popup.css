@@ -2,6 +2,7 @@
  * SUGAM - Accessible Popup Stylesheet
  * Strict adherence to WCAG 2.2 AA (48px targets, contrast >= 4.5:1)
  * Clutter-free, wide-spaced, calm aesthetic.
+ * Dyslexia-friendly: Lexend letters, nothing smaller than 16px, no words in capitals.
  */
 
 :root {
@@ -22,13 +23,15 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'SUGAM Lexend', 'SUGAM Noto Sans Devanagari', 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
-  width: 480px;
+  width: 540px;
   height: 600px;
+  font-size: 16px; /* Chrome's own size for extension pages is 12px */
+  line-height: 1.5;
   background-color: var(--color-warm-white);
   color: var(--color-charcoal);
   display: flex;
@@ -61,12 +64,13 @@ a:focus-visible,
 
 /* 1. App Header */
 .app-header {
-  padding: 16px 20px;
+  padding: 10px 20px;
   background-color: var(--color-pale-lilac);
   border-bottom: 2px solid var(--color-lavender);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -77,23 +81,24 @@ a:focus-visible,
 }
 
 .app-logo {
-  border-radius: 6px;
+  border-radius: 12px;
   display: block;
+  flex-shrink: 0;
 }
 
 .title-block .app-title {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-deep-plum);
   letter-spacing: 0.5px;
   line-height: 1.2;
 }
 
 .title-block .app-tagline {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--color-charcoal);
-  font-weight: 500;
-  opacity: 0.85;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 /* Language selector */
@@ -109,7 +114,7 @@ a:focus-visible,
 .lang-btn {
   background: transparent;
   border: none;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-deep-plum);
   padding: 6px 12px;
@@ -130,7 +135,8 @@ a:focus-visible,
   top: 0;
   z-index: 10;
   background-color: var(--color-warm-white);
-  padding: 14px 20px;
+  padding: 10px 20px;
+  gap: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -144,7 +150,7 @@ a:focus-visible,
   border: 2px solid var(--color-deep-plum);
   border-radius: var(--radius-md);
   padding: 10px 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -165,7 +171,7 @@ a:focus-visible,
 }
 
 .master-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-charcoal);
   cursor: pointer;
@@ -173,8 +179,9 @@ a:focus-visible,
 
 /* Accessible Switch */
 .switch-btn {
-  width: 76px;
+  width: 88px;
   height: 48px;
+  flex-shrink: 0;
   background-color: #bdbdbd;
   border: 2px solid #757575;
   border-radius: 999px;
@@ -203,14 +210,13 @@ a:focus-visible,
 }
 
 .switch-btn.active .switch-indicator {
-  transform: translateX(28px);
+  transform: translateX(40px);
 }
 
 .switch-text {
   position: absolute;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--color-warm-white);
 }
 
@@ -227,7 +233,7 @@ a:focus-visible,
 .grid-container {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-auto-rows: max-content; /* a name on two lines makes its row taller */
@@ -270,11 +276,13 @@ a:focus-visible,
   text-align: left;
   cursor: pointer;
   min-height: 96px;
+  position: relative;
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 
 .tile-icon-wrap {
-  font-size: 26px;
+  font-size: 28px;
+  line-height: 1.3;
   margin-bottom: 6px;
 }
 
@@ -285,20 +293,23 @@ a:focus-visible,
 }
 
 .tile-title {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--color-charcoal);
   line-height: 1.3;
 }
 
 .tile-status-badge {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 3px 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 3px 12px;
   border-radius: 999px;
   display: inline-block;
   width: fit-content;
-  text-transform: uppercase;
+  position: absolute; /* beside the picture, so bigger words do not make the tile taller */
+  top: 12px;
+  right: 12px;
 }
 
 .status-on {
@@ -362,7 +373,7 @@ a:focus-visible,
   border: 2px solid var(--color-deep-plum);
   border-radius: var(--radius-md);
   padding: 10px 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -377,8 +388,8 @@ a:focus-visible,
   border: none;
   border-radius: var(--radius-md);
   padding: 10px 20px;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -411,8 +422,8 @@ a:focus-visible,
   border: 3px solid var(--color-deep-plum);
   border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 440px;
-  max-height: 540px;
+  max-width: 500px;
+  max-height: 568px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
@@ -420,7 +431,7 @@ a:focus-visible,
 }
 
 .modal-header {
-  padding: 16px 20px;
+  padding: 8px 12px 8px 20px;
   background-color: var(--color-pale-lilac);
   border-bottom: 2px solid var(--color-lavender);
   display: flex;
@@ -429,8 +440,8 @@ a:focus-visible,
 }
 
 .modal-title {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--color-deep-plum);
 }
 
@@ -469,7 +480,7 @@ a:focus-visible,
   border: none;
   border-radius: var(--radius-md);
   padding: 12px 24px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   min-height: 48px;
@@ -485,7 +496,7 @@ a:focus-visible,
 
 .group-label,
 .range-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-charcoal);
   display: flex;
@@ -509,7 +520,7 @@ input[type='range'] {
   border: 2px solid var(--color-lavender);
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -526,14 +537,15 @@ input[type='range'] {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   min-height: 36px;
 }
 
 .checkbox-row input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
   accent-color: var(--color-deep-plum);
 }
 
@@ -554,8 +566,8 @@ input[type='range'] {
 }
 
 .hac-title {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--color-deep-plum);
 }
 
@@ -573,7 +585,7 @@ input[type='range'] {
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
   min-height: 48px;
   text-align: center;
@@ -601,7 +613,7 @@ input[type='range'] {
   padding: 10px 14px;
   border-radius: var(--radius-md);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
   min-height: 48px;
 }
@@ -618,15 +630,14 @@ input[type='range'] {
 }
 
 .feature-work-badge {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--color-deep-plum);
-  text-transform: uppercase;
   letter-spacing: 0.6px;
 }
 
 .feature-work-desc {
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--color-charcoal);
   font-weight: 500;
@@ -640,7 +651,7 @@ input[type='range'] {
   border: 2px solid var(--color-deep-plum);
   background-color: #ffffff;
   color: var(--color-charcoal);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   box-sizing: border-box;
   min-height: 44px;
@@ -653,7 +664,7 @@ input[type='range'] {
 }
 
 .info-callout {
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.4;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
@@ -681,7 +692,7 @@ input[type='range'] {
   border: none;
   border-radius: var(--radius-md);
   padding: 12px 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   min-height: 48px;
@@ -719,7 +730,7 @@ input[type='range'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-deep-plum);
   animation: sugamBreathePopup 8s ease-in-out infinite;
@@ -758,6 +769,6 @@ input[type='range'] {
   border-radius: 12px;
   background: #fff8e1;
   border: 1px solid #f5d98b;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
 }
