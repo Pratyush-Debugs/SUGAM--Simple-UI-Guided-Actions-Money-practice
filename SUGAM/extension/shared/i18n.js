@@ -461,12 +461,15 @@ const SUGAM_TRANSLATIONS = {
     stillLeftMany: '{n} are still moving.',
     stillLive: 'Live numbers keep updating.',
     stillNoneFound: 'SUGAM found nothing to stop here.',
+    cookieTitle: 'Cookie message',
+    cookieHidden: 'The cookie message is hidden. No choice was made.',
+    cookieShow: 'Show it',
     stillUndo: 'Let the page move again',
     stillRefreshNote:
       'Some parts will move again only after the page is refreshed. Anything you typed on it may be lost.',
     stillRefresh: 'Refresh the page',
     stillAbout:
-      'Stops banners, adverts, videos and pictures that move by themselves. A ticking clock is covered and put in plain words. An exam, booking or payment limit stays in view.',
+      'Stops banners, adverts, videos and pictures that move by themselves. A ticking clock is covered and put in plain words. An exam, booking or payment limit stays in view. Cookie messages are hidden, and no choice is made.',
     stillAutoSave: 'Save my typed form answers on this device',
     stillSafety: 'On bank, payment and OTP pages, clocks are never touched.',
 
@@ -1044,11 +1047,14 @@ const SUGAM_TRANSLATIONS = {
     stillLeftMany: '{n} अभी भी हिल रही हैं।',
     stillLive: 'लाइव आँकड़े अपडेट होते रहेंगे।',
     stillNoneFound: 'सुगम को यहाँ रोकने लायक कुछ नहीं मिला।',
+    cookieTitle: 'कुकी संदेश',
+    cookieHidden: 'कुकी संदेश छिपा दिया गया है। कोई विकल्प नहीं चुना गया।',
+    cookieShow: 'दिखाएँ',
     stillUndo: 'पेज को फिर से हिलने दें',
     stillRefreshNote: 'कुछ हिस्से पेज दोबारा खोलने पर ही हिलेंगे। पेज पर लिखी बातें मिट सकती हैं।',
     stillRefresh: 'पेज दोबारा खोलें',
     stillAbout:
-      'अपने-आप हिलने वाले बैनर, विज्ञापन, वीडियो और चित्र रोकता है। चलती घड़ी ढकी जाती है और समय आसान शब्दों में दिखता है। परीक्षा, बुकिंग या भुगतान की समय सीमा दिखती रहती है।',
+      'अपने-आप हिलने वाले बैनर, विज्ञापन, वीडियो और चित्र रोकता है। चलती घड़ी ढकी जाती है और समय आसान शब्दों में दिखता है। परीक्षा, बुकिंग या भुगतान की समय सीमा दिखती रहती है। कुकी संदेश छिपाए जाते हैं, और कोई विकल्प नहीं चुना जाता।',
     stillAutoSave: 'मेरे लिखे फ़ॉर्म के जवाब इस डिवाइस पर सहेजें',
     stillSafety: 'बैंक, भुगतान और OTP पेज की घड़ियों को कभी नहीं बदला जाता।',
 

@@ -29,6 +29,12 @@ const SugamStillWorker = {
       );
       return { sliders, inFrames };
     }
+    if (step === 'readFrames') {
+      // The words on the links and buttons of each frame, for content/features/cookie-banner.js.
+      const read = () =>
+        [...document.querySelectorAll('a, button, [role="button"]')].map((el) => el.innerText).join(' ');
+      return (await dom(read)).filter((r) => r.frameId !== 0).map((r) => r.result || '');
+    }
     if (step === 'timers') {
       const results = await main(() => !!window.__sugamStill?.timers());
       await dom(() => globalThis.SugamStill?.keepSweeping());

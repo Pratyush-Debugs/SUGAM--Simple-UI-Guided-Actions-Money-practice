@@ -32,6 +32,7 @@ const SUGAM_CONTENT_SCRIPTS = [
   'content/features/bionic-read.js',
   'content/features/take-your-time.js',
   'content/features/still-page.js',
+  'content/features/cookie-banner.js',
   'content/features/read-aloud.js',
   'content/features/form-wizard.js',
   'content/features/explain-word.js',

@@ -412,6 +412,7 @@
       // 4.3 Stop the movement (also explains ticking clocks and keeps form drafts)
       if (this.settings.stillPage?.enabled) {
         this.setupStillPage();
+        this.setupCookieBanner();
       }
 
       // 5.5 Explain this word (selection listener)
@@ -489,6 +490,7 @@
         const wasOn = !!(this.still || this.countdownInterval);
         this.teardownStillPage();
         this.teardownTimerDetection();
+        this.teardownCookieBanner();
         this.putBack = {};
         if (wasOn && this.needsRefresh) this.offerRefresh();
       }

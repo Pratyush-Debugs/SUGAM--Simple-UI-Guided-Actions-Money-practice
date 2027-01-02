@@ -342,6 +342,7 @@ SugamFeatures.stillPage = {
     this.needsRefresh = this.needsRefresh || !!reply?.anywhere;
     // Clearing the page's timers clears SUGAM's own as well: start those again.
     if (this.countdownInterval) this.startClockScan();
+    if (this.cookieTimer) this.startCookieWatch();
     SugamCovers.keepPlacing();
     SugamStill.keepSweeping();
     this.shrinkTimers?.forEach((_, card) => this.shrinkSoon(card));
@@ -450,6 +451,9 @@ SugamFeatures.stillPage = {
         }
         .sugam-note button:hover { background: #EAF3ED; }
         .sugam-note button:focus-visible { outline: 3px solid #1E5A3E; outline-offset: 2px; }
+        .sugam-note .sugam-note-action {
+          display: block; width: auto; margin-top: 8px; padding: 0 16px; border-radius: 8px; background: #EAF3ED; font-size: 15px;
+        }
         .sugam-note.small { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
         .sugam-note.small .sugam-note-head span, .sugam-note.small .sugam-note-words { display: none; }
         .sugam-note.small.nothing-to-put-back { display: none; }
@@ -509,7 +513,9 @@ SugamFeatures.stillPage = {
       }
       this.shrinkTimers.delete(card);
       this.markNotePlace(card);
-      card.classList.add('small');
+      if (card.id === 'sugam-note-cookies')
+        this.removeNote('cookies'); // only a message: nothing stays
+      else card.classList.add('small');
     };
     this.shrinkTimers.set(card, setTimeout(shrink, 7000));
   },
@@ -529,6 +535,7 @@ SugamFeatures.stillPage = {
    * The other part stays as it is. When nothing is left for SUGAM to do here, the helper is turned off.
    */
   async putBackPart(name) {
+    if (name === 'cookies') return this.removeNote('cookies'); // the message stays hidden
     const clocksCovered = (this.clocks || []).some((clock) => SugamCovers.has(clock.element));
     if (name === 'clocks' && !clocksCovered) {
       this.shadowRoot.querySelector('#sugam-note-clocks')?.classList.add('small'); // only a message: close it

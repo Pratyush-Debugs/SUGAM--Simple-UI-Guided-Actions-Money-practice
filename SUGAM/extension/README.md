@@ -61,6 +61,7 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - **Live numbers** (share prices, scores) keep updating and are never frozen, because an old price that looks live could mislead someone.
 - The messages work like notifications: one for the movement, one for the countdown. After a few seconds each shrinks to a small **✕**. One click on a cross puts that part back. If that needs a page refresh, SUGAM does it, and asks first only when something typed could be lost.
 - **The time is never hidden.** The label in the clock's place always tells the time left in plain words. Only the ticking is hidden.
+- **Cookie messages** are hidden, also when they come late (`content/features/cookie-banner.js`). SUGAM presses nothing, so no choice is made and this is not a privacy protection. A short note offers **Show it**. The message stays on bank, payment and password pages, where the page shows nothing without a choice, and where the choice is to pay.
 - Saves non-sensitive form drafts on this device.
 - **Not every movement can be found.** The note says how many parts are still moving.
 
