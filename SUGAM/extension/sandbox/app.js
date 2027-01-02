@@ -1370,8 +1370,7 @@
     btn.addEventListener('click', async () => {
       if (btn.dataset.lang === lang) return;
       stopSpeaking();
-      settings.language = btn.dataset.lang;
-      await SugamStorage.saveSettings(settings);
+      await SugamStorage.updateSettings({ language: btn.dataset.lang });
       location.reload();
     });
   });

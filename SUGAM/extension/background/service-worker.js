@@ -29,16 +29,19 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // Populate defaults
     chrome.storage.sync.get(['sugamSettings'], (res) => {
       if (!res.sugamSettings) {
-        chrome.storage.sync.set({ sugamSettings: SUGAM_DEFAULT_SETTINGS });
+        SugamStorage.saveSettings(SUGAM_DEFAULT_SETTINGS);
       }
     });
     SugamVoiceWorker.openSetup();
   } else if (details.reason === 'update') {
     // Reading settings migrates older data (e.g. removes settings from older versions).
     await SugamStorage.getSettings();
+    await SugamStorage.removeOldDrafts();
   }
 
   await SugamInjector.syncRegistration();
+  // Chrome leaves the old copy of SUGAM in pages that were open during an update. It no longer works.
+  await SugamInjector.startInOpenTabs();
 
   // Set sidepanel behavior
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
@@ -69,7 +72,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 // Automatic injection follows what the user has granted ("Use SUGAM on every website").
 chrome.runtime.onStartup.addListener(() => SugamInjector.syncRegistration());
-chrome.permissions.onAdded.addListener(() => SugamInjector.syncRegistration());
+chrome.permissions.onAdded.addListener(async () => {
+  await SugamInjector.syncRegistration();
+  await SugamInjector.startInOpenTabs();
+});
 chrome.permissions.onRemoved.addListener(() => SugamInjector.syncRegistration());
 
 // Handle Context Menu Clicks

@@ -6,3 +6,4 @@ dist/
 *.md
 SUGAM/extension/shared/dict/
 SUGAM/extension/voice/engine/
+SUGAM/extension/voice/meaning/

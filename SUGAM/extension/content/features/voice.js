@@ -161,6 +161,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 
       const run = (this.voiceRun = (this.voiceRun || 0) + 1);
       this.showVoiceCard({ title: t('voReady'), pictures: FIRST_PICTURES });
+      // A reading in another tab must stop too. When the reading is here, no other tab is reading.
+      if (!this.reader) await SugamSpeech.takeVoice(`voice-${Date.now()}`);
       const isReady = await chrome.runtime.sendMessage({ action: 'VOICE_LISTENER' }).catch(() => false);
       if (run !== this.voiceRun) return;
       if (!isReady) return this.voiceFailed();
@@ -311,8 +313,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     },
 
     async changeSetting(key, value) {
+      await this.saveSetting(key, value);
       const settings = { ...(await this.savedSettings()), [key]: value };
-      await this.saveStorageSettings(settings);
       this.handleMessage({ action: 'SETTINGS_UPDATED', settings }, () => {});
     },
 
@@ -334,19 +336,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       const state = await SugamLocalTranslate.availability(source, 'hi');
       if (state === 'available') return null;
       if (!SugamLocalTranslate.isUsable(state)) return [t('translateUnavailable')];
-      // Chrome gets a language only after a press.
-      const getHindi = async () => {
-        const show = (title) => this.showVoiceCard({ title });
-        show(t('voReady'));
-        try {
-          const onProgress = (percent) => this.voiceCard && show(t('translateDownloading', { percent }));
-          (await SugamLocalTranslate.open({ source, target: 'hi', onProgress })).destroy();
-          this.doVoice('hindi');
-        } catch (error) {
-          show(error.message);
-        }
-      };
-      return [t('voHindiOnce'), { isResult: false, buttons: [[t('voHindiGet'), getHindi]] }];
+      const button = this.translateButton(source, 'hi', () => this.doVoice('hindi'));
+      return [t('voHindiOnce'), { isResult: false, buttons: [button] }];
     },
 
     /* ---------- Undo ---------- */
@@ -379,10 +370,11 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 
     /**
      * @param {{ title: string, heard?: string, buttons?: [string, Function][], isListening?: boolean,
-     *   pictures?: number|string[], isResult?: boolean }} card `pictures`: how many, or which actions.
+     *   pictures?: number|string[], isResult?: boolean, about?: string }} card `pictures`: how many, or which actions.
      *   A result goes away by itself.
      */
-    showVoiceCard({ title, heard = '', buttons = [], isListening = false, pictures = 0, isResult = false }) {
+    showVoiceCard(options) {
+      const { title, heard = '', buttons = [], isListening = false, pictures = 0, isResult = false } = options;
       const root = this.voiceRoot();
       const hadFocus = !!root.activeElement?.closest('#sugam-voice, #sugam-speak');
       clearTimeout(this.voiceTimer);
@@ -405,6 +397,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
         root.appendChild(card);
         root.getElementById('sugam-speak')?.remove();
       }
+      card.dataset.about = options.about || '';
       const words = card.querySelector('[role="status"]');
       words.replaceChildren(element('p', 'vo-title', title));
       if (heard) words.append(element('p', 'vo-heard', t('voHeard', { text: heard })));
@@ -424,7 +417,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
         body.append(button);
       });
       if (!isChoice && pictures) {
-        const all = SugamVoiceCommands.choices.map(({ action }) => action);
+        const all = SugamVoiceCommands.LIST.map(({ action }) => action);
         body.append(this.voicePictures(all.slice(0, pictures)));
         if (pictures < all.length) {
           const more = element('button', 'vo-main vo-plain', t('voAll'));
@@ -451,8 +444,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     voicePictures(actions) {
       const grid = element('div', 'vo-pictures');
       for (const action of actions) {
-        const { icon, phrases } = SugamVoiceCommands.find(action);
-        const [hindi, latin] = phrases[0];
+        const { icon, example } = SugamVoiceCommands.find(action);
+        const [hindi, latin] = example;
         const picture = element('button', 'vo-picture');
         picture.dataset.action = action;
         const sign = element('span', 'vo-icon', icon);

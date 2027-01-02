@@ -103,8 +103,9 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - "Check your answers" review screen. SUGAM never submits forms.
 
 ### Speak (voice commands)
-- One **Speak** button on the page (or `Alt+Shift+V`). It understands a fixed list of 13 commands in Hindi and Hinglish, in `shared/voice-commands.js`.
-- **Only a whole phrase starts a helper.** Anything less shows pictures to choose from. "Turn everything off" asks first, and changes have an Undo.
+- One **Speak** button on the page (or `Alt+Shift+V`). The shortcut starts listening at once, and the helper opens without a click.
+- **People use their own words**, in Hindi or Hinglish. There is no list of sentences to match: a small language model on the computer (`voice/meaning.js`) works out which of 13 helpers is meant. How it is trained: `scripts/voice-meaning/README.md`.
+- When it is not sure, it shows pictures to choose from. "Turn everything off" asks first, and changes have an Undo.
 - Requests to pay, submit, or fill in an OTP or password are refused.
 - There is no button on bank, payment and password pages (`SensitiveDetector.isVoiceOff`).
 - The words are understood on the computer by Vosk with a small Hindi model (`voice/engine/`, Apache License 2.0). The listener page closes after 10 minutes without use.

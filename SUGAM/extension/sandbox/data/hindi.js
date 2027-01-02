@@ -176,12 +176,13 @@ window.SUGAM_HINDI = {
   'Pending, Failed & No Internet': 'भुगतान अटकना, न हो पाना और इंटरनेट न होना',
   'If a payment says Pending, wait and check your history—never pay a second time right away.':
     'भुगतान अटका (Pending) दिखे, तो इंतज़ार करें और लेन-देन देखें। तुरंत दोबारा भुगतान न करें।',
-  'Sometimes the mobile network is slow. A yellow Pending screen means the bank is still checking. A Failed screen means the money was not sent.':
-    'कभी-कभी नेटवर्क धीमा होता है। पीली "Pending" स्क्रीन का मतलब है कि बैंक अभी जाँच रहा है। "Failed" स्क्रीन का मतलब है कि पैसे नहीं गए।',
+  'Sometimes the mobile network is slow. A yellow Pending screen means the bank is still checking. A Failed screen means the payment did not go through. If money still left your account, it must come back.':
+    'कभी-कभी नेटवर्क धीमा होता है। पीली "Pending" स्क्रीन का मतलब है कि बैंक अभी जाँच रहा है। "Failed" स्क्रीन का मतलब है कि भुगतान नहीं हुआ। फिर भी खाते से पैसे कटे हों, तो वे वापस आने चाहिए।',
   Pending: 'अटका हुआ (Pending)',
   'Wait and check your history before trying again.': 'इंतज़ार करें। दोबारा कोशिश से पहले लेन-देन देखें।',
   Failed: 'नहीं हुआ (Failed)',
-  'Money was not sent. Check history to be sure.': 'पैसे नहीं गए। पक्का करने के लिए लेन-देन देखें।',
+  'The payment did not go through. Check history to see if money left your account.':
+    'भुगतान नहीं हुआ। लेन-देन में देखें कि खाते से पैसे कटे या नहीं।',
   'Look at each payment screen and choose the calm, safe next action.': 'हर स्क्रीन देखें और अगला सुरक्षित कदम चुनें।',
   'Payment Pending': 'भुगतान अटका है',
   'Metro Pharmacy': 'मेट्रो फ़ार्मेसी',
@@ -200,7 +201,8 @@ window.SUGAM_HINDI = {
   'Pause—checking your history takes a few seconds and confirms no money was deducted before you retry.':
     'रुकें। लेन-देन देखने में कुछ ही सेकंड लगते हैं। इससे पता चलता है कि पैसे कटे या नहीं।',
   'Pending means wait and check later.': 'Pending का मतलब है: इंतज़ार करें और बाद में देखें।',
-  'Failed means money was not sent.': 'Failed का मतलब है: पैसे नहीं गए।',
+  'Failed, but money left? If you sent it to a person, it must come back by the next day. To a shop, within 5 days. If not, tell your bank.':
+    'Failed दिखे, पर पैसे कट गए? किसी व्यक्ति को भेजे पैसे अगले दिन तक, और दुकान के 5 दिन में वापस आने चाहिए। न आएं, तो बैंक को बताएं।',
   'Always check your history before retrying.': 'दोबारा करने से पहले हमेशा लेन-देन देखें।',
 
   'Check Your Own History': 'अपना लेन-देन खुद देखें',

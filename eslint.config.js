@@ -19,6 +19,7 @@ const sharedGlobals = {
   SugamWordGlossary: 'readonly',
   SugamOfflineDict: 'readonly',
   SUGAM_DEFAULT_SETTINGS: 'readonly',
+  sugamDeepMerge: 'readonly',
   SugamFeatures: 'readonly',
   SugamInjector: 'readonly',
   SugamStill: 'readonly',
@@ -26,6 +27,7 @@ const sharedGlobals = {
   SugamStillWorker: 'readonly',
   SugamVoiceWorker: 'readonly',
   SugamVoiceCommands: 'readonly',
+  SugamMeaning: 'readonly',
   Vosk: 'readonly',
   // content/page-safety.js
   isPageSensitive: 'readonly',
@@ -64,7 +66,7 @@ module.exports = [
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },
   {
-    files: ['still-page', 'voice'].map((name) => `SUGAM/extension/background/${name}.js`),
+    files: ['background/still-page', 'background/voice', 'voice/meaning'].map((name) => `SUGAM/extension/${name}.js`),
     languageOptions: { globals: { ...globals.node } },
     rules: { 'no-redeclare': 'off', 'no-unused-vars': 'off' }
   },

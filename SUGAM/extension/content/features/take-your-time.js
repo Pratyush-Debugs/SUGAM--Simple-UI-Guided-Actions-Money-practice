@@ -12,10 +12,7 @@ SugamFeatures.takeYourTime = {
    * A clear exam, booking or payment limit stays in view. The site's own time is never changed.
    */
   setupTimerDetection(options) {
-    if (options.autoSaveForms && !this.draftsOn && !isPageSensitive()) {
-      this.draftsOn = true;
-      this.setupFormAutoDraft();
-    }
+    if (options.autoSaveForms && !this.onDraftInput && !isPageSensitive()) this.setupFormAutoDraft();
     if (this.countdownInterval) return; // already watching
     this.clocks = [];
     this.clockReadings = new Map();
@@ -288,6 +285,7 @@ SugamFeatures.takeYourTime = {
   teardownTimerDetection() {
     clearInterval(this.countdownInterval);
     this.countdownInterval = null;
+    this.teardownFormAutoDraft();
     (this.clocks || []).forEach((clock) => SugamCovers.remove(clock.element));
     this.clocks = [];
     this.removeNote('clocks');
@@ -297,7 +295,8 @@ SugamFeatures.takeYourTime = {
   /**
    * "Take a break": a quiet full-page screen
    */
-  triggerCalmMoment() {
+  async triggerCalmMoment() {
+    const trusted = await this.trustedPerson();
     if (this.calmOverlayElem && this.calmOverlayElem.isConnected) return;
     if (this.calmOverlayElem) {
       this.calmOverlayElem.remove();
@@ -311,8 +310,8 @@ SugamFeatures.takeYourTime = {
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', t('calmLabel'));
 
-    const trustedName = this.settings?.trustedPerson?.name || t('calmHelper');
-    const trustedPhone = this.settings?.trustedPerson?.phone || '1930';
+    const trustedName = trusted.name || t('calmHelper');
+    const trustedPhone = trusted.phone || '1930';
 
     overlay.innerHTML = `
       <style>
@@ -446,6 +445,15 @@ SugamFeatures.takeYourTime = {
     });
   },
 
+  /** Kept on this computer only (see shared/storage.js). */
+  async trustedPerson() {
+    try {
+      return (await chrome.storage.local.get('sugamPrivate')).sugamPrivate?.trustedPerson || {};
+    } catch {
+      return {};
+    }
+  },
+
   dismissCalmMoment() {
     if (this.calmOverlayElem) {
       this.calmOverlayElem.remove();
@@ -457,7 +465,8 @@ SugamFeatures.takeYourTime = {
    * Form Draft Auto-Save (Strictly excludes sensitive fields)
    */
   setupFormAutoDraft() {
-    const pageKey = 'sugam_draft_' + window.location.pathname;
+    // With the website's name: most sites have a page "/", and one site must not get another's answers.
+    const pageKey = `sugam_draft_${location.origin}${location.pathname}`;
     // Restore previous draft if present
     chrome.storage.local.get([pageKey], (res) => {
       if (res && res[pageKey]) {
@@ -474,20 +483,30 @@ SugamFeatures.takeYourTime = {
     });
 
     // Save on input
-    document.addEventListener(
-      'input',
-      (e) => {
-        const target = e.target;
-        if (!target || !target.name) return;
-        if (isFieldSensitive(target)) return; // NEVER SAVE SENSITIVE VALUES!
+    this.onDraftInput = ({ target }) => {
+      if (!target || !target.name) return;
+      if (isFieldSensitive(target)) return; // NEVER SAVE SENSITIVE VALUES!
 
-        chrome.storage.local.get([pageKey], (res) => {
-          const currentDraft = res?.[pageKey] || {};
-          currentDraft[target.name] = target.value;
-          chrome.storage.local.set({ [pageKey]: currentDraft });
-        });
-      },
-      { passive: true }
-    );
+      chrome.storage.local.get([pageKey], (res) => {
+        if (!this.onDraftInput) return; // turned off meanwhile
+        const currentDraft = res?.[pageKey] || {};
+        currentDraft[target.name] = target.value;
+        chrome.storage.local.set({ [pageKey]: currentDraft });
+      });
+    };
+    document.addEventListener('input', this.onDraftInput, { passive: true });
+  },
+
+  /** Turned off: nothing more is saved, and what was saved by itself is removed from this computer. */
+  async teardownFormAutoDraft() {
+    if (!this.onDraftInput) return;
+    document.removeEventListener('input', this.onDraftInput);
+    this.onDraftInput = null;
+    try {
+      const all = await chrome.storage.local.get(null);
+      await chrome.storage.local.remove(Object.keys(all).filter((key) => key.startsWith('sugam_draft_')));
+    } catch {
+      /* this copy of SUGAM was replaced: the new one saves and removes */
+    }
   }
 };

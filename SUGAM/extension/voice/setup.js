@@ -7,6 +7,8 @@
   const $ = (id) => document.getElementById(id);
   const settings = await SugamStorage.getSettings();
   const microphone = await navigator.permissions.query({ name: 'microphone' });
+  // The person may have changed or removed the keys in the browser.
+  const { shortcut: keys } = (await chrome.commands.getAll()).find(({ name }) => name === 'speak') ?? {};
   let problem = '';
   let wasGranted = false;
 
@@ -24,7 +26,11 @@
     $('problem').textContent = problem && SugamI18n.get(problem);
     $('btn-sites').hidden = isEverywhere;
     $('sites-done').hidden = !isEverywhere;
+    // Without the microphone there is no button yet.
+    $('sites-done').textContent = SugamI18n.get(isAllowed ? 'vsSitesDone' : 'vsSitesNoMicrophone');
     $('ready').textContent = isAllowed ? SugamI18n.get(isEverywhere ? 'vsReady' : 'vsReadyHere') : '';
+    $('shortcut').hidden = !isAllowed || !keys;
+    $('shortcut').textContent = SugamI18n.get('vsShortcut', { keys });
   }
 
   async function onMicrophone() {

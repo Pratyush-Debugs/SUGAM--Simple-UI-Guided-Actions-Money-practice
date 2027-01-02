@@ -244,6 +244,7 @@ async function runTests() {
       querySelector: () => mockEl,
       querySelectorAll: () => [mockEl]
     };
+    global.window = { addEventListener: () => {} };
     global.chrome = {
       storage: {
         sync: { get: (k, cb) => cb({ sugamSettings: {} }), set: (o, cb) => cb && cb(), remove: (k, cb) => cb && cb() },
@@ -254,9 +255,10 @@ async function runTests() {
       permissions: { contains: async () => false, request: async () => false, remove: async () => true },
       scripting: { insertCSS: async () => {}, executeScript: async () => {} }
     };
-    const { SugamStorage } = require(path.join(ROOT, 'shared/storage.js'));
+    const { SugamStorage, sugamDeepMerge } = require(path.join(ROOT, 'shared/storage.js'));
     const { SugamI18n } = require(path.join(ROOT, 'shared/i18n.js'));
     global.SugamStorage = SugamStorage;
+    global.sugamDeepMerge = sugamDeepMerge;
     global.SugamI18n = SugamI18n;
     global.SugamInjector = require(path.join(ROOT, 'shared/injector.js')).SugamInjector;
 

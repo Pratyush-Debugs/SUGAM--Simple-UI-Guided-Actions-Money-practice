@@ -7,8 +7,8 @@
  * the device. Only text that is on screen (or about to be) is translated, so long pages stay fast.
  * Turning Translate off, or the master switch off, puts every original word back exactly.
  *
- * Chrome can only fetch the one-time language pack when the person has just clicked something, so
- * the popup does that when Translate is turned on. If the pack is not there yet, this stays quiet.
+ * The popup gets the one-time language pack when Translate is turned on. Even then, Chrome lets each
+ * website translate only after a press on that website, so a card with one button is shown there.
  */
 
 globalThis.SugamFeatures = globalThis.SugamFeatures || {};
@@ -23,13 +23,59 @@ SugamFeatures.translatePage = {
     // Remembered across turning other helpers on and off, so the page is not translated twice.
     this.translateCache = this.translateCache || new Map();
     this.translateRun = run;
-    this.startTranslating(run).catch(() => {});
+    this.translateStarted = this.startTranslating(run).catch(() => {});
+  },
+
+  /** For the popup: is a button waiting for a press on the page? */
+  async translateStatus() {
+    await this.translateStarted;
+    return { needsPress: this.isTranslateCardOpen() };
+  },
+
+  isTranslateCardOpen() {
+    return !!this.voiceCard && this.voiceCard.dataset.about === 'translate';
+  },
+
+  /** The card that says why this page is not translated yet. Closed by the person, it stays closed here. */
+  showTranslateCard(source, target, state) {
+    if (this.translateCardClosed || this.voiceCard) return;
+    const canStart = SugamLocalTranslate.isUsable(state);
+    const again = () => this.setupTranslatePage(this.settings.translate);
+    this.showVoiceCard({
+      about: 'translate',
+      title: t(canStart ? 'voHindiOnce' : 'translateNotHere'),
+      buttons: canStart ? [this.translateButton(source, target, again)] : [],
+      isResult: !canStart
+    });
+    if (!canStart) this.translateCardClosed = true; // said once
+  },
+
+  /** Chrome gets a language only after a press. Returns the button for the card: [label, onPress]. */
+  translateButton(source, target, onReady) {
+    const press = async () => {
+      const show = (title) => this.showVoiceCard({ about: 'translate', title });
+      show(t('voReady'));
+      try {
+        const onProgress = (percent) => this.isTranslateCardOpen() && show(t('translateDownloading', { percent }));
+        (await SugamLocalTranslate.open({ source, target, onProgress })).destroy();
+        if (this.isTranslateCardOpen()) this.closeVoiceCard();
+        onReady();
+      } catch (error) {
+        show(error.message);
+      }
+    };
+    return [t(target === 'hi' ? 'voHindiGet' : 'translateGetEnglish'), press];
   },
 
   async startTranslating(run) {
     const source = await SugamLocalTranslate.pageLanguage(document, document.body?.innerText?.slice(0, 500) || '');
     if (run.stopped || source === run.target) return;
-    if ((await SugamLocalTranslate.availability(source, run.target)) !== 'available') return;
+    const state = await SugamLocalTranslate.availability(source, run.target);
+    if (run.stopped) return;
+    if (state !== 'available') {
+      run.hasAsked = true;
+      return this.showTranslateCard(source, run.target, state);
+    }
     const translator = await SugamLocalTranslate.open({ source, target: run.target, timeoutMs: 10000 });
     if (run.stopped) {
       translator.destroy();
@@ -132,6 +178,8 @@ SugamFeatures.translatePage = {
     const run = this.translateRun;
     if (!run) return;
     run.stopped = true;
+    if (this.isTranslateCardOpen()) this.closeVoiceCard();
+    else if (run.hasAsked) this.translateCardClosed = true;
     run.observer?.disconnect();
     run.mutations?.disconnect();
     clearTimeout(run.timer);

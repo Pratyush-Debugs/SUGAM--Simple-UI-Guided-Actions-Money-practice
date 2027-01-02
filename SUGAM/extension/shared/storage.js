@@ -4,6 +4,7 @@
  *
  * Where things live:
  * - chrome.storage.sync  -> comfort settings only (follow the user across devices).
+ * - chrome.storage.local -> the trusted person's number and the last summarised pages. They stay on this computer.
  * - Caregiver PIN        -> only a salted PBKDF2 hash is stored, never the PIN itself.
  */
 
@@ -36,7 +37,7 @@ const SUGAM_DEFAULT_SETTINGS = {
     paragraphSpacing: 1.8, // 1.0 to 2.0
     leftAlign: true, // override justify
     maxLineLength: 65, // 50 to 75 ch
-    colorTheme: 'cream', // 'default', 'cream', 'blue', 'grey', 'dark', 'high-contrast'
+    colorTheme: 'cream', // 'default', 'cream', 'blue', 'grey'
     hidePopups: true // hide sticky overlays & floating banners
   },
 
@@ -131,6 +132,10 @@ const SUGAM_DEFAULT_SETTINGS = {
 };
 
 const SUGAM_SETTINGS_KEY = 'sugamSettings';
+// The trusted person and the last summarised pages: { trustedPerson, lastVisited }. Never synced.
+const SUGAM_PRIVATE_KEY = 'sugamPrivate';
+// Older versions saved typed text by the page's path only, so it could appear on another website.
+const SUGAM_OLD_DRAFT = /^sugam_(draft|wz_answers|wz_draft)_\//;
 // Older versions kept an optional cloud AI key here. It is removed on the next read.
 const SUGAM_LEGACY_SECRETS_KEY = 'sugamSecrets';
 const SUGAM_PIN_ITERATIONS = 100000;
@@ -243,6 +248,8 @@ async function sugamHashPin(pin, saltBytes) {
 }
 
 const SugamStorage = {
+  _updating: Promise.resolve(),
+
   /**
    * Retrieves all user settings with fallback to defaults.
    */
@@ -287,8 +294,15 @@ const SugamStorage = {
       if (/^\d{4}$/.test(String(legacyPin))) await this._storeCaregiverPin(merged, String(legacyPin));
       changed = true;
     }
+    // Older versions synced these two to the browser account. They move to this computer only.
+    const kept = (await sugamStorageGet('local', SUGAM_PRIVATE_KEY)) || {};
+    if (stored?.trustedPerson || stored?.whereWasI?.lastVisited) changed = true;
+    if (kept.trustedPerson) merged.trustedPerson = sugamDeepMerge(merged.trustedPerson, kept.trustedPerson);
+    if (kept.lastVisited) merged.whereWasI.lastVisited = kept.lastVisited;
     if (changed) await this._persist(merged);
 
+    // Dark and High contrast made the text of many websites unreadable, so they are not offered for now.
+    if (['dark', 'high-contrast'].includes(merged.visualComfort.colorTheme)) merged.visualComfort.colorTheme = 'cream';
     // Languages that are no longer offered (for example one saved by an older version) fall back.
     if (!['en', 'hi'].includes(merged.language)) merged.language = 'en';
     if (!['en', 'hi'].includes(merged.translate?.targetLanguage)) merged.translate.targetLanguage = 'hi';
@@ -310,15 +324,30 @@ const SugamStorage = {
   async _persist(settings) {
     const toSync = sugamClone(settings);
     if (toSync.caregiverLock) delete toSync.caregiverLock.pin;
-    await sugamStorageSet('sync', { [SUGAM_SETTINGS_KEY]: toSync });
+    const { trustedPerson } = toSync;
+    const lastVisited = toSync.whereWasI?.lastVisited;
+    delete toSync.trustedPerson;
+    delete toSync.whereWasI?.lastVisited;
+    await Promise.all([
+      sugamStorageSet('sync', { [SUGAM_SETTINGS_KEY]: toSync }),
+      sugamStorageSet('local', { [SUGAM_PRIVATE_KEY]: { trustedPerson, lastVisited } })
+    ]);
   },
 
   /**
-   * Updates partial settings (deep merge).
+   * Changes only what is in `patch` (deep merge). Other tabs and SUGAM's other pages may have changed the
+   * rest meanwhile, so the newest settings are read first, and two changes at the same time wait for each other.
    */
-  async updateSettings(patch) {
-    const current = await this.getSettings();
-    return this.saveSettings(sugamDeepMerge(current, patch));
+  updateSettings(patch) {
+    const update = async () => this.saveSettings(sugamDeepMerge(await this.getSettings(), patch));
+    this._updating = this._updating.then(update, update);
+    return this._updating;
+  },
+
+  /** Removes typed text that an older version saved without the website's name. */
+  async removeOldDrafts() {
+    const all = await chrome.storage.local.get(null);
+    await chrome.storage.local.remove(Object.keys(all).filter((key) => SUGAM_OLD_DRAFT.test(key)));
   },
 
   /**

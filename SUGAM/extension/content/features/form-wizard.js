@@ -261,10 +261,10 @@ SugamFeatures.formWizard = {
       });
     };
     readPage();
-    const draftKey = 'sugam_wz_answers_' + window.location.pathname;
+    // With the website's name, so that one website never gets the answers given to another.
+    const draftKey = `sugam_wz_answers_${location.origin}${location.pathname}`;
     try {
       chrome.storage.local.get([draftKey], (res) => Object.assign(answers, res?.[draftKey]));
-      chrome.storage.local.remove('sugam_wz_draft_' + window.location.pathname); // older, less reliable format
     } catch {
       /* storage unavailable: start without a saved draft */
     }
@@ -406,6 +406,7 @@ SugamFeatures.formWizard = {
           align-items: center;
           gap: 6px;
         }
+        .sugam-mic-note { margin: 8px 0 0; font-size: 14px; }
         .sugam-mic-btn:hover { background: #FAF9F6; }
         .sugam-val-hint {
           font-size: 14px;
@@ -793,6 +794,7 @@ SugamFeatures.formWizard = {
           </label>
         `;
 
+      const dictateNote = `<p class="sugam-mic-note">${t('wzDictateNote')}</p>`;
       let inputWidgetHtml = '';
 
       if (q.kind === 'private') {
@@ -837,6 +839,7 @@ SugamFeatures.formWizard = {
             <textarea class="sugam-wz-textarea" id="sugam-curr-field" rows="4" ${ruleAttrs} placeholder="${esc(placeholder)}">${esc(val)}</textarea>
             <button class="sugam-mic-btn" id="sugam-mic-btn" type="button" aria-label="${t('wzDictateLabel')}">🎙️ ${t('wzDictate')}</button>
           </div>
+          ${dictateNote}
         `;
       } else {
         // Standard text, email, tel, number, date, time, colour or range input
@@ -845,6 +848,7 @@ SugamFeatures.formWizard = {
             <input class="sugam-wz-input" id="sugam-curr-field" type="${type}" ${ruleAttrs} placeholder="${esc(placeholder)}" value="${esc(val)}" />
             <button class="sugam-mic-btn" id="sugam-mic-btn" type="button" aria-label="${t('wzDictateLabel')}">🎙️ ${t('wzDictate')}</button>
           </div>
+          ${dictateNote}
         `;
       }
 
