@@ -76,7 +76,7 @@
           if (this.explainCardElem) this.dismissWordExplanation();
           if (this.isReading()) this.teardownReadAloud();
           this.closeVoiceCard();
-          this.closeWay();
+          this.escapeWay();
           this.removeWayBar();
         }
       });
@@ -245,6 +245,7 @@
         this.reader ||
         this.calmOverlayElem ||
         this.wayCard ||
+        this.wayDot ||
         this.wayBarElem;
       if (this.isMasterOn || isUsed || !this.shadowHost) return;
       this.shadowHost.remove();

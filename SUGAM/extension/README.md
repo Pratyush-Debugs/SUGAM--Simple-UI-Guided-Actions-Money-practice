@@ -82,7 +82,8 @@ Supported languages: **English** and **Hindi (हिन्दी)**.
 - Full-page calm screen with a breathing guide, and one-tap contact to a trusted helper or the 1930 Cyber Helpline.
 
 ### Find my way
-- A short list on the page: **Go to the main part**, the page's own headings with **You are here**, the website's search box, its home page, and **How I got here** (the last pages of this tab). After a jump, **Back to where I was** returns to the same place.
+- A short list on the page: **Go to the main part**, the page's own headings with **You are here**, the website's search box, its home page, and **How I got here** (the last pages of this tab). After a choice the list closes and one small round button stays in the top right corner for the next choice, also on the next pages of the same website. **Back to where I was** is then in the list.
+- **The round button hides while the person reads on.** Scrolling up a little, the end of the page, or the mouse in that corner brings it back. A note says so once. The ✕ on the list removes the button.
 - **First press of Tab:** "Go to the main part" appears, unless the website has its own working skip link or there is little to skip.
 - **You were here:** after a minute or more away, a note names the part that was on the screen. SUGAM cannot know where the person was reading.
 - Places are found by how the page is built (`shared/page-map.js`), never by a list of websites. A page without headings gets a plain message, not guessed headings.

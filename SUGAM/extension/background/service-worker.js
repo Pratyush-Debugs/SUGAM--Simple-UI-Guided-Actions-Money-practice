@@ -153,12 +153,26 @@ const SugamTrail = {
     return this.change(() => chrome.storage.session.remove(keys));
   },
 
+  /** The website on which the round button of Find my way stays in this tab, page after page. */
+  stay(tab, stays) {
+    const key = `wayStay${tab.id}`;
+    return stays ? chrome.storage.session.set({ [key]: new URL(tab.url).origin }) : chrome.storage.session.remove(key);
+  },
+
+  async stays(tab) {
+    const key = `wayStay${tab.id}`;
+    const origin = (await chrome.storage.session.get(key))[key];
+    const isHere = !!origin && origin === new URL(tab.url).origin;
+    if (origin && !isHere) await chrome.storage.session.remove(key); // it does not follow to another website
+    return isHere;
+  },
+
   async forgetAll() {
     const all = await chrome.storage.session.get(null);
-    await this.forget(Object.keys(all).filter((key) => key.startsWith('trail')));
+    await this.forget(Object.keys(all).filter((key) => /^(trail|wayStay)/.test(key)));
   }
 };
-chrome.tabs.onRemoved.addListener((tabId) => SugamTrail.forget(SugamTrail.key(tabId)));
+chrome.tabs.onRemoved.addListener((tabId) => SugamTrail.forget([SugamTrail.key(tabId), `wayStay${tabId}`]));
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.sugamSettings?.newValue?.masterSwitch === false) SugamTrail.forgetAll();
 });
@@ -222,6 +236,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   if (request.action === 'WAY_VISIT' && sender.tab?.id) {
     SugamTrail.visit(sender.tab, request).then(() => sendResponse(true));
+    return true;
+  }
+  if (/^WAY_STAYS?$/.test(request.action) && sender.tab?.id) {
+    const tab = { id: sender.tab.id, url: sender.url };
+    (request.action === 'WAY_STAY' ? SugamTrail.stay(tab, request.stays) : SugamTrail.stays(tab))
+      .then(sendResponse)
+      .catch(() => sendResponse(false));
     return true;
   }
   if (request.action === 'WAY_TRAIL' && sender.tab?.id) {

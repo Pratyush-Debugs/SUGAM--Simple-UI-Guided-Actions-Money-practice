@@ -2,7 +2,7 @@
  * SUGAM - Find my way
  * A short list for getting around a page: its main part, its headings, the website's search box and home page,
  * and the pages that led here. Two parts work by themselves: "Go to the main part" on the first press of Tab, and
- * "You were here" after some time away. SUGAM presses nothing on the website and fills in nothing.
+ * "You were here" after some time away. After a choice, one small round button stays in the corner for the next one. SUGAM presses nothing on the website and fills in nothing.
  * Methods are mixed into SugamEngine by content/content.js, so `this` is the engine.
  */
 
@@ -13,6 +13,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
   const MARK_TIME = 6000;
   const BAR_TIME = 20000; // longer while it is being used
   const MAX_HEADINGS = 80;
+  const HINT_TIME = 8000;
+  const SMALL_MOVE = 8; // px: a smaller movement of the page means nothing
 
   const svg = (paths) =>
     `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -71,6 +73,19 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       box-shadow: 0 4px 16px rgba(0,0,0,0.25);
     }
     .sugam-read-bar ~ .way-bar, .way-bar:has(~ .sugam-read-bar) { bottom: 100px; }
+    .way-bar.way-hint { top: 16px; right: 16px; bottom: auto; left: auto; transform: none; max-width: 300px; }
+    .way-dot {
+      position: fixed; right: 16px; z-index: 2147483645; display: flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; padding: 0; pointer-events: auto; cursor: pointer; border: 2px solid #FAF9F6;
+      border-radius: 50%; background: #1E5A3E; color: #FAF9F6; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .way-dot.way-away:not(:focus) { opacity: 0; pointer-events: none; }
+    .way-dot:hover { background: #164530; }
+    .way-dot:focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
+    .way-dot:is(:hover, :focus-visible)::after {
+      content: attr(aria-label); position: absolute; right: 54px; padding: 6px 14px; white-space: nowrap;
+      background: #FAF9F6; color: #1E1E1E; border: 2px solid #1E5A3E; border-radius: 10px; font-size: 16px; font-weight: 700;
+    }
     .way-bar p { margin: 0; padding: 4px 8px; overflow-wrap: anywhere; }
     .way-bar strong { display: block; color: #1E5A3E; }
     .way-skip { position: fixed; top: 12px; left: 12px; z-index: 2147483647; border: 2px solid #FAF9F6; }
@@ -167,15 +182,20 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       this.rememberPage();
       // A website can open another page without loading.
       if (globalThis.navigation) on(globalThis.navigation, 'currententrychange', () => this.rememberPage());
+      // The person used the list on the page before, on this website.
+      this.askBackground({ action: 'WAY_STAYS' }).then((stays) => stays && !signal.aborted && this.showWayDot());
     },
 
     teardownFindWay() {
+      this.waySettle?.abort();
+      this.wayStays = false;
       this.wayEvents?.abort();
       this.wayEvents = null;
       this.wayLeftAt = null;
       clearTimeout(this.wayVisitTimer);
       this.removeSkip();
       this.closeWay();
+      this.removeWayDot();
       this.removeWayBar();
       this.unmarkPlace();
       this.wayFocus?.();
@@ -255,11 +275,12 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       head.innerHTML = ICONS.way;
       const close = element('button', 'way-close', '✕');
       close.setAttribute('aria-label', t('close'));
-      close.addEventListener('click', () => this.closeWay());
+      close.addEventListener('click', () => this.endFindWay());
       head.append(element('h2', '', t('wayTitle')), close);
       card.append(head, element('div', 'way-body'));
       this.wayRoot().append(card);
       this.wayCard = card;
+      this.removeWayDot();
       this.wayMap = SugamPageMap.read(document);
       this.showWayList();
     },
@@ -274,6 +295,8 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       const { start, title, sections } = this.wayMap;
       const card = this.wayCard;
       const parts = [button('way-main', t('wayMain'), () => this.goToPlace(start), ICONS.down)];
+      const back = this.backButton();
+      if (back) parts.push(back);
 
       if (sections.length) parts.push(element('p', 'way-label', t('wayOnPage')), this.wayHeadings(sections, title));
       else parts.push(element('p', 'way-words', t('wayNoHeadings')));
@@ -346,7 +369,7 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       trail.forEach(({ url, title }, index) => {
         const item = element('li');
         const isHere = index === trail.length - 1 && pageAddress(url) === here;
-        const place = button('way-place', title, () => (isHere ? this.closeWay() : this.leaveTo(url)));
+        const place = button('way-place', title, () => (isHere ? this.foldWay() : this.leaveTo(url)));
         if (isHere) {
           place.setAttribute('aria-current', 'page');
           place.append(element('span', 'way-here', t('wayHere')));
@@ -367,17 +390,155 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       this.releaseShadowHost();
     },
 
+    /** The list closes, and the small round button stays for the next choice, also on the next page of this website. */
+    foldWay() {
+      this.showWayDot(); // first, so that SUGAM's box stays on the page
+      this.closeWay();
+      // With SUGAM off, the button is for this page only.
+      return this.isMasterOn ? this.askBackground({ action: 'WAY_STAY', stays: true }) : null;
+    },
+
+    /** The cross: the person is done with this helper. */
+    endFindWay() {
+      this.askBackground({ action: 'WAY_STAY', stays: false });
+      this.wayStays = false;
+      this.wayReturn = null;
+      this.removeWayDot();
+      this.closeWay();
+    },
+
+    /** Esc closes the list. If the round button was there before, it is there again. */
+    escapeWay() {
+      if (this.wayCard && this.wayStays) this.foldWay();
+      else this.closeWay();
+    },
+
+    /* ---------- The small round button ---------- */
+
+    showWayDot() {
+      this.removeWayDot();
+      this.wayStays = true;
+      const dot = element('button', 'way-dot');
+      dot.type = 'button';
+      dot.id = 'sugam-way-dot';
+      dot.innerHTML = ICONS.way;
+      dot.setAttribute('aria-label', t('wayTitle'));
+      dot.addEventListener('click', () => this.openFindWay());
+      const root = this.wayRoot();
+      root.append(dot);
+      this.wayDot = dot;
+      this.placeWayDot();
+
+      this.wayDotEvents = new AbortController();
+      const { signal } = this.wayDotEvents;
+      const options = { signal, capture: true, passive: true };
+      // SUGAM's notes use the same corner. They come, shrink and go.
+      const notes = new MutationObserver(() => this.placeWayDot());
+      notes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      signal.addEventListener('abort', () => notes.disconnect());
+
+      // Reading on hides it. Scrolling up a little, the end of the page or the mouse in the corner brings it back.
+      const places = new Map();
+      this.wayDotStart = () => {
+        places.clear();
+        document.querySelectorAll('*').forEach((el) => el.scrollTop && places.set(el, el.scrollTop));
+      };
+      this.wayDotStart();
+      let placing;
+      const onScroll = ({ target }) => {
+        const box = target === document ? document.scrollingElement : target;
+        if (!box?.clientHeight || box.clientHeight < window.innerHeight / 2) return; // a small box in the page
+        const move = box.scrollTop - (places.get(box) || 0);
+        const isEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+        if (Math.abs(move) < SMALL_MOVE && !isEnd) return;
+        places.set(box, box.scrollTop);
+        if (move) this.hideWayDot(move > 0 && !isEnd);
+        clearTimeout(placing); // once the header of the website has come or gone
+        placing = setTimeout(() => this.placeWayDot(), 250);
+      };
+      document.addEventListener('scroll', onScroll, options);
+      window.addEventListener('resize', () => this.placeWayDot(), options);
+      window.addEventListener(
+        'pointermove',
+        ({ clientX, clientY }) => {
+          const isCorner = clientX > window.innerWidth - 90 && clientY < parseFloat(dot.style.top) + 80;
+          if (isCorner && dot.classList.contains('way-away')) this.hideWayDot(false);
+        },
+        options
+      );
+    },
+
+    hideWayDot(isAway) {
+      if (!this.wayDot || this.wayDot.classList.contains('way-away') === isAway) return;
+      this.wayDot.classList.toggle('way-away', isAway);
+      if (isAway) this.showWayHint();
+      else if (this.wayBarElem?.classList.contains('way-hint')) this.removeWayBar();
+      if (!isAway) this.placeWayDot();
+    },
+
+    /** Under a header that stays at the top of the website, and under SUGAM's own notes. */
+    placeWayDot() {
+      if (!this.wayDot) return;
+      const notes = this.shadowRoot?.getElementById('sugam-notes')?.getBoundingClientRect().bottom || 0;
+      const top = `${Math.round(Math.max(headerBottom() + 12, notes + 8, 16))}px`;
+      if (this.wayDot.style.top !== top) this.wayDot.style.top = top;
+    },
+
+    /** Said once only: where the button went. */
+    async showWayHint() {
+      const { sugamWayHint } = await chrome.storage.local.get('sugamWayHint');
+      if (sugamWayHint || this.wayBarElem || !this.wayDot?.classList.contains('way-away')) return;
+      await chrome.storage.local.set({ sugamWayHint: true });
+      const bar = this.wayBar(HINT_TIME);
+      bar.classList.add('way-hint');
+      bar.style.top = this.wayDot?.style.top || '16px';
+      bar.prepend(element('p', '', t('wayHint')));
+      this.announceToScreenReader(t('wayHint'));
+    },
+
+    removeWayDot() {
+      this.wayDotEvents?.abort();
+      this.wayDot?.remove();
+      this.wayDot = null;
+    },
+
     /* ---------- Going there ---------- */
 
     goToPlace(el) {
       const before = scrollPlaces(el);
-      this.closeWay();
+      this.foldWay();
       if (!el.isConnected) return; // the page has changed meanwhile
+      this.wayReturn = { places: before, page: pageAddress(location.href) };
       bringToTop(el);
       this.wayLast = { el, at: window.scrollY };
       this.focusPlace(el);
       this.markPlace(el);
-      this.showBackBar(before);
+      this.wayDotStart?.(); // this movement was SUGAM's, not the person reading on
+      this.placeWayDot();
+      this.settlePlace(el);
+    },
+
+    /** Some websites bring their header in only after the page has moved: the place must not end up under it. */
+    settlePlace(el) {
+      this.waySettle?.abort();
+      const settle = (this.waySettle = new AbortController());
+      const stop = () => settle.abort();
+      // From the first touch on, the page belongs to the person again.
+      ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((type) =>
+        window.addEventListener(type, stop, { signal: settle.signal, capture: true, passive: true })
+      );
+      for (const time of [100, 300, 700]) {
+        setTimeout(() => {
+          if (settle.signal.aborted || !el.isConnected) return;
+          if (el.getBoundingClientRect().top < headerBottom()) {
+            bringToTop(el);
+            this.wayLast = { el, at: window.scrollY };
+            this.wayDotStart?.();
+          }
+          this.placeWayDot();
+          if (time === 700) stop();
+        }, time);
+      }
     },
 
     /** The keyboard goes on from here. What this adds to the page is removed when the focus moves on. */
@@ -398,8 +559,9 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
     },
 
     goToSearch(box) {
-      this.closeWay();
+      this.foldWay();
       box.scrollIntoView({ block: 'center', behavior: 'instant' });
+      this.wayDotStart?.();
       box.focus();
     },
 
@@ -419,20 +581,20 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
 
     /** Opens another page. Asks first when something typed here could be lost. */
     leaveTo(url) {
-      const go = () => {
+      const go = async () => {
         // The browser's own way back keeps the page as it was.
         const { entries, currentEntry } = globalThis.navigation
           ? { entries: navigation.entries(), currentEntry: navigation.currentEntry }
           : { entries: [] };
         const earlier = entries.filter((entry) => entry.index < currentEntry?.index && entry.url === url).at(-1);
-        this.closeWay();
+        await this.foldWay();
         if (earlier) navigation.traverseTo(earlier.key).finished.catch(() => {});
         else location.assign(url);
       };
       if (!this.wayTyped && !this.hasAnswersOnPage()) return go();
       const row = element('div', 'way-row');
       row.append(
-        button('way-plain', t('wayStay'), () => this.closeWay()),
+        button('way-plain', t('wayStay'), () => this.foldWay()),
         button('way-plain', t('wayLeave'), go)
       );
       const words = element('p', 'way-words', t('wayMayLose'));
@@ -440,9 +602,27 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
       this.fillWay([words, row]);
     },
 
-    /* ---------- The small bar: "Back to where I was" and "You were here" ---------- */
+    /** "Back to where I was", after a choice on this page. */
+    backButton() {
+      const { places, page } = this.wayReturn || {};
+      if (!places || page !== pageAddress(location.href)) return null;
+      const row = element('div', 'way-row');
+      const goBack = () => {
+        this.wayReturn = null;
+        this.wayLast = null;
+        this.foldWay();
+        this.unmarkPlace();
+        for (const [box, left, top] of places) box.scrollTo({ left, top, behavior: 'instant' });
+        this.wayDotStart?.();
+        this.placeWayDot();
+      };
+      row.append(button('way-plain', t('wayBack'), goBack, ICONS.back));
+      return row;
+    },
 
-    wayBar() {
+    /* ---------- The small bar: "You were here", and where the round button went ---------- */
+
+    wayBar(time = BAR_TIME) {
       this.removeWayBar();
       const bar = element('div', 'way-bar');
       bar.id = 'sugam-way-bar';
@@ -457,25 +637,10 @@ globalThis.SugamFeatures = globalThis.SugamFeatures || {};
         this.wayBarTimer = setTimeout(() => {
           if (bar.matches(':hover, :focus-within')) wait();
           else this.removeWayBar();
-        }, BAR_TIME);
+        }, time);
       };
       wait();
       return bar;
-    },
-
-    showBackBar(places) {
-      const back = button(
-        'way-plain',
-        t('wayBack'),
-        () => {
-          this.removeWayBar();
-          this.unmarkPlace();
-          this.wayLast = null;
-          for (const [box, left, top] of places) box.scrollTo({ left, top, behavior: 'instant' });
-        },
-        ICONS.back
-      );
-      this.wayBar().prepend(back);
     },
 
     /** After some time away: the part that was on the screen. SUGAM cannot know where the eyes were. */

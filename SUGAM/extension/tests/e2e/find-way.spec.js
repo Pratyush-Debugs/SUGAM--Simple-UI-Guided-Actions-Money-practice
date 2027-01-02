@@ -3,6 +3,7 @@ const { test, expect, waitForSugam } = require('./fixtures');
 const { openPopup } = require('./fixtures-popup');
 
 const card = (page) => page.locator('#sugam-way');
+const dot = (page) => page.locator('#sugam-way-dot');
 const bar = (page) => page.locator('#sugam-way-bar');
 const topOf = (page, id) => page.evaluate((i) => document.getElementById(i).getBoundingClientRect().top, id);
 const setAwayTime = (serviceWorker, ms) =>
@@ -43,10 +44,97 @@ test('the panel opens the list; a heading goes to its place under the fixed head
   expect(top).toBeGreaterThan(90);
   expect(top).toBeLessThan(130);
   expect(await page.evaluate(() => CSS.highlights.has('sugam-place'))).toBe(true);
-  expect((await bar(page).boundingBox()).y).toBeGreaterThan(top + 100); // never over the place itself
-  await bar(page).getByText('Back to where I was').click();
+  await dot(page).click();
+  await expect(card(page).locator('[aria-current]')).toContainText('Papers you need');
+  await card(page).getByText('Back to where I was').click();
   expect(await page.evaluate(() => window.scrollY)).toBe(120);
+  await dot(page).click();
+  await expect(card(page)).not.toContainText('Back to where I was');
+});
+
+test('the round button: under the header, hidden while reading on, back when scrolling up, at the end or by the mouse', async ({
+  page,
+  sugam
+}) => {
+  const away = (is) => (is ? expect(dot(page)).toHaveClass(/way-away/) : expect(dot(page)).not.toHaveClass(/way-away/));
+  await page.mouse.move(300, 400);
+  await expect(dot(page)).toHaveCount(0); // not for someone who has not used the list
+  await sugam({ action: 'OPEN_FIND_WAY' });
+  await card(page).getByText('Who can apply').click();
+  await page.mouse.move(300, 400);
+  await page.waitForTimeout(300);
+  await away(false); // SUGAM's own jump does not hide it
+  expect((await dot(page).boundingBox()).y).toBeGreaterThanOrEqual(90);
+  await page.mouse.wheel(0, 200);
+  await away(true);
+  await expect(bar(page)).toContainText('Scroll up to see');
+  await page.mouse.wheel(0, -60);
+  await away(false);
   await expect(bar(page)).toHaveCount(0);
+  await page.mouse.wheel(0, 200);
+  await away(true);
+  await page.waitForTimeout(300);
+  await expect(bar(page)).toHaveCount(0); // said once only
+  await page.mouse.move(page.viewportSize().width - 30, 110);
+  await away(false);
+  await page.mouse.move(300, 400);
+  await page.mouse.wheel(0, 100);
+  await away(true);
+  await page.mouse.wheel(0, 9000);
+  await away(false);
+
+  await dot(page).click();
+  await page.keyboard.press('Escape');
+  await expect(dot(page)).toBeVisible();
+  await dot(page).click();
+  await card(page).getByRole('button', { name: 'Close' }).click();
+  await expect(dot(page)).toHaveCount(0);
+});
+
+test('a header that comes in only after the page has moved covers neither the place nor the round button', async ({
+  page,
+  sugam
+}) => {
+  await page.evaluate(() => {
+    const header = document.querySelector('header');
+    header.style.position = 'static';
+    addEventListener('scroll', () =>
+      setTimeout(() => (header.style.cssText = scrollY > 50 ? 'position: fixed; width: 100%' : 'position: static'), 60)
+    );
+  });
+  await sugam({ action: 'OPEN_FIND_WAY' });
+  await card(page).getByText('Papers you need').click();
+  await expect.poll(() => topOf(page, 'papers')).toBeGreaterThan(90);
+  await expect.poll(async () => (await dot(page).boundingBox()).y).toBeGreaterThan(90);
+  await expect(dot(page)).not.toHaveClass(/way-away/);
+});
+
+test('the round button stays on the next page of the website and after a change of settings, not elsewhere', async ({
+  page,
+  server,
+  sugam,
+  serviceWorker
+}) => {
+  await sugam({ action: 'OPEN_FIND_WAY' });
+  await card(page).getByText('Who can apply').click();
+  await page.goto(`${server}/sample-article.html`);
+  await expect(dot(page)).toBeVisible();
+  const settings = await serviceWorker.evaluate(
+    async () => (await chrome.storage.sync.get('sugamSettings')).sugamSettings
+  );
+  await sugam({ action: 'SETTINGS_UPDATED', settings });
+  await expect(dot(page)).toBeVisible();
+  await page.route('http://127.0.0.1:81/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<h1>Another website</h1>' })
+  );
+  await page.goto('http://127.0.0.1:81/');
+  await waitForSugam(sugam);
+  await page.waitForTimeout(300);
+  await expect(dot(page)).toHaveCount(0);
+  await page.goto(`${server}/sample-article.html`);
+  await waitForSugam(sugam);
+  await page.waitForTimeout(300);
+  await expect(dot(page)).toHaveCount(0);
 });
 
 test('"You are here", also for a last heading that cannot come to the top, and the smaller headings', async ({
@@ -145,7 +233,9 @@ test('how I got here: across pages and into a new tab, without pages that ask fo
 }) => {
   const trail = () =>
     serviceWorker.evaluate(async () =>
-      Object.values(await chrome.storage.session.get(null)).map((pages) => pages.map?.(({ title }) => title))
+      Object.entries(await chrome.storage.session.get(null))
+        .filter(([key]) => key.startsWith('trail'))
+        .map(([, pages]) => pages.map(({ title }) => title))
     );
   const article = 'Sample Article - Government Welfare Scheme';
   await expect.poll(trail).toEqual([['Scholarship 2027']]);
